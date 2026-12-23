@@ -21,7 +21,7 @@ VERDICTS = {Verdict.EXTRACTABLE: "extractable", Verdict.NOT_EXTRACTABLE: "not ex
 
 
 def term_name(term: str) -> str:
-    return TERMS[term].label if term in TERMS else term
+    return (TERMS[term].name if term in TERMS else None) or term
 
 
 def open_checks(result: InvoiceResult) -> list[LegalCheck]:

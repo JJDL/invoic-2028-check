@@ -57,6 +57,7 @@ def test_missing_optional_and_added_terms(stub):
         )
     added = r.invoice.at("BG-2/BT-24")
     assert added.added_by_tool and added.target and added.status is Status.NOT_APPLICABLE
+    assert not r.invoice.all("BT-4")    # the number exists in no source file
     assert len({f.path for f in r.invoice.findings}) == len(r.invoice.findings)
     stub(invoice({"BG-2/BT-24": "urn:own"}))
     assert not one().invoice.at("BG-2/BT-24").added_by_tool

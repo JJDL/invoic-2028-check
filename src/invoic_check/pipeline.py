@@ -90,14 +90,16 @@ def _settle_absent(invoice: MappedInvoice, checks: list[LegalCheck]) -> None:
         if f.target is None and not f.sources and f.status in (Status.MISSING, Status.NOT_APPLICABLE):
             _absent(f, title)
     known = {f.term for f in invoice.findings}
-    paths = [path_pattern(term).replace("[]", "[1]") for term in TERMS if term not in known]
+    paths = [path_pattern(term).replace("[]", "[1]") for term, entry in TERMS.items()
+             if term not in known and (entry.name or entry.described_as)]  # no source file knows BT-4
     for path in [*wanted, *(p for p in paths if _term(p) not in {_term(w) for w in wanted})]:
         invoice.findings.append(_absent(Finding(_term(path), path, Status.MISSING), wanted.get(path)))
 
 
 def _absent(finding: Finding, title: str | None) -> Finding:
     finding.status = Status.MISSING if title else Status.NOT_APPLICABLE
-    finding.note = f"not in the file; needed for: {title}" if title else OPTIONAL_NOTE
+    searched = finding.note if finding.note and finding.note != OPTIONAL_NOTE else "not in the file"
+    finding.note = f"{searched}; needed for: {title}" if title else OPTIONAL_NOTE
     return finding
 
 

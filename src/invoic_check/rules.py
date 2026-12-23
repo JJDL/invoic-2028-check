@@ -8,12 +8,15 @@ from __future__ import annotations
 import os
 import threading
 from functools import cache
+from io import BytesIO
 
 from lxml import etree
 from saxonche import PySaxonApiError, PySaxonProcessor, PyXsltExecutable
 
 from .model import RuleHit
 from .paths import vendor_dir
+
+MAX_XML_BYTES = 100_000_000  # 100 MB; real invoices with attachments stay far below
 
 _SVRL = "{http://purl.oclc.org/dsdl/svrl}"
 _UBL = "urn:oasis:names:specification:ubl:schema:xsd:"
@@ -57,13 +60,18 @@ def _check(xml: bytes, stylesheet: str, roots: frozenset[str]) -> list[RuleHit]:
 
 
 def _safe_text(xml: bytes, roots: frozenset[str]) -> str:
-    parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False)
+    if len(xml) > MAX_XML_BYTES:
+        raise RulesError(f"XML is too large: {len(xml)} bytes, the limit is {MAX_XML_BYTES}")
+    safe = {"resolve_entities": False, "no_network": True, "load_dtd": False}
     try:
-        root = etree.fromstring(xml, parser)
-    except (etree.XMLSyntaxError, ValueError) as exc:
+        # A DOCTYPE stands before the root element, so look there first, with libxml2's limits on. Only then
+        # lift the limits: attachments need text over 10 MB, but entity bombs must never get that far.
+        _, start = next(etree.iterparse(BytesIO(xml), events=("start",), huge_tree=False, **safe))
+        if start.getroottree().docinfo.internalDTD is not None:
+            raise RulesError("XML with a DOCTYPE is refused")
+        root = etree.fromstring(xml, etree.XMLParser(huge_tree=True, **safe))
+    except (etree.XMLSyntaxError, ValueError, StopIteration) as exc:
         raise RulesError(f"not well-formed XML: {exc}") from exc
-    if root.getroottree().docinfo.internalDTD is not None:
-        raise RulesError("XML with a DOCTYPE is refused")
     if root.tag not in roots:
         raise RulesError(f"these rules do not handle the root element {root.tag}")
     return etree.tostring(root, encoding="unicode")

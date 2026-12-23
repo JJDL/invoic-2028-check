@@ -1,0 +1,43 @@
+# Which VAT details must be extractable, and how the tool decides
+Technical evidence, not tax advice. Spec for `legal.py` and `verdict.py`.
+
+## Sources
+| Short | Source | How read |
+|---|---|---|
+| L24 | Finance ministry letter 15 Oct 2024, III C 2 - S 7287-a/23/10001 :007, BStBl I p. 1320 | full PDF (lstn.niedersachsen.de/download/214737) |
+| L25 | Finance ministry letter 15 Oct 2025, BStBl I p. 1806 | only through L26 paras 10, 22 and secondary reports; the ministry's site refuses access |
+| L26 | Finance ministry letter 15 Oct 2026, III C 5 - S 7287-a/00019/021/017 | full PDF (zdh.de) |
+| K | KoSIT/FeRD, "Empfehlungen zu Pflichtangaben in einer E-Rechnung, Teil I", 25 July 2025 | full PDF (xeinkauf.de); quotes the law and assigns business terms. L26 para 8 recommends it |
+| V | UStDV §§ 31, 33, 34, 34a | gesetze-im-internet.de |
+| U | UStG § 14 | dejure.org (state of 1 Jan 2025); §§ 14(4), 14a quoted in K |
+
+Key passages: L24 para 33 (an agreed format such as EDIFACT stays usable after the transition if it allows correct and complete
+extraction into EN 16931 or an interoperable format); para 34 (information loss: content or meaning changes or is no longer
+recognisable); para 35 (all mandatory details must be in the structured part; a link is not enough); para 65 (EDI transition ends with 2027).
+L26 paras 22, 23: a business rule failure matters for VAT only where it concerns a mandatory detail.
+
+## Checks
+Contribution: pass = extractable, NE = not_extractable, NP = needs_person.
+General: any term used is missing or conflicting: NE; ambiguous or free_text_only: NP.
+
+| key | law | terms (K) | applies | special rules |
+|---|---|---|---|---|
+| seller_name_address | § 14(4) no. 1 | BT-27; BT-35/36/162, 37, 38, 40 | always | party only as GLN or other number: NP. Street, city or post code missing: NE. Only the country missing: NP |
+| buyer_name_address | § 14(4) no. 1 | BT-44; BT-50/51/163, 52, 53, 55 | always | as above |
+| seller_tax_id | § 14(4) no. 2 | BT-31 or BT-32 | always | BT-30 (company register) does not count. A number whose kind is not coded: NP |
+| issue_date | § 14(4) no. 3 | BT-2 | always | |
+| invoice_number | § 14(4) no. 4 | BT-1 | always | |
+| quantity_description | § 14(4) no. 5 | per line BT-129, BT-130, BT-153 | always | no line at all: NE. Quantity without unit: BT-130 is ambiguous. Only an article number as description: NP |
+| supply_date | § 14(4) no. 6 | BT-72, or BT-73+74, or BT-134+135 on every line | not for prepayment invoices (386) | despatch date only: ambiguous |
+| receipt_date | § 14(4) no. 6 with (5) | BT-7 | 386 with a stated receipt date | |
+| cash_accounting | § 14(4) no. 6a | BT-22 (also BT-7/8) | from 1 Jan 2028, if the partner profile or the file says the supplier taxes on receipts | otherwise not_applicable, and the report says the file cannot show this |
+| net_per_rate | § 14(4) no. 7 | BT-116 with BT-118/119 per rate or exemption | always | several rates and no breakdown: NE. One rate: the invoice net total is the breakdown |
+| agreed_reductions | § 14(4) no. 7 | BT-92/97, BT-136/139, BT-20, BT-22 | if the file contains an allowance, discount terms or a reduction note | |
+| rate_and_tax | § 14(4) no. 8 | BT-119, BT-117, BT-110 | taxed supplies | stated tax against net x rate: see ruling 12 |
+| exemption_note | § 14(4) no. 8 | BT-120 or BT-121, or BT-22 | category E, or rate 0 without reverse charge | |
+| retention_note | § 14(4) no. 9 | BT-22 | cannot be seen from the file | not_applicable, said in the report |
+| self_billing | § 14(4) no. 10 | BT-3 = 389 (or 261), BT-22 | invoice type 389 or 261, or the word "Gutschrift" on another type | only the word, no code: NP |
+| reverse_charge | § 14a(1), (5) | BT-120/121 | category AE or B, or a reverse-charge text | neither text nor code: NE |
+| intra_eu_supply | § 14a(3) | BT-120/121, BT-31, BT-48 | category K, or a text saying so | |
+| margin_travel | § 14a(6) | BT-22 | text present | |
+| triangular | § 14a(7) | BT-22, BT-31, BT-48 | text present | |

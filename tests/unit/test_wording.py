@@ -8,8 +8,10 @@ from invoic_check.wording import (
     INTRA_EU,
     LIMIT,
     REVERSE,
-    names_supply_date,
-    names_tax_number,
+    disturbs,
+    gives_reason,
+    named_details,
+    names_self_billing,
     read,
     read_code,
 )
@@ -60,14 +62,48 @@ def test_codes():
     assert not read_code("other").clear
 
 
-def test_the_customers_number_is_not_the_sellers():
-    text = "Ihre USt-IdNr. DE000056787"
-    assert names_tax_number(text, buyer=True) and not names_tax_number(text)
+@pytest.mark.parametrize("text,terms", [
+    ("Leistungszeitraum: Januar 2028", {"BT-72"}), ("Rechnungsdatum entspricht Lieferdatum", {"BT-72"}),
+    ("Ware am 12.01.2028 geliefert", {"BT-72"}), ("Lieferung KW 3", {"BT-72"}),
+    ("Liefertermin unbekannt, bestellt am 03.01.2028", set()), ("Lieferdatum siehe Lieferschein", set()),
+    ("USt-IdNr. DE000012342, St.-Nr. 12/345/67890", {"BT-31", "BT-32"}),
+    ("Ihre USt-IdNr. DE000056787, unsere USt-IdNr. DE000012342", {"BT-31", "BT-48"}),
+    ("Steuernummer des Kunden: 12/345/67890", set()), ("Steuernummer folgt", set()),
+    ("IBAN DE13 0000 0000 0000 0123 45", set()), ("Steuersatz 19", set()),
+    ("Rechnungsnummer: RE-7", {"BT-1"}), ("Rechnungsnummer folgt", set()),
+    ("Rechnungsdatum: 17.01.2028", {"BT-2"}), ("Rechnungsdatum folgt", set()),
+])
+def test_details_that_a_text_holds(text, terms):
+    assert named_details(text) == terms
+
+
+@pytest.mark.parametrize("text,invoice,credit_note", [
+    ("Gutschriftsanzeige", True, False), ("Abrechnung per Gutschrift", True, True), ("Self-billing", True,
+    True),
+    ("Bei Rückgabe erhalten Sie eine Gutschrift", False, False), ("Gutschrift folgt separat", False, False),
+    ("Gutschrift folgt. Abrechnung im Gutschriftverfahren", True, True), ("Vielen Dank", False, False),
+])
+def test_the_word_gutschrift(text, invoice, credit_note):
+    assert names_self_billing(text, False) is invoice and names_self_billing(text, True) is credit_note
+
+
+@pytest.mark.parametrize("text", ["-", "abc", "0", "xxx", "Hinweis", "7 % MwSt", "zzgl. Steuer",
+                                  "eventuell befreit",
+                                  "Vermietung?", "steuerpflichtig"])
+def test_a_reason_that_is_none(text):
+    assert not gives_reason(text) and gives_reason("Vermietung")
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Kein Fall von", True), ("nur Position 3", True), ("Hinweis ist ungültig", True), ("Vielen Dank", False),
+    ("Kein Skonto", False), ("Lieferung No. 5", False), ("Reklamationen nicht nach 8 Tagen", False)])
+def test_notes_that_change_another_note(text, expected):
+    assert disturbs(text) is expected
 
 
 @pytest.mark.parametrize("piece", ["a", "steuer", "nicht ", "§", "§ 4 nr 1 ", "1 ",
-                                   "liefer", "ust id ", "kunde "])
+                                   "liefer", "ust id ", "kunde ", "b", "folgt ", "12 ", "2028 "])
 def test_long_texts_take_no_long_time(piece):
     text, start = piece * (60_000 // len(piece)), time.process_time()
-    read(text), names_supply_date(text), names_tax_number(text), names_tax_number(text, buyer=True)
+    read(text), named_details(text), gives_reason(text), disturbs(text), names_self_billing(text, False)
     assert time.process_time() - start < 3

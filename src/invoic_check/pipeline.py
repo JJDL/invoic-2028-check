@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .edifact.tree import Message, parse
-from .legal import TEXTS, TITLES, extra_check, legal_checks
+from .legal import TITLES, exempt_but_taxed, extra_check, legal_checks, named_in_texts
 from .mapping.engine import map_message
 from .model import Finding, LegalCheck, MappedInvoice, RuleHit, Source, Status, Verdict
 from .rules import RulesError, check_ubl
@@ -34,7 +34,7 @@ class InvoiceResult:
 
 # ruling 51: the file is cut off, or parts of it may be missing
 DAMAGE = frozenset({"no_unt", "no_une", "no_unz", "count", "truncated", "outside_message",
-                    "unreadable_interchange"})
+                    "unreadable_interchange", "object_length", "stray_unp"})
 
 
 def check_file(source: str | Path | bytes) -> list[InvoiceResult]:
@@ -54,6 +54,8 @@ def _check(message: Message) -> InvoiceResult:
         invoice = map_message(message)
         invoice.warnings = list(dict.fromkeys([*problems, *map(str, invoice.warnings)]))
         checks = legal_checks(invoice)
+        invoice.warnings += [f"segment {s.segment} ({s.tag}): the text says that the supply is exempt, but "
+                             "the invoice charges tax on all of it" for s in exempt_but_taxed(invoice)]
         _settle_absent(invoice, checks)
         _add_specification(invoice)
     except Exception as exc:  # one broken message must not hide the other invoices of the file
@@ -97,7 +99,8 @@ def _settle_absent(invoice: MappedInvoice, checks: list[LegalCheck]) -> None:
     wanted = {
         path: TITLES[check.key] for check in reversed(checks) if check.applies for path in check.findings
     }
-    named = _named_in_text(invoice, checks)
+    wanted.setdefault("BT-3", "reading the invoice")    # ruling 74
+    named = named_in_texts(invoice)
     for f in invoice.findings:
         title = wanted.pop(f.path, None)
         if f.target is None and not f.sources and f.status in (Status.MISSING, Status.NOT_APPLICABLE):
@@ -108,17 +111,6 @@ def _settle_absent(invoice: MappedInvoice, checks: list[LegalCheck]) -> None:
     for path in [*wanted, *(p for p in paths if _term(p) not in {_term(w) for w in wanted})]:
         new = Finding(_term(path), path, Status.MISSING)
         invoice.findings.append(_absent(new, wanted.get(path), named.get(path)))
-
-
-def _named_in_text(invoice: MappedInvoice, checks: list[LegalCheck]) -> dict[str, list[Source]]:
-    """Ruling 53: absent paths of a check that a person must settle by reading a text, with that text."""
-    out = {}
-    for check in checks:
-        if check.result is Verdict.NEEDS_PERSON:
-            found = [invoice.at(p) for p in check.findings if _term(p) in TEXTS]
-            texts = [s for f in found if f for s in f.sources]
-            out |= {p: texts for p in check.findings if texts}
-    return out
 
 
 def _absent(finding: Finding, title: str | None, texts: list[Source] | None) -> Finding:

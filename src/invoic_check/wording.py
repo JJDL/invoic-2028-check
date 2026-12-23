@@ -47,7 +47,8 @@ _STATEMENTS = {
     "goods out": r"ausfuhrlieferung(?:en)?|export supply",
     REVERSE: (
         r"steuerschuldnerschaft des leistungsempfaengers|leistungsempfaenger ist (?:der )?steuerschuldner|"
-        r"leistungsempfaenger schuldet die (?:umsatz|mehrwert)?steuer|reverse charge"
+        r"leistungsempfaenger schuldet die (?:umsatz|mehrwert)?steuer|reverse charge|"
+    r"steuerschuld(?:nerschaft)? geht (?:(?:gemaess|gem|nach) ustg )?auf den leistungsempfaenger ueber"
     ),
     TRIANGLE: r"\binnergem\w* dreiecksgeschaefts?",
     LAST_BUYER: r"steuerschuldnerschaft des letzten abnehmers",
@@ -76,7 +77,8 @@ HINTS = {
         REVERSE: (
             rf"steuerschuld|schulde\w* .{{0,30}}{_TAX}|{_TAX}.{{0,30}}(?:schuld|liab)|liab\w*"
             rf" .{{0,30}}{_TAX}|"
-            rf"reverse ?charg|(?:§ ?|\b)13 ?b\b(?: |$)(?=.{{0,30}}ustg)|§ ?13 ?b\b|autoliqui|account\w* for|"
+            rf"reverse ?charg|(?:§ ?|\b)13 ?b\b(?: |$)(?=.{{0,30}}ustg)|§ ?13 ?b\b|autoliqui|accounted for|"
+            rf"account for .{{0,20}}{_TAX}|"
             rf"(?:umkehr|verlager|uebergang)\w* .{{0,20}}{_TAX}|{_TAX}.{{0,30}}(?:by|from) the "
             r"(?:customer|recipient|buyer)|"
             rf"{_TAX}.{{0,30}}(?:kaeufer|kunde|abnehmer|empfaenger) (?:\w+ )?(?:abzu|zu |trag|zahl|entrich)|"
@@ -112,35 +114,77 @@ HINTS = {
         ),
     }.items()
 }
+_TAKEN_BACK = (r"gegenstandslos|ungueltig|hinfaellig|entfaellt|entfallen|stornier|aufgehoben|widerruf|"
+               r"irrtuemlich|"
+               r"\b(?:ignor|streich|gestrichen|korrig|falsch|void|cancelled|obsolete|disregard)")
 _DOUBT = _regex(
-    r"\?|\ufffd|pflichtig|taxable|\b(?:nicht|nie|kein\w*|nein|ohne|nur|ausser|ausgenommen|sofern|soweit|falls|"
-    r"wenn|ob|siehe|vgl|anlage|anhang|separat|gesondert|entfaellt|pos|position\w*|teilweise|no|not|non|none|without|"
-    r"only|except|if|unless|whether|see|attach\w*|partly)\b")
+    r"\?|\ufffd|pflichtig|taxable|\b(?:nicht|nie|kein\w*|nein|ohne|nur|ausser|ausgenommen|sofern|soweit|"
+    r"falls|"
+    r"wenn|ob|siehe|vgl|anlage|anhang|separat|gesondert|entfaellt|pos|position\w*|teilweise|no|not|non|"
+    r"none|without|"
+    r"only|except|if|unless|whether|see|attach\w*|partly|noch|unklar|unbekannt|offen|evtl|eventuell|"
+    r"vielleicht|ggf|moeglich\w*|vorbehalt\w*|beantragt|"
+    r"abgelehnt|abgelaufen|versagt|verweigert|geprueft|pruef\w+|unzutreffend|unknown|maybe|perhaps|"
+    r"possibl\w+|"
+    r"pending|rejected|denied|refused|expired)\b|" + _TAKEN_BACK)
 
-SELF_BILLING = _regex(r"gutschrift|selbst ?(?:faktur|abrechn)|eigenfaktur|self ?(?:bill|invoic)|"
-                          r"rechnung\w* durch (?:den )?(?:leistungsempfaenger|kunden)")
+# ruling 81: what a coded reason may not be
+_RATE = _regex(r"\b0*[1-9]\d?(?: \d+)? ?(?:%|prozent|percent|vom hundert)|\b(?:zzgl|zuzueglich|plus|inkl|"
+               r"incl\w*|"
+               r"enthalten\w*)\b")
+_PLACEHOLDER = frozenset("xxx nan none null leer test text dummy todo tba tbd angabe grund reason note info "
+                         "hinweis hinweistext freitext platzhalter placeholder unknown".split())
+
+# ruling 82: a note that may change the meaning of another one, unless it is on an everyday subject
+_RESTRICTS = _regex(r"\b(?:nicht|nie|kein\w*|nein|nur|erst|lediglich|ausser|ausgenommen|sofern|soweit|"
+                    r"falls|not|only|"
+                    r"except|unless|"
+                    r"no(?! ?\d)|pos(?:ition\w*)? ?\d+)\b")
+_EVERYDAY = _regex(r"skonto|abzug|abzuege|rabatt|zahl|payment|ueberweis|konto|bank|reklam|umtausch|rueckga|"
+                   r"ruecksend|"
+                   r"retour|eigentum|haftung|gewaehr|garantie|liefertermin|lieferzeit|verpack|palett|porto|"
+                   r"unterschrift|storno|widerspruch|telefon|e ?mail|feiertag|geoeffnet")
+_UNFINISHED = _regex(r"\b(?:ein\w{0,2}|kein\w{0,2}|d(?:er|ie|as|es|em|en)|von|vom|fuer|um|nach|gemaess|gem|"
+                     r"und|oder|"
+                     r"nicht|nur|mit|als|zu|zur|zum|bei|ohne|is|not|no|of|for|the|an?|under|by)$")
+
+# ruling 85: "Gutschrift" is also the everyday word for a refund
+_SELF_BILLING = _regex(r"selbst ?(?:faktur|abrechn)|eigenfaktur|self ?(?:bill|invoic)|"
+                       r"gutschrift\w* ?verfahren|"
+                       r"abrechnung\w* ?gutschrift|(?:per|mittels|durch|im wege der|als) gutschrift|"
+                       r"rechnung\w* durch (?:den )?(?:leistungsempfaenger|kunden)")
+_REFUND = _regex(r"gutschrift\w* (?:folgt|erfolgt|wird|erhalten|erteilen|bei|nach|fuer|ueber)|"
+                 r"(?:erhalten|erteilen|folgt|bekommen)\b.{0,60}gutschrift|"
+                 r"ruecksend|rueckgabe|ruecknahme|rueckliefer|konto|retour|leergut|pfand|palett|mehrweg|"
+                 r"reklam|"
+                 r"return")
+_WAREHOUSE = _regex(r"\b(?:eu|eg|ec) ?\w*(?:lager|warehouse|depot|hub|logisti)\w*")
 REDUCTION = _regex(
     r"skonto|rabatt|\bbon(?:us|i)\b|nachlass|minderung|rueckverguet|(?<!ohne )\babzug|abzueglich|discount|"
     r"rebate|allowance|%"
 )
-_MONTH = r"jan|feb|maerz|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec"
-_SUPPLY_NAME = _regex(
-    r"(?:leistung|liefer|supply|deliver|service|performance)\w* ?(?:\w+"
-    r" )?(?:datum|zeitraum|zeitpunkt|monat|\btag|"
-    r"termin|date|period)|(?:date|period|time) of (?:supply|delivery|service|performance)|geliefert|erbracht|"
-    r"ausgefuehrt|delivered|supplied|performed|(?:leistung|lieferung) (?:im|am|vom)\b"
-)
-_SUPPLY_VALUE = _regex(
-    rf"\d{{1,2}} \d{{1,2}} \d{{2}}|\b20\d\d\b|\b20\d{{6}}\b|\b(?:{_MONTH})\w* ?\d|\d{{1,2}} (?:{_MONTH})|"
-    r"rechnung\w*datum|datum der rechnung|invoice date|date of (?:the |this )?invoice|lieferschein|delivery"
-    r" note"
-)
-_TAX_NUMBER = (
-    r"(?:\b(?:ust|umsatzsteuer|mwst|vat|steuer|tax|st) ?(?:id|nr|nummer|no\b|number|reg)[^\d]{0,30}\d"
-    r"[\w ]{4,20}|\bde ?\d{9}\b)"
-)
-_BUYERS = (r"\b(?:ihre?|kunden?|kaeufers?|abnehmers?|"
-           r"\w{0,30}empfaengers?|your|customers?|buyers?)\b[^\d]{0,30}")
+_DATE = (r"(?:\d{1,2} \d{1,2} (?:20)?\d\d|20\d\d \d{1,2} \d{1,2}|20\d{6}|(?:0?[1-9]|1[0-2]) 20\d\d|"
+         r"(?:\d{1,2} )?(?:jan|feb|maerz|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|"
+         r"dec)\w* (?:\d{1,2} )?20\d\d|"
+         r"(?:kw|kalenderwoche|quartal|q) ?\d+)\b")
+_FILLER = r"(?:(?!unbek|offen|unklar|bestell|auftrag|angebot|rechnung|nicht|unknown|order)\w+ ){0,3}"
+_SUPPLY_DATE = _regex(
+    r"(?:(?:leistung|liefer|supply|deliver|service|performance)\w*|(?:date|period|time) of (?:supply|"
+    r"delivery|"
+    rf"service|performance)|geliefert|erbracht|ausgefuehrt) {_FILLER}(?:{_DATE}|(?:im jahr |jahr )?20\d\d$|"
+    r"rechnungsdatum|datum der rechnung|invoice date|date of (?:the |this )?invoice)|"
+    r"(?:rechnungsdatum|invoice date) (?:\w+ ){0,3}(?:liefer|leistung|supply|delivery)\w* ?dat|"
+    rf"\b{_DATE} {_FILLER}(?:geliefert|erbracht|ausgefuehrt|delivered|supplied|performed)")
+_ISSUE_DATE = _regex(r"(?:rechnung\w*datum|datum der rechnung|ausstellungsdatum|invoice date|"
+                     r"date of (?:the )?"
+                     rf"(?:invoice|issue)) (?:\w+ )?{_DATE}")
+_INVOICE_NUMBER = _regex(r"\b(?:rechnungs?|invoice) ?(?:nr|nummer|no|number)(?: \w+)? (?:\w+ ){0,2}\w*\d")
+_TAX_NUMBER = _regex(r"\b(?:(?P<vat>ust|umsatzsteuer|mwst|vat)|steuer|tax|st) ?(?:id|nr|nummer|no\b|number|"
+                     r"reg)"
+                     r"[^\d]{0,40}\d(?: ?\w?\d){7}|\b(?P<id>de) ?\d{9}\b")
+_PARTY = _regex(r"\b(?:(?P<buyer>ihre?r?|kunden?|kaeufers?|abnehmers?|\w*empfaengers?|your|customers?|"
+                r"buyers?)|"
+                r"unser\w*|our|eigene|verkaeufers?|lieferanten?|sellers?|suppliers?)\b")
 
 
 @dataclass(frozen=True)
@@ -161,7 +205,8 @@ def normal(text: str) -> str:
 def read(text: str) -> Reading:
     text = normal(text)
     clear = _clear(text)
-    loose = frozenset() if clear else frozenset(t for t, words in HINTS.items() if words.search(text))
+    about = _WAREHOUSE.sub(" ", text)
+    loose = frozenset() if clear else frozenset(t for t, words in HINTS.items() if words.search(about))
     return Reading(clear, loose, not clear and bool(_DOUBT.search(text)))
 
 
@@ -169,7 +214,7 @@ def _clear(text: str) -> frozenset[str]:
     """The topics of a text made of nothing but statements, references to the law and neutral words."""
     laws = [(m["nr"] + (m["letter"] or ""), re.sub(r"buchst\w*|bst|lit| ", "", m["rest"]))
             for m in _LAW.finditer(text)]
-    rest, said = _DIRECTIVE.sub(" ", _LAW.sub(" ", text)), set()
+    rest, said = " ".join(_DIRECTIVE.sub(" ", _LAW.sub(" ", text)).split()), set()
     in_vat_act = "ustg" in rest.split()
     for topic, words in _STATEMENT.items():
         rest, hits = words.subn(" ", rest)
@@ -202,13 +247,42 @@ def read_code(code: str) -> Reading:
                    frozenset(), False)
 
 
-def names_supply_date(text: str) -> bool:
+def gives_reason(text: str) -> bool:
+    """Ruling 81: a coded reason needs a real word and may not reject, doubt or name a tax rate."""
     text = normal(text)
-    return bool(_SUPPLY_NAME.search(text) and _SUPPLY_VALUE.search(text))
+    words = {w for w in text.split() if len(w) > 3 and w.isalpha() and set(w) & set("aeiouy")}
+    return bool(words - _PLACEHOLDER) and not _DOUBT.search(text) and not _RATE.search(text)
 
 
-def names_tax_number(text: str, buyer: bool = False) -> bool:
-    """A tax number or VAT ID in a text. One called the customer's is never taken for the seller's."""
+def disturbs(text: str) -> bool:
+    """Ruling 82: the note may negate, limit or take back the note beside it."""
     text = normal(text)
-    theirs = _BUYERS + _TAX_NUMBER
-    return bool(re.search(theirs, text) if buyer else re.search(_TAX_NUMBER, re.sub(theirs, " ", text)))
+    return bool(_UNFINISHED.search(text) or re.search(_TAKEN_BACK, text)
+                or _RESTRICTS.search(text) and not _EVERYDAY.search(text))
+
+
+def names_self_billing(text: str, credit_note: bool) -> bool:
+    """Ruling 85: an open word for self-billing, or "Gutschrift" where it does not mean a refund."""
+    for sentence in map(normal, re.split(r"[.;!?]\s|\n", text)):
+        if _SELF_BILLING.search(sentence):
+            return True
+        if "gutschrift" in sentence and not credit_note and not _REFUND.search(sentence):
+            return True
+    return False
+
+
+def named_details(text: str) -> set[str]:
+    """Rulings 76 and 84: the terms for which the text holds a value of the right kind for the right party."""
+    text = normal(text)
+    values = {"BT-1": _INVOICE_NUMBER, "BT-2": _ISSUE_DATE, "BT-72": _SUPPLY_DATE}
+    found = {term for term, words in values.items() if words.search(text)}
+    end = 0
+    for m in _TAX_NUMBER.finditer(text):
+        before = re.search(r"[^\d]*$", text[max(end, m.start() - 40):m.start()])[0]
+        parties = list(_PARTY.finditer(before + m[0]))      # the nearest word before the number counts
+        if parties and parties[-1]["buyer"]:
+            found |= {"BT-48"} if m["vat"] or m["id"] else set()     # a buyer's tax number replaces nothing
+        else:
+            found.add("BT-31" if m["vat"] or m["id"] else "BT-32")
+        end = m.end()
+    return found

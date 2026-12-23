@@ -24,19 +24,19 @@ General: any term used is missing or conflicting: NE; ambiguous or free_text_onl
 |---|---|---|---|---|
 | seller_name_address | § 14(4) no. 1 | BT-27; BT-35/36/162, 37, 38, 40 | always | party only as GLN or other number: NP. Street, city or post code missing: NE. Only the country missing: NP |
 | buyer_name_address | § 14(4) no. 1 | BT-44; BT-50/51/163, 52, 53, 55 | always | as above |
-| seller_tax_id | § 14(4) no. 2 | BT-31 or BT-32 | always | BT-30 (company register) does not count. A number whose kind is not coded: NP. No number, but a text names one: NP (ruling 53); a number the text calls the customer's does not count |
-| issue_date | § 14(4) no. 3 | BT-2 | always | |
-| invoice_number | § 14(4) no. 4 | BT-1 | always | |
+| seller_tax_id | § 14(4) no. 2 | BT-31 or BT-32 | always | BT-30 (company register) does not count. A number whose kind is not coded: NP. No number, but a text holds one: NP (rulings 53, 84); a number the text calls the customer's does not count |
+| issue_date | § 14(4) no. 3 | BT-2 | always | not found, but a text holds the invoice date: NP (rulings 76, 84) |
+| invoice_number | § 14(4) no. 4 | BT-1 | always | not found, but a text holds an invoice number: NP (rulings 76, 84) |
 | quantity_description | § 14(4) no. 5 | per line BT-129, BT-130, BT-153 | always | no line at all: NE. Quantity without unit: BT-130 is ambiguous. Only an article number as description: NP |
-| supply_date | § 14(4) no. 6 | BT-72, or BT-73+74, or BT-134+135 on every line | not for prepayment invoices (386) | despatch date only: ambiguous. Dates on only some lines: NE. No date, but a text names one: NP (ruling 53) |
+| supply_date | § 14(4) no. 6 | BT-72, or BT-73+74, or BT-134+135 on every line | not for prepayment invoices (386) | despatch date only: ambiguous. Dates on only some lines: NE. No date, but a text holds one: NP (rulings 53, 84). A period that ends before it starts is conflicting: NE (ruling 77) |
 | receipt_date | § 14(4) no. 6 with (5) | BT-7 | 386 with a stated receipt date | |
-| cash_accounting | § 14(4) no. 6a | BT-22 (also BT-7/8) | from 1 Jan 2028, if the partner profile or the file says the supplier taxes on receipts | a text that only touches the topic: NP. Otherwise not_applicable, and the report says the file cannot show this |
-| net_per_rate | § 14(4) no. 7 | BT-116 with BT-118/119 per rate or exemption | always | several rates and no breakdown: NE. One rate: the invoice net total is the breakdown |
+| cash_accounting | § 14(4) no. 6a | BT-22 (also BT-7/8) | from 1 Jan 2028, if the partner profile or the file says the supplier taxes on receipts | a text that only touches the topic: NP. BT-8 = 432 without a clear note: NP (ruling 78). Otherwise not_applicable, and the report says the file cannot show this |
+| net_per_rate | § 14(4) no. 7 | BT-116 with BT-118/119 per rate or exemption | always | several rates and no breakdown: NE. One rate, also if only the lines state it: the invoice net total is the breakdown (ruling 88). BT-5 not found or unclear: NP, conflicting: NE (ruling 74). An unclear tax category: NP, a missing one beside a rate: pass (ruling 89). An unclear or conflicting BT-106, 107, 108, 109, 112, BT-131, 92 or 99: NP (ruling 90), but NE if a conflicting BT-109 is the only net amount |
 | agreed_reductions | § 14(4) no. 7 | BT-92/97, BT-136/139, BT-20, BT-22 | if the file contains an allowance, discount terms (also unclear ones, ruling 50) or a reduction note | only the amount decides; a missing reason (BT-97, BT-139) does not (ruling 54) |
-| rate_and_tax | § 14(4) no. 8 | BT-119, BT-117, BT-110 | taxed supplies | stated tax against net x rate: see ruling 12. BT-110 against the sum of BT-117: NE (ruling 56) |
-| exemption_note | § 14(4) no. 8 | BT-120 or BT-121, or BT-22 | every part with rate 0, except categories AE and B | see "Free text". Category Z without a note: NP (ruling 42) |
+| rate_and_tax | § 14(4) no. 8 | BT-119, BT-117, BT-110 | taxed supplies | stated tax against net x rate: see ruling 12. BT-110 against the sum of BT-117: NE (ruling 56). BT-110 not found beside a complete breakdown: pass (ruling 89). BT-5 as for net_per_rate |
+| exemption_note | § 14(4) no. 8 | BT-120 or BT-121, or BT-22 | every part with rate 0, except categories AE and B | see "Free text". Category Z without a note: NP (ruling 42). A clear exemption text on a fully taxed invoice: a warning only (ruling 92) |
 | retention_note | § 14(4) no. 9 | BT-22 | cannot be seen from the file | not_applicable, said in the report |
-| self_billing | § 14(4) no. 10 | BT-3 = 389 (or 261), BT-22 | invoice type 389 or 261, or the word "Gutschrift" on another type | only a word (Gutschrift and its compounds, Selbstfakturierung, self-billed), no code: NP |
+| self_billing | § 14(4) no. 10 | BT-3 = 389 (or 261), BT-22 | invoice type 389 or 261, or the word "Gutschrift" on another type | only a word (Gutschrift and its compounds, Selbstfakturierung, self-billed), no code: NP. "Gutschrift" is no such word on type 381, in an item name, or in a sentence about a refund (ruling 85) |
 | reverse_charge | § 14a(1), (5) | BT-120/121 | category AE or B, or a reverse-charge text | neither text nor code: NE. A text on a taxed supply, or one that is not clear: NP |
 | intra_eu_supply | § 14a(3) | BT-120/121, BT-31, BT-48 | category K, or a text saying so, or an untaxed supply whose buyer or delivery country is another EU state while BT-48 is not found | the last case: NP whatever the texts say (ruling 52). Text not clear: a missing VAT ID is NP, else NE |
 | margin_travel | § 14a(6) | BT-22 | text present | not clear: NP |
@@ -71,16 +71,24 @@ Read in BT-20, BT-22, BT-127, BT-120 and BT-121. A text never switches a check o
 - Hint: a word of the topic occurs (`HINTS`). NP.
 - Neither: the text says nothing about the topic. A required note is then not found: NE.
 - A text in the coded place for the reason (BT-120, from FTX+AGM) needs no known statement, because the code says what it is.
-  It must still be free of negations, conditions and references to other documents, else NP. BT-121 must be a VATEX code.
+  It must hold a real word and be free of negations, conditions, doubts, tax rates and references to other documents, else
+  NP (ruling 81). BT-121 must be a VATEX code.
 - One part of the invoice, one note. If the file has category AE, B, K or G, the reason of that category covers only its part.
   One header note for several other untaxed parts: NP, and so is one reason that the mapping copied to all parts.
   Notes in the lines count only if every line of the part has one.
-- A second text that limits or contradicts a clear one ("gilt nicht für ..."): NP.
+- All notes of one level (header, one line, one part of the breakdown) are read together (ruling 82). If one ends in the
+  middle of a sentence, negates or limits something, or takes a note back, no note of the level is clear: NP. Notes on an
+  everyday subject such as payment, returns or delivery times do not count as limiting (`_EVERYDAY`).
+
+## Details that stand only in a text (rulings 53, 76, 84)
+Read for BT-1, BT-2, BT-72, BT-31, BT-32 and BT-48. The text must hold a value of the right kind for the right party. The
+detail is then free_text_only, NP, and shows that text as its source. A name, an address, a quantity or an amount that
+stands only in a text is not recognised: it stays missing, NE.
 
 ## Extra checks (ruling 51)
 Listed only when they fail; both are NP.
 
 | key | when |
 |---|---|
-| file_complete | UNT, UNE or UNZ is missing or has a wrong count, the file is cut off, or a part of it could not be read or stands outside a message |
+| file_complete | UNT, UNE or UNZ is missing or has a wrong count, an attachment is shorter or longer than announced (ruling 83), the file is cut off, or a part of it could not be read or stands outside a message |
 | invoice_written | the EN 16931 invoice (UBL) could not be written |

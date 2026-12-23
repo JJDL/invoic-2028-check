@@ -173,3 +173,10 @@ E
 E             Right contains one more item: '2'
 E             Use -v to get more diff
 1 failed, 62 deselected in 0.28s
+# after review
+FAILED tests/acceptance/test_m0_parser.py::test_a_false_object_length_does_not_swallow_an_invoice
+FAILED tests/acceptance/test_m0_parser.py::test_segments_after_a_misplaced_one_are_flagged
+FAILED tests/acceptance/test_m0_parser.py::test_segments_after_an_unplaced_line_are_flagged
+FAILED tests/acceptance/test_m0_parser.py::test_a_line_break_inside_a_value_is_reported
+4 failed, 66 deselected in 0.22s
+(hostile-file tests: stopped after more than 60 s, see the reviewer: 264 KB took 32 s)

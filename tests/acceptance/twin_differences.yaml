@@ -122,7 +122,7 @@ samples:
         ubl: {line: 75, value: "NL03 INGB 0004489902"}
         reason: "The twin has a second account. The EDIFACT file has FII+RB twice (segments 9 and 10), both with NL57 RABO 0107307510; NL03 INGB 0004489902 occurs nowhere in it."
   2:
-    scope: later
+    scope: m0
     differences:
       - path: BT-7
         edifact: {segment: 5, tag: "DTM", element: "C507/2380", raw: "20130630", target: "2013-06-30"}
@@ -261,7 +261,7 @@ samples:
         ubl: {line: 457, value: "MTR"}
         reason: "PRI has the price base quantity but an empty unit (6411); the twin adds MTR."
   3:
-    scope: later
+    scope: m0
     explanation: >-
       Payable amount 1125 against 2005.00: the two files are not the same invoice. EDIFACT has one line
       (800 at 25 %) and a freight charge of 100: net 900, VAT 225, payable 1125 (segments 31, 35, 25, 37-40).
@@ -401,7 +401,7 @@ samples:
         ubl: {line: 173, value: "EA"}
         reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
   5:
-    scope: later
+    scope: m0
     differences:
       - path: BT-7
         edifact: {segment: 5, tag: "DTM", element: "C507/2380", raw: "20130410", target: "2013-04-10"}
@@ -500,7 +500,7 @@ samples:
         ubl: {line: 61, value: "VGVzdGluZyBCYXNlNjQgZW5jb2Rpbmc=", attrs: {mime: "application/pdf", filename: "EHF.pdf"}}
         reason: "The attached files are different: another content, and EDIFACT gives neither MIME type nor file name."
   6:
-    scope: later
+    scope: m0
     differences:
       - path: BG-2/BT-23
         edifact: {segment: 5, tag: "FTX", element: "C107/4441", raw: "P1"}
@@ -523,7 +523,7 @@ samples:
         ubl: {line: 120, value: "EA"}
         reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
   7:
-    scope: later
+    scope: m0
     differences:
       - path: BT-2
         edifact: {segment: 4, tag: "DTM", element: "C507/2380", raw: "20130513", target: "2013-05-13"}
@@ -605,7 +605,7 @@ samples:
         ubl: {line: 33, value: "ATS"}
         reason: "The twin lists the invoiced object as an additional document; in EDIFACT it is BT-18 (GIR, segment 11)."
   9:
-    scope: later
+    scope: m0
     differences:
       - path: BG-1[1]/BT-21
         edifact: {segment: 5, tag: "FTX", element: "4451", raw: "GEN"}

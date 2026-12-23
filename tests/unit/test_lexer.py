@@ -2,7 +2,7 @@ import copy
 import time
 
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from invoic_check.edifact.lexer import DEFAULT_UNA, EdifactError, escape
@@ -260,6 +260,8 @@ values = st.text(st.one_of(st.sampled_from(":+?'*. \n"), st.characters(exclude_c
 
 @given(st.lists(st.lists(values, min_size=1, max_size=4), min_size=1, max_size=5),
        st.sampled_from([DEFAULT_UNA, ":+.?*'", "|#,\\ ~"]))
+@example([["\\n"]], DEFAULT_UNA)  # a backslash and the letter n, no line break
+@example([["\\\n"]], DEFAULT_UNA)  # a backslash and a line break
 def test_escape_then_lex_gives_it_back(elements, una):
     c, e, t = una[0], una[1], una[5]
     unb = UNB.replace(":", c).replace("+", e).replace("'", t)
@@ -267,7 +269,7 @@ def test_escape_then_lex_gives_it_back(elements, una):
     ic = lex(f"UNA{una}{unb}UNH{e}1{t}{segment}UNT{e}3{e}1{t}UNZ{e}1{e}I1{t}".encode())
     assert ic.segments[2].elements == elements
     assert set(codes(ic)) <= {"line_break"}
-    assert bool(ic.problems) == ("\n" in str([v for parts in elements for v in parts]).replace("\\n", "\n"))
+    assert bool(ic.problems) == any("\n" in v for parts in elements for v in parts)
 
 
 @given(st.binary(max_size=200))

@@ -448,7 +448,7 @@ def test_known_faults_of_the_directory_source_are_corrected():
 
 # --- several interchanges in one file (ruling 21) -------------------------------------------------------
 
-def test_every_interchange_in_a_file_is_read(tree):
+def test_every_interchange_in_a_file_is_read():
     """Catches invoices that vanish because reading stops at the first UNZ."""
     def one(ref, una="", sep="+", end="'"):
         body = ["UNB+UNOC:3+A+B+280101:1200+I" + ref, f"UNH+{ref}+INVOIC:D:01B:UN", f"BGM+380+N{ref}+9",
@@ -457,7 +457,7 @@ def test_every_interchange_in_a_file_is_read(tree):
     first, second = one("1"), one("2", una="UNA:|.? ~", sep="|", end="~")
     for gap in (b"", b"\r\n"):
         data = first + gap + second
-        messages = tree.parse(data)
+        messages = parse(data)
         assert [m.ref for m in messages] == ["1", "2"]
         numbers = [s for m in messages for s in m.root.segments if s.tag == "BGM"]
         assert [s.get("C106/1004") for s in numbers] == ["N1", "N2"]

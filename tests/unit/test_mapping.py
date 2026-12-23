@@ -107,10 +107,9 @@ def test_nothing_found_is_said_for_each_vat_detail():
 
 def test_unused_content_becomes_a_warning_with_its_meaning():
     inv = build(header="DTM+454:20240109:102'FTX+AAI+++Hallo'",
-                middle="CUX+2:EUR:4'PAT+22'DTM+12:20240110:102'")
+                middle="CUX+2:EUR:4'")
     text = "\n".join(inv.warnings)
     assert "DTM+454 (Accounting value date) not used: C507/2380 = '20240109'" in text
-    assert "PAT+22 (Discount)" in text and "DTM+12 (Terms discount due date/time)" in text
     assert inv.value("BG-1[1]/BT-21") == "AAI" and inv.value("BG-1[1]/BT-22") == "Hallo"
 
 

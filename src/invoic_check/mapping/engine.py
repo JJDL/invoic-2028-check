@@ -5,13 +5,13 @@ import base64
 import hashlib
 import re
 
-from ..edifact.lexer import part
+from ..edifact.lexer import BinaryObject, part
 from ..edifact.tree import Message
 from ..model import MappedInvoice, Source, Status
 from .amounts import DOCUMENT, Amounts, currencies
 from .lines import lines
 from .parties import buyer, others, payment, seller
-from .reader import Reader, inexact, unclear
+from .reader import Candidate, Reader, inexact, unclear
 from .roles import CREDIT_OR_CORRECTION, GROUPS
 
 SPECIFICATION = "urn:cen.eu:en16931:2017"
@@ -59,9 +59,9 @@ def _document(r: Reader) -> str | None:
     found = r.each(bgm, "C002/1001")
     unlisted = [c for c in found if c.target and not r.directory.code("1001", c.target)]
     if unlisted:
-        note = f"document type {unlisted[0].raw} is not in the code list of {r.msg.directory}"
+        note = f"document type {unlisted[0].raw!r} is not in the code list of {r.msg.directory}"
         r.warn(f"segment {unlisted[0].sources[0].segment}: {note}")
-        found = inexact(found, note)
+        found = unclear(found, note)  # ruling 58
     kind = r.put("BT-3", found, "BGM C002/1001")
     r.put("BT-7", r.dates(root, "131"))
     # DTM 3, 35 or 432 without a date is a code for when the tax falls due
@@ -84,7 +84,7 @@ def _notes(r: Reader) -> None:
     count = 0
     for seg in root.segs("FTX"):
         code = seg.get("4451")
-        if code in ("AAB", "AGM", "REG", "AAT") or seg in specifications or not seg.all("C108/4440"):
+        if code in ("AAB", "AGM", "REG") or seg in specifications or not seg.all("C108/4440"):
             continue
         count += 1
         r.put(f"BG-1[{count}]/BT-21", r.each([seg], "4451"))
@@ -142,10 +142,11 @@ def _attachments(r: Reader) -> None:
         links = r.find([group], "COM", C076_3155="AO")
         r.put(f"{path}/BT-124", r.each(links, "C076/3148"))
         name = r.one(efi, "C077/1508")
+        if name and name.target is None:
+            r.warn(f"segment {efi.index} (EFI): file name not used: {name.note}")
         mine = [o for o in left if reference and o.relates_to == reference[0].raw]
-        for obj in mine:
-            left.remove(obj)
-            _binary(r, f"{path}/BT-125", obj, name.raw if name else "")
+        left = [o for o in left if o not in mine]
+        r.put(f"{path}/BT-125", [_binary(r, obj, name.target if name else None) for obj in mine])
         if name and not mine:
             r.warn(f"segment {efi.index}: EFI names the file {name.raw!r}, but no such object came with it")
     for obj in left:
@@ -153,17 +154,20 @@ def _attachments(r: Reader) -> None:
                f"{obj.relates_to!r}) belongs to no EFI group and was not used")
 
 
-def _binary(r: Reader, path: str, obj, filename: str) -> None:
+def _binary(r: Reader, obj: BinaryObject, filename: str | None) -> Candidate:
+    """The octets of an object as base64, whatever they are (ruling 47)."""
     uno = next(s for s in r.msg.interchange.segments if s.index == obj.segment)
     mime = part(uno, 2, 1)
+    if mime and not mime.isprintable():
+        r.warn(f"segment {obj.segment} (UNO): file type {mime!r} not used; it contains a control character")
+        mime = ""
     source = Source(obj.segment, "UNO", "", "object",
                     f"{obj.length} bytes, SHA-256 {hashlib.sha256(obj.data).hexdigest()}", obj.offset)
-    if _BASE64.fullmatch(obj.data) and not mime.startswith("text/"):
-        target, note = obj.data.decode("ascii"), "the object is base64 text already and was kept"
-    else:
-        target, note = base64.b64encode(obj.data).decode("ascii"), "binary object written as base64"
+    note = "binary object written as base64"
+    if _BASE64.fullmatch(obj.data):
+        note += "; its content looks like base64 text already, so the receiver may have to decode it twice"
     attrs = {k: v for k, v in (("mime", mime), ("filename", filename)) if v}
-    r.add(path, Status.DIFFERENT_FORM, target, [source], attrs, note)
+    return Candidate(base64.b64encode(obj.data).decode("ascii"), (source,), note, attrs, exact=False)
 
 
 def _count(r: Reader) -> None:

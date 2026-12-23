@@ -13,7 +13,8 @@ from . import values
 from .roles import CODES, FREE_TEXT, GROUPS, QUIET
 
 SERVICE = frozenset({"UNH", "UNS", "UNT"})
-_LINE_BREAK = re.compile("[\n\r\x0b\x0c\x85\u2028\u2029]")
+_LINE_BREAK = re.compile("[\n\r\u2028\u2029]")
+_CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufffe\uffff]")  # tab and line breaks are not
 
 
 @dataclass(frozen=True)
@@ -59,10 +60,11 @@ class Reader:
 
     # reading values
     def one(self, seg: Segment, *paths: str, n: int = 1, convert: values.Convert = values.text,
-            free: bool | None = None, **attrs: str) -> Candidate | None:
+            free: bool | None = None, because: str = "", **attrs: str) -> Candidate | None:
         """The nth value of the first of these paths that is filled (elements moved between directories).
 
         Every value of the mapping passes here. free: whether it is free text; None means by element number.
+        because: where an attribute comes from if the file does not state it itself.
         """
         path = next((p for p in paths if (seg.get(p, n) or "").strip()), None)
         if path is None:
@@ -72,7 +74,18 @@ class Reader:
         source = seg.source(path, n)
         broken = self._broken(seg, source, path.rsplit("/", 1)[-1] in FREE_TEXT if free is None else free)
         target, note = (None, broken) if broken else convert(source.raw)
-        return Candidate(target, (source,), note, attrs)
+        return Candidate(target, (source,), "; ".join(filter(None, (note, because))), attrs)
+
+    def whole(self, seg: Segment) -> list[Source]:
+        """Every filled element of a segment as evidence, for content that is only understood as a whole."""
+        self.used.update((seg.index, path, n) for path, n, _ in self.cells[seg.index])
+        return [Source(seg.index, seg.tag, seg.group, f"{path}#{n}" if "/" in path or n > 1 else path, value,
+                       seg.offset) for path, n, value in self.cells[seg.index]]
+
+    def meaning(self, path: str, code: str) -> str:
+        """The title of a code in this directory."""
+        found = self.directory.code(path.rsplit("/", 1)[-1], code)
+        return (found[0] or found[1]) if found else f"code {code} not listed in {self.msg.directory}"
 
     def each(self, segs: Iterable[Segment], *paths: str, n: int = 1, convert: values.Convert = values.text,
              free: bool | None = None, **attrs: str) -> list[Candidate]:
@@ -183,6 +196,8 @@ class Reader:
                        f"refers to is not certain: {problem}")
         if not free and _LINE_BREAK.search(source.raw):  # ruling 38
             why.append(f"{source.raw!r} in segment {seg.index} ({seg.tag}) contains a line break")
+        if _CONTROL.search(source.raw):  # ruling 51
+            why.append(f"{source.raw!r} in segment {seg.index} ({seg.tag}) contains a control character")
         if "\ufffd" in source.raw:
             why.append(f"{source.raw!r} contains a character that cannot be read")
             why += [str(p) for p in self.msg.problems if p.segment == seg.index and p.code == "undecodable"]
@@ -207,9 +222,7 @@ class Reader:
             code = next(((p, v) for p, _, v in cells if self.directory.has_codes(p.rsplit("/", 1)[-1])), None)
             name = seg.tag
             if code:
-                meaning = self.directory.code(code[0].rsplit("/", 1)[-1], code[1])
-                title = (meaning[0] or meaning[1]) if meaning else f"code not listed in {self.msg.directory}"
-                name = f"{seg.tag}+{code[1]} ({title})"
+                name = f"{seg.tag}+{code[1]} ({self.meaning(*code)})"
                 left = [c for c in left if (c[0], c[2]) != code] or left
             content = ", ".join(f"{p}{f'#{n}' if n > 1 else ''} = {v!r}" for p, n, v in left)
             self.warn(f"segment {seg.index}{f' in {seg.group}' if seg.group else ''}: {name} "

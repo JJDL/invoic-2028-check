@@ -3,14 +3,15 @@ import re
 import pytest
 from tests.unit.invoices import BASE, ONE_RATE, invoice
 
-from invoic_check.legal import ROWS, legal_checks
+from invoic_check.legal import ROWS, exempt_but_taxed, legal_checks
 from invoic_check.model import Finding, Status, Verdict
 from invoic_check.verdict import decide
 
 OK, NE, NP = Verdict.EXTRACTABLE, Verdict.NOT_EXTRACTABLE, Verdict.NEEDS_PERSON
 FREE, AMB, CON = Status.FREE_TEXT_ONLY, Status.AMBIGUOUS, Status.CONFLICTING
 NOTE = "BG-1[1]/BT-22"
-NOT_DECISIVE = {"BT-3", "BT-5", "BT-106", "BT-109", "BT-112", "BT-118", "BT-40", "BT-55", "BT-126", "BT-130",
+NOT_DECISIVE = {"BT-3", "BT-5", "BT-110", "BT-106", "BT-109", "BT-112", "BT-118", "BT-40", "BT-55", "BT-126",
+                "BT-130",
                 "BT-131", "BT-151", "BT-152"}
 
 
@@ -307,3 +308,93 @@ def test_reasons_say_what_was_looked_for():
     for inv in (invoice(), invoice(drop=["BG-25", "BG-23"]), invoice(zero("AE"), ONE_RATE)):
         for check in run(inv)[0].values():
             assert not re.search("^No text about|contains no|no text says|does not exist", check.reason)
+
+
+@pytest.mark.parametrize("base", [BASE, ONE_RATE])
+@pytest.mark.parametrize("value,expected", [(None, NP), (AMB, NP), (CON, NE), ("CHF", OK)])
+def test_amounts_need_a_clear_currency(base, value, expected):
+    """Ruling 74."""
+    checks, verdict = run(invoice({"BT-5": value}, base))
+    assert {checks[k].result for k in ("net_per_rate", "rate_and_tax")} == {verdict} == {expected}
+    assert "BT-5" in checks["net_per_rate"].findings and "BT-5" in checks["rate_and_tax"].findings
+
+
+@pytest.mark.parametrize("changes,applies,expected", [
+    ({"BT-2": "2028-01-01"}, True, NP), ({"BT-2": "2027-12-31"}, False, OK),
+    ({"BT-2": "2028-01-01", **CASH}, True, OK), ({"BT-2": "2028-01-01", NOTE: "Istversteuerung"}, True, NP),
+    ({"BT-2": "2028-01-01", "BT-8": (CON, "432")}, True, NP), ({"BT-2": "2028-01-01", "BT-8": "35"}, False,
+    OK),
+])
+def test_tax_due_on_payment_hints_at_cash_accounting(changes, applies, expected):
+    """Ruling 78."""
+    check = run(invoice({"BT-8": "432", **changes}))[0]["cash_accounting"]
+    assert (check.applies, check.result) == (applies, expected)
+
+
+def test_a_period_that_ends_before_it_starts_fails():
+    """Ruling 77: the mapping marks both ends as conflicting."""
+    header = {"BG-13/BG-14/BT-73": CON, "BG-13/BG-14/BT-74": CON}
+    line = {"BG-25[1]/BG-26/BT-134": CON, "BG-25[1]/BG-26/BT-135": CON}
+    for changes in (header, line, {**header, "BG-13/BT-72": None}, {**line, "BG-13/BT-72": None}):
+        assert run(invoice(changes))[0]["supply_date"].result is NE
+
+
+def test_a_missing_end_of_one_line_is_named():
+    period = {f"BG-25[{n}]/BG-26/BT-{t}": "2027-02-01" for n in (1, 2) for t in (134, 135)}
+    changes = {**period, "BG-13/BT-72": None, "BG-25[2]/BG-26/BT-135": None}
+    check = run(invoice(changes))[0]["supply_date"]
+    assert check.result is NE and "BG-25[2]/BG-26/BT-135" in check.findings
+
+
+@pytest.mark.parametrize("changes,expected", [
+    ({}, OK), ({"BG-22/BT-109": None}, NE), ({"BG-22/BT-110": None}, NE),
+    ({"BG-25[1]/BG-30/BT-152": None}, NE), ({"BG-22/BT-109": CON}, NE),
+])
+def test_one_rate_that_only_the_lines_state(changes, expected):
+    """Ruling 88: line rate, net total and tax total, no breakdown."""
+    assert not any(p.startswith("BG-23") for p in ONE_RATE)
+    assert run(invoice(changes, ONE_RATE))[1] is expected
+
+
+@pytest.mark.parametrize("changes,expected", [
+    ({"BG-23[1]/BT-118": None}, OK), ({"BG-23[1]/BT-118": AMB}, NP),
+    ({"BG-25[1]/BG-30/BT-151": None}, OK), ({"BG-25[1]/BG-30/BT-151": AMB}, NP),
+    ({"BG-22/BT-110": None}, OK), ({"BG-22/BT-110": AMB}, NP), ({"BG-22/BT-110": CON}, NE),
+    ({"BG-22/BT-110": None, "BG-23[1]/BT-117": None}, NE),
+])
+def test_category_and_total_tax_beside_a_complete_breakdown(changes, expected):
+    """Ruling 89."""
+    assert run(invoice(changes))[1] is expected
+
+
+@pytest.mark.parametrize("path", ["BG-22/BT-106", "BG-22/BT-109", "BG-22/BT-112", "BG-25[1]/BT-131"])
+@pytest.mark.parametrize("status", [CON, AMB])
+def test_unclear_totals_need_a_person(path, status):
+    """Ruling 90."""
+    assert run(invoice({path: status}))[1] is NP
+
+
+def test_an_exemption_text_beside_tax_is_only_a_warning():
+    """Ruling 92."""
+    inv = invoice({NOTE: EXEMPT})
+    assert run(inv)[1] is OK and [s.segment for s in exempt_but_taxed(inv)] == [7]
+    assert run(invoice({NOTE: RC}))[1] is NP
+    for changes, base in (({NOTE: "Vielen Dank"}, BASE), (zero("E", note=EXEMPT), ONE_RATE)):
+        assert not exempt_but_taxed(invoice(changes, base))
+
+
+@pytest.mark.parametrize("notes,expected", [
+    ((EXEMPT, "Vielen Dank"), OK), ((EXEMPT, "Kein Skonto"), OK), ((EXEMPT, "Dies gilt nicht"), NP),
+    (("Es ist nicht so, dass", EXEMPT), NP), ((EXEMPT, "f\u00fcr Position 2"), NP),
+    ((EXEMPT, "Hinweis ist entfallen"), NP),
+])
+def test_notes_are_read_together(notes, expected):
+    """Ruling 82."""
+    texts = {f"BG-1[{n}]/BT-22": text for n, text in enumerate(notes, 1)}
+    assert run(invoice({**zero("E"), **texts}, ONE_RATE))[0]["exemption_note"].result is expected
+
+
+def test_a_party_given_only_by_a_number_needs_its_country_too():
+    changes = {**NO_BUYER, "BG-7/BT-46": "4012345000009", "BG-7/BG-8/BT-55": None}
+    check = run(invoice(changes))[0]["buyer_name_address"]
+    assert check.result is NP and "BG-7/BG-8/BT-55" in check.findings

@@ -1,0 +1,270 @@
+$ python -m pytest tests/acceptance/test_m0_d01b.py --tb=line
+....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [100%]
+=================================== FAILURES ===================================
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.legal'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:359: ModuleNotFoundError: No module named 'invoic_check.legal'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:382: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.verdict'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:550: ModuleNotFoundError: No module named 'invoic_check.verdict'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   ModuleNotFoundError: No module named 'invoic_check.pipeline'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:119: ModuleNotFoundError: No module named 'invoic_check.pipeline'
+E   AssertionError: Traceback (most recent call last):
+        File "<string>", line 6, in <module>
+          runpy.run_module('invoic_check.cli', run_name='__main__')
+          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "<frozen runpy>", line 227, in run_module
+        File "<frozen runpy>", line 145, in _get_module_details
+      ImportError: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-c', "import runpy, socket, sys\ndef refuse(*...un_module\n  File "<frozen runpy>", line 145, in _get_module_details\nImportError: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:652: AssertionError: Traceback (most recent call last):
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-30/good0/new/out/d01b_good.csv'
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-30/good0/new/out/d01b_good.csv'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-30/good0/new/out/d01b_good.csv'
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-30/good0/new/out/d01b_good.csv'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-30/good0/new/out/d01b_good.csv'
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-30/good0/new/out/d01b_good.csv'
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:157: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 2
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:794: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 2
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:794: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 2
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:794: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+      
+    assert 1 == 2
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:794: AssertionError: /home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli
+E   AssertionError: assert 1 == 2
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:802: AssertionError: assert 1 == 2
+E   AssertionError: assert (1 == 2 or False)
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+     +  and   False = exists()
+     +    where exists = (PosixPath('/tmp/pytest-of-root/pytest-30/test_other_message_never_passe0/out') / 'other.json').exists
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:814: AssertionError: assert (1 == 2 or False)
+E   AssertionError: assert (1 == 2 or False)
+     +  where 1 = CompletedProcess(args=['/home/user/invoic-2028-check/.venv/bin/python', '-m', 'invoic_check.cli', '/tmp/pytest-of-root...], returncode=1, stdout='', stderr='/home/user/invoic-2028-check/.venv/bin/python: No module named invoic_check.cli\n').returncode
+     +  and   False = exists()
+     +    where exists = (PosixPath('/tmp/pytest-of-root/pytest-30/test_other_message_never_passe1/out') / 'other.json').exists
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_d01b.py:814: AssertionError: assert (1 == 2 or False)
+=========================== short test summary info ============================
+FAILED tests/acceptance/test_m0_d01b.py::test_findings_equal_the_key - Module...
+FAILED tests/acceptance/test_m0_d01b.py::test_sources_equal_the_key - ModuleN...
+FAILED tests/acceptance/test_m0_d01b.py::test_form_of_the_findings - ModuleNo...
+FAILED tests/acceptance/test_m0_d01b.py::test_every_value_is_used_or_warned_about
+FAILED tests/acceptance/test_m0_d01b.py::test_unknown_reference_is_warned_about
+FAILED tests/acceptance/test_m0_d01b.py::test_changed_values_are_followed - M...
+FAILED tests/acceptance/test_m0_d01b.py::test_path_and_bytes_give_the_same_result
+FAILED tests/acceptance/test_m0_d01b.py::test_ubl_reads_back_as_the_key - Mod...
+FAILED tests/acceptance/test_m0_d01b.py::test_official_rules_pass - ModuleNot...
+FAILED tests/acceptance/test_m0_d01b.py::test_good_invoice_is_extractable - M...
+FAILED tests/acceptance/test_m0_d01b.py::test_decide - ModuleNotFoundError: N...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[no_invoice_number] - Mo...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[no_delivery_date] - Mod...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[no_seller_vat_id] - Mod...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[tax_number_instead_of_vat_id]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[buyer_only_gln] - Modul...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[two_delivery_dates] - M...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[same_delivery_date_twice]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[quantity_without_unit]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[seller_street_missing]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[buyer_street_missing]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[seller_country_missing]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[buyer_country_missing]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[only_article_number] - ...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[description_missing] - ...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[tax_off_by_0.02] - Modu...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[tax_off_by_0.50] - Modu...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[tax_off_by_50.00] - Mod...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[no_breakdown_for_7_percent]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[no_due_date] - ModuleNo...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[no_amount_due] - Module...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[despatch_date_only] - M...
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[net_contradicts_lines]
+FAILED tests/acceptance/test_m0_d01b.py::test_variant[number_missing_and_unit_missing]
+FAILED tests/acceptance/test_m0_d01b.py::test_gaps_are_not_filled[buyer_only_gln-gone0]
+FAILED tests/acceptance/test_m0_d01b.py::test_gaps_are_not_filled[seller_country_missing-gone1]
+FAILED tests/acceptance/test_m0_d01b.py::test_gaps_are_not_filled[buyer_country_missing-gone2]
+FAILED tests/acceptance/test_m0_d01b.py::test_gaps_are_not_filled[only_article_number-gone3]
+FAILED tests/acceptance/test_m0_d01b.py::test_gaps_are_not_filled[no_due_date-gone4]
+FAILED tests/acceptance/test_m0_d01b.py::test_gaps_are_not_filled[no_amount_due-gone5]
+FAILED tests/acceptance/test_m0_d01b.py::test_gaps_are_not_filled[no_breakdown_for_7_percent-gone6]
+FAILED tests/acceptance/test_m0_d01b.py::test_two_equal_dates_keep_both_sources
+FAILED tests/acceptance/test_m0_d01b.py::test_two_different_dates_show_both_values
+FAILED tests/acceptance/test_m0_d01b.py::test_rule_failure_does_not_change_the_verdict
+FAILED tests/acceptance/test_m0_d01b.py::test_net_total_contradicts_lines_reaches_the_rules
+FAILED tests/acceptance/test_m0_d01b.py::test_undecodable_name_needs_a_person
+FAILED tests/acceptance/test_m0_d01b.py::test_cli_writes_three_files_without_network
+FAILED tests/acceptance/test_m0_d01b.py::test_json - FileNotFoundError: [Errn...
+FAILED tests/acceptance/test_m0_d01b.py::test_csv - FileNotFoundError: [Errno...
+FAILED tests/acceptance/test_m0_d01b.py::test_html - FileNotFoundError: [Errn...
+FAILED tests/acceptance/test_m0_d01b.py::test_report_shows_the_faults - Asser...
+FAILED tests/acceptance/test_m0_d01b.py::test_html_is_escaped - AssertionErro...
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[=HYPERLINK(1)]
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[+4711 GmbH]
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[-2+3 GmbH]
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[@SUM(1)]
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[=1;2]
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[=1,"2"]
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[\t=1+1]
+FAILED tests/acceptance/test_m0_d01b.py::test_csv_formulas_are_neutralised[\r=1+1]
+FAILED tests/acceptance/test_m0_d01b.py::test_negative_numbers_stay_readable
+FAILED tests/acceptance/test_m0_d01b.py::test_unreadable_file[empty] - Assert...
+FAILED tests/acceptance/test_m0_d01b.py::test_unreadable_file[pdf] - Assertio...
+FAILED tests/acceptance/test_m0_d01b.py::test_unreadable_file[binary] - Asser...
+FAILED tests/acceptance/test_m0_d01b.py::test_unreadable_file[no_message] - A...
+FAILED tests/acceptance/test_m0_d01b.py::test_file_that_does_not_exist - Asse...
+FAILED tests/acceptance/test_m0_d01b.py::test_other_message_never_passes[INVOIC:D:01B-ORDERS:D:01B]
+FAILED tests/acceptance/test_m0_d01b.py::test_other_message_never_passes[INVOIC:D:01B-INVOIC:D:99Z]
+68 failed, 4 passed in 0.53s

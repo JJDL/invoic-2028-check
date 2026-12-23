@@ -1,0 +1,154 @@
+# Answer key for examples/d01b_good.edi, worked out by hand from the file, docs/MAPPING.md, docs/PATHS.md,
+# DECISIONS.md and vendor/edifact-mapping D01B (segments.xml, codes.xml). Never regenerate it with our code.
+# path: [target, status, segment number (UNB = 1, UNA not counted), element, raw if it differs from the target]
+# Status: 1 = one_to_one (target text equals raw), D = different_form.
+# Term meaning per code: 1153 ON order, AAK despatch advice, VA VAT number, XA company register; 2005 137 issue,
+# 35 delivered, 13 due; 5025 79 line total, 260 allowances, 125 taxable, 176 tax total, 77 invoice amount, 9 due.
+findings:
+  BT-1: [RE-2028-00417, 1, 3, C106/1004#1]
+  BT-2: ["2028-01-17", D, 4, C507/2380#1, "20280117"]
+  BT-3: ["380", 1, 3, C002/1001#1]
+  BT-5: [EUR, 1, 21, C504/6345#1]
+  BT-9: ["2028-02-16", D, 23, C507/2380#1, "20280216"]
+  BT-13: [BE-77120, 1, 8, C506/1154#1]
+  BT-16: [LS-2028-0098, 1, 10, C506/1154#1]
+  BG-1[1]/BT-21: [AAI, 1, 7, "4451"]
+  # verdict rules: "A coded FTX note whose target is itself a text field is different_form"
+  BG-1[1]/BT-22: [Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum., D, 7, C108/4440#1]
+
+  BG-4/BT-27: [Musterwerk Büroausstattung GmbH, 1, 11, C080/3036#1]
+  BG-4/BT-29[1]: ["2099999000014", 1, 11, C082/3039#1]
+  BG-4/BT-30: [HRB 00000 Musterstädt, 1, 14, C506/1154#1]
+  BG-4/BT-31: [DE000012342, 1, 13, C506/1154#1]
+  BG-4/BG-5/BT-35: [Erfundene Straße 12, 1, 11, C059/3042#1]
+  BG-4/BG-5/BT-37: [Musterstädt, 1, 11, "3164"]
+  BG-4/BG-5/BT-38: ["00815", 1, 11, "3251"]
+  BG-4/BG-5/BT-40: [DE, 1, 11, "3207"]
+  BG-4/BG-6/BT-41: [Jörg Beispielmann, 1, 15, C056/3412#1]
+  BG-4/BG-6/BT-42: ["+49 30 23125 001", 1, 16, C076/3148#1]
+  BG-4/BG-6/BT-43: [rechnung@musterwerk.example, 1, 17, C076/3148#1]
+
+  BG-7/BT-44: [Beispielhaus Söhne & Co. KG, 1, 18, C080/3036#1]
+  BG-7/BT-46: ["2099999000021", 1, 18, C082/3039#1]
+  BG-7/BT-48: [DE000056787, 1, 19, C506/1154#1]
+  BG-7/BG-8/BT-50: [Phantasieallee 5, 1, 18, C059/3042#1]
+  BG-7/BG-8/BT-52: [Beispielhausen, 1, 18, "3164"]
+  BG-7/BG-8/BT-53: ["00711", 1, 18, "3251"]
+  BG-7/BG-8/BT-55: [DE, 1, 18, "3207"]
+
+  BG-13/BT-70: [Beispielhaus Lager Süd, 1, 20, C080/3036#1]
+  BG-13/BT-71: ["2099999000038", 1, 20, C082/3039#1]
+  BG-13/BT-72: ["2028-01-12", D, 5, C507/2380#1, "20280112"]
+  BG-13/BG-15/BT-75: [Am Nirgendwo 99, 1, 20, C059/3042#1]
+  BG-13/BG-15/BT-77: [Lagerstädt, 1, 20, "3164"]
+  BG-13/BG-15/BT-78: ["00712", 1, 20, "3251"]
+  BG-13/BG-15/BT-80: [DE, 1, 20, "3207"]
+
+  BG-16/BT-81: ["30", 1, 6, C534/4461#1]
+  BG-16/BG-17[1]/BT-84: [DE13000000000000012345, 1, 12, C078/3194#1]
+  BG-16/BG-17[1]/BT-85: [Musterwerk Büroausstattung GmbH, 1, 12, C078/3192#1]
+  BG-16/BG-17[1]/BT-86: [TESTDEFFXXX, 1, 12, C088/3433#1]
+
+  # Allowance as in the official binding and sample 5: 1230 reason, 5189 code, PCD percent, MOA 204 amount, 25 base
+  BG-20[1]/BT-92: ["49.98", 1, 26, C516/5004#1]
+  BG-20[1]/BT-93: ["999.60", 1, 27, C516/5004#1]
+  BG-20[1]/BT-94: ["5", 1, 25, C501/5482#1]
+  BG-20[1]/BT-95: [S, 1, 28, "5305"]
+  BG-20[1]/BT-96: ["19", 1, 28, C243/5278#1]
+  BG-20[1]/BT-97: [Treuerabatt gemäß Jahresvertrag, 1, 24, C552/1230#1]
+  BG-20[1]/BT-98: ["64", 1, 24, C552/5189#1]
+
+  BG-22/BT-106: ["1364.60", 1, 52, C516/5004#1]
+  BG-22/BT-107: ["49.98", 1, 53, C516/5004#1]
+  BG-22/BT-109: ["1314.62", 1, 54, C516/5004#1]
+  BG-22/BT-110: ["205.98", 1, 55, C516/5004#1]
+  BG-22/BT-112: ["1520.60", 1, 56, C516/5004#1]
+  BG-22/BT-115: ["1520.60", 1, 57, C516/5004#1]
+
+  BG-23[1]/BT-116: ["949.62", 1, 59, C516/5004#1]
+  BG-23[1]/BT-117: ["180.43", 1, 60, C516/5004#1]
+  BG-23[1]/BT-118: [S, 1, 58, "5305"]
+  BG-23[1]/BT-119: ["19", 1, 58, C243/5278#1]
+  BG-23[2]/BT-116: ["365.00", 1, 62, C516/5004#1]
+  BG-23[2]/BT-117: ["25.55", 1, 63, C516/5004#1]
+  BG-23[2]/BT-118: [S, 1, 61, "5305"]
+  BG-23[2]/BT-119: ["7", 1, 61, C243/5278#1]
+
+  BG-25[1]/BT-126: ["1", 1, 29, "1082"]
+  BG-25[1]/BT-129: ["4", 1, 32, C186/6060#1]
+  BG-25[1]/BT-130: [H87, 1, 32, C186/6411#1]
+  BG-25[1]/BT-131: ["759.60", 1, 33, C516/5004#1]
+  BG-25[1]/BG-29/BT-146: ["189.90", 1, 34, C509/5118#1]
+  BG-25[1]/BG-30/BT-151: [S, 1, 35, "5305"]
+  BG-25[1]/BG-30/BT-152: ["19", 1, 35, C243/5278#1]
+  BG-25[1]/BG-31/BT-153: ["Bürostuhl Föhr, höhenverstellbar", 1, 31, C273/7008#1]
+  BG-25[1]/BG-31/BT-155: [BS-4410, 1, 30, C212/7140#1]
+  BG-25[1]/BG-31/BT-157: ["2099999100011", 1, 29, C212/7140#1]
+
+  BG-25[2]/BT-126: ["2", 1, 36, "1082"]
+  BG-25[2]/BT-129: ["500", 1, 39, C186/6060#1]
+  BG-25[2]/BT-130: [H87, 1, 39, C186/6411#1]
+  BG-25[2]/BT-131: ["240.00", 1, 40, C516/5004#1]
+  BG-25[2]/BG-29/BT-146: ["48.00", 1, 41, C509/5118#1]
+  BG-25[2]/BG-29/BT-149: ["100", 1, 41, C509/5284#1]
+  BG-25[2]/BG-29/BT-150: [H87, 1, 41, C509/6411#1]
+  BG-25[2]/BG-30/BT-151: [S, 1, 42, "5305"]
+  BG-25[2]/BG-30/BT-152: ["19", 1, 42, C243/5278#1]
+  BG-25[2]/BG-31/BT-153: ["Hängemappe grün, A4", 1, 38, C273/7008#1]
+  BG-25[2]/BG-31/BT-155: [HM-0200, 1, 37, C212/7140#1]
+  BG-25[2]/BG-31/BT-157: ["2099999100028", 1, 36, C212/7140#1]
+
+  BG-25[3]/BT-126: ["3", 1, 43, "1082"]
+  BG-25[3]/BT-129: ["10", 1, 46, C186/6060#1]
+  BG-25[3]/BT-130: [H87, 1, 46, C186/6411#1]
+  BG-25[3]/BT-131: ["365.00", 1, 47, C516/5004#1]
+  BG-25[3]/BG-29/BT-146: ["36.50", 1, 48, C509/5118#1]
+  BG-25[3]/BG-30/BT-151: [S, 1, 49, "5305"]
+  BG-25[3]/BG-30/BT-152: ["7", 1, 49, C243/5278#1]
+  BG-25[3]/BG-31/BT-153: ["Fachbuch Büroorganisation, 3. Auflage", 1, 45, C273/7008#1]
+  BG-25[3]/BG-31/BT-155: [FB-0311, 1, 44, C212/7140#1]
+  BG-25[3]/BG-31/BT-157: ["2099999100035", 1, 43, C212/7140#1]
+
+# 3055 = 9 (GLN) -> ICD 0088; 7143 = SRV (GTIN) -> ICD 0160. All other findings have no attributes.
+attrs:
+  BG-4/BT-29[1]: {scheme: "0088"}
+  BG-7/BT-46: {scheme: "0088"}
+  BG-13/BT-71: {scheme: "0088"}
+  BG-25[1]/BG-31/BT-157: {scheme: "0160"}
+  BG-25[2]/BG-31/BT-157: {scheme: "0160"}
+  BG-25[3]/BG-31/BT-157: {scheme: "0160"}
+
+# Not in the file: a technical constant, marked as added by the tool (docs/MAPPING.md, BT-24)
+added_by_tool:
+  BG-2/BT-24: "urn:cen.eu:en16931:2017"
+
+# Segments with a value that has no EN 16931 term: a warning must name the segment
+warned:
+  9: "20280103"  # date of the purchase order (DTM 171 under RFF ON)
+
+# One entry per row of the table in docs/LEGAL.md: paragraph, number, applies here, paths it must rely on.
+legal:
+  seller_name_address: ["14", "1", true, [BG-4/BT-27, BG-4/BG-5/BT-35, BG-4/BG-5/BT-37, BG-4/BG-5/BT-38, BG-4/BG-5/BT-40]]
+  buyer_name_address: ["14", "1", true, [BG-7/BT-44, BG-7/BG-8/BT-50, BG-7/BG-8/BT-52, BG-7/BG-8/BT-53, BG-7/BG-8/BT-55]]
+  seller_tax_id: ["14", "2", true, [BG-4/BT-31]]
+  issue_date: ["14", "3", true, [BT-2]]
+  invoice_number: ["14", "4", true, [BT-1]]
+  quantity_description:
+    - "14"
+    - "5"
+    - true
+    - ["BG-25[1]/BT-129", "BG-25[1]/BT-130", "BG-25[1]/BG-31/BT-153", "BG-25[2]/BT-129", "BG-25[2]/BT-130",
+       "BG-25[2]/BG-31/BT-153", "BG-25[3]/BT-129", "BG-25[3]/BT-130", "BG-25[3]/BG-31/BT-153"]
+  supply_date: ["14", "6", true, [BG-13/BT-72]]
+  receipt_date: ["14", "6", false, []]  # type 380, not 386
+  cash_accounting: ["14", "6a", false, []]  # dated 2028, but nothing in the file says it: the reason must say so
+  net_per_rate: ["14", "7", true, ["BG-23[1]/BT-116", "BG-23[1]/BT-119", "BG-23[2]/BT-116", "BG-23[2]/BT-119"]]
+  agreed_reductions: ["14", "7", true, ["BG-20[1]/BT-92", "BG-20[1]/BT-97"]]
+  rate_and_tax: ["14", "8", true, ["BG-23[1]/BT-119", "BG-23[1]/BT-117", "BG-23[2]/BT-119", "BG-23[2]/BT-117"]]
+  exemption_note: ["14", "8", false, []]
+  retention_note: ["14", "9", false, []]  # cannot be seen from the file
+  self_billing: ["14", "10", false, []]
+  reverse_charge: ["14a", "", false, []]
+  intra_eu_supply: ["14a", "3", false, []]
+  margin_travel: ["14a", "6", false, []]
+  triangular: ["14a", "7", false, []]

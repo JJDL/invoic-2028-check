@@ -276,5 +276,14 @@
   "test": "pytest tests/acceptance/test_m1_d14b_rest.py",
   "status": "open",
   "evidence": "evidence/M1-25.txt"
+ },
+ {
+  "id": "M1-28",
+  "requirement": "Coded discount terms (PAT 22 with PCD and MOA) are written to BT-20 in the #SKONTO# notation of the XRechnung rules",
+  "source": "ruling 64; XRechnung rule BR-DE-18",
+  "test": "pytest tests/acceptance -k skonto",
+  "status": "open",
+  "evidence": "evidence/M1-28.txt",
+  "review": ""
  }
 ]

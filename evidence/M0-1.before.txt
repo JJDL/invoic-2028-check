@@ -199,3 +199,7 @@ ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_cii
 ERROR tests/acceptance/test_m0_rules.py::test_the_other_syntax_raises - Modul...
 ERROR tests/acceptance/test_m0_rules.py::test_external_entity_does_not_read_a_local_file
 4 failed, 6 passed, 61 errors in 0.14s
+# after review: large attachment
+E           invoic_check.rules.RulesError: not well-formed XML: Resource limit exceeded: Text node too long, try XML_PARSE_HUGE, line 16, column 10002837 (<string>, line 16)
+src/invoic_check/rules.py:64: RulesError
+1 failed, 71 deselected in 0.31s

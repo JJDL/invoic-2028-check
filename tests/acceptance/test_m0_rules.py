@@ -257,3 +257,27 @@ def test_external_entity_does_not_read_a_local_file(rules, tmp_path):
     else:
         assert "BR-02" in fatal(hits)
         assert "TOPSECRET4711" not in repr(hits)
+
+
+# --- large attachments (found by the reviewer) ----------------------------------------------------------
+
+def _with_attachment(size, payable=None):
+    """Official example 4 with BG-24 added in UBL order, i.e. right before the supplier party."""
+    tree = etree.parse(UBL / "ubl-tc434-example4.xml")
+    cac, cbc = f"{{{NS['cac']}}}", f"{{{NS['cbc']}}}"
+    reference = etree.Element(cac + "AdditionalDocumentReference")
+    etree.SubElement(reference, cbc + "ID").text = "timesheet"
+    binary = etree.SubElement(etree.SubElement(reference, cac + "Attachment"),
+                              cbc + "EmbeddedDocumentBinaryObject",
+                              mimeCode="application/pdf", filename="timesheet.pdf")
+    binary.text = "QUJD" * (size // 4)
+    tree.find("cac:AccountingSupplierParty", NS).addprevious(reference)
+    if payable:
+        tree.find("cac:LegalMonetaryTotal/cbc:PayableAmount", NS).text = payable
+    return etree.tostring(tree)
+
+
+def test_a_large_attachment_does_not_stop_the_rules(rules):
+    """Catches a parser limit that calls a valid invoice with a 15 MB attachment malformed."""
+    assert fatal(rules.check_ubl(_with_attachment(15_000_000))) == {}
+    assert "BR-CO-16" in fatal(rules.check_ubl(_with_attachment(15_000_000, payable="4675.01")))

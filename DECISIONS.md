@@ -112,3 +112,7 @@ The EN 16931 rule result is reported separately and never changes the verdict th
 ### Rulings from building M1-01 to M1-05
 93. **Ruling (extends ruling 75)**: Every period format of code list 2379 whose two ends each name a day (such as 711, 713, 717, 718, 719) is read, times are left out with a note. A date format the sender's own directory does not list is read with a warning (ruling 60). *Cost: none; the raw value stays visible.*
 94. **Ruling (details rulings 80 and 83)**: Valid country codes are those the official rule BR-CL-14 accepts, in capitals. Ruling 80 covers single segments; a repeated segment that opens a group opens a second group. BT-61 follows the same rule for XA and GN as BT-30. *Why: the official list is the one the generated XML is checked against.* *Cost: EL and UK as country need a person.*
+
+### Rulings from building M0-6
+95. **Ruling (details rulings 83, 90 and 92)**: A conflicting BT-109 is not_extractable if it is the only net amount. Unclear or conflicting line amounts, allowances, charges and their sums are needs_person. A UNP without UNO is damage. The warning of ruling 92 also covers export texts. *Why: with one rate and no breakdown the net total is the detail the law asks for.* *Cost: none.*
+96. **Ruling (extends ruling 92)**: A clear margin scheme note on an invoice that shows tax is needs_person. *Why: § 14a(6) sentence 2 UStG says the tax statement of § 14(4) no. 8 does not apply there, so note and tax contradict each other.* *Cost: a manual check for mixed invoices with margin goods and taxed goods.*

@@ -49,7 +49,7 @@
   "requirement": "Follow-ups of the second verdict review: rulings 81 to 86",
   "source": "DECISIONS.md rulings 81-86",
   "test": "pytest tests/acceptance/test_verdict_followups.py",
-  "status": "in_progress",
+  "status": "in_review",
   "evidence": "evidence/M0-6.txt",
   "review": ""
  },
@@ -82,7 +82,7 @@
   "requirement": "D.01B invoice number, issue date, invoice type and currency. Terms: BT-1, BT-2, BT-3, BT-5, BG-3 (BT-25, BT-26). BGM C106/1004 and C002/1001, DTM+137 in every date format of list 2379 that names a day, CUX+2 (the currency group is optional: without it BT-5 is missing), RFF+OI with DTM+384 or 171. A type code outside the 1001 list of D.01B stays visible; 389 and 261 are the carriers of self-billing; a second BGM or DTM+137 with another value is conflicting. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and every qualifier cited by file and line of the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them.",
   "source": "docs/TERMS_COVERAGE.csv rows BT-1 to BT-5, BT-25, BT-26, BG-3; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys issue_date, invoice_number, self_billing",
   "test": "pytest tests/acceptance/test_m1_d01b_document.py",
-  "status": "open",
+  "status": "in_review",
   "evidence": "evidence/M1-01.txt"
  },
  {
@@ -90,7 +90,7 @@
   "requirement": "D.01B seller name and address. Terms: BG-4 (BT-27, BT-28, BT-29), BG-5 (BT-35, BT-36, BT-162, BT-37, BT-38, BT-39, BT-40). NAD+SE; NAD+SU when there is no SE; SE and SU with different names; NAD+II only; name continued in C080/3036#2 to #5 (ruling 10); only C058; only C082 (GLN); a fourth street part; the region, for which the vendor file of D.01B has no element (ruling 4). Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and every qualifier cited by file and line of the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q7, Q9, Q10.",
   "source": "docs/TERMS_COVERAGE.csv rows BT-27 to BT-29, BT-35 to BT-40, BT-162, BG-4, BG-5; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key seller_name_address",
   "test": "pytest tests/acceptance/test_m1_d01b_seller.py",
-  "status": "open",
+  "status": "in_review",
   "evidence": "evidence/M1-02.txt"
  },
  {
@@ -98,7 +98,7 @@
   "requirement": "D.01B buyer name and address. Terms: BG-7 (BT-44, BT-45, BT-46), BG-8 (BT-50, BT-51, BT-163, BT-52, BT-53, BT-54, BT-55). NAD+BY; NAD+IV when there is no BY; BY and IV that name different parties (ruling 11); the same variants of name, address and number as for the seller. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and every qualifier cited by file and line of the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q9, Q10.",
   "source": "docs/TERMS_COVERAGE.csv rows BT-44 to BT-46, BT-50 to BT-55, BT-163, BG-7, BG-8; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key buyer_name_address",
   "test": "pytest tests/acceptance/test_m1_d01b_buyer.py",
-  "status": "open",
+  "status": "in_review",
   "evidence": "evidence/M1-03.txt"
  },
  {
@@ -106,7 +106,7 @@
   "requirement": "D.01B tax numbers of seller, buyer and tax representative. Terms: BT-31, BT-32, BT-30, BT-48, BT-47, BG-11 (BT-62, BT-63), BG-12 (BT-64 to BT-69, BT-164). RFF+VA, RFF+FC and RFF+AHP under NAD+SE (or SU); RFF+VA under NAD+BY and NAD+LC; RFF+GN and RFF+XA; a tax number under another party or in the header group stays unread and is reported; a number whose kind is not coded is ambiguous; two different VAT numbers are conflicting. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and every qualifier cited by file and line of the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q7, Q11.",
   "source": "docs/TERMS_COVERAGE.csv rows BT-30 to BT-32, BT-47, BT-48, BT-62 to BT-69, BT-164, BG-11, BG-12; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys seller_tax_id, intra_eu_supply, triangular",
   "test": "pytest tests/acceptance/test_m1_d01b_tax_ids.py",
-  "status": "open",
+  "status": "in_review",
   "evidence": "evidence/M1-04.txt"
  },
  {
@@ -114,7 +114,7 @@
   "requirement": "D.01B date of supply, periods and tax point. Terms: BT-72, BG-14 (BT-73, BT-74), BG-26 (BT-134, BT-135), BT-7, BT-8. DTM+35; DTM+167/168, 194/206 and 263 in format 718 in header and line; DTM+131; DTM+3, 35 or 432 without a date. A despatch date (DTM+11) alone stays ambiguous. The other dates the directory offers (DTM+1, 17, 50, DTM+35 in the line, the date of a delivery note) are read only as far as the lead rules. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and every qualifier cited by file and line of the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q4, Q12, Q15.",
   "source": "docs/TERMS_COVERAGE.csv rows BT-7, BT-8, BT-72 to BT-74, BT-134, BT-135, BG-14, BG-26; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys supply_date, receipt_date, cash_accounting",
   "test": "pytest tests/acceptance/test_m1_d01b_supply_date.py",
-  "status": "open",
+  "status": "in_review",
   "evidence": "evidence/M1-05.txt"
  },
  {

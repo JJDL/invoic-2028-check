@@ -31,9 +31,9 @@
   "requirement": "One invented D.01B invoice end to end: findings, UBL, official rules, verdict, JSON, HTML, CSV",
   "source": "brief M0",
   "test": "pytest tests/acceptance/test_m0_d01b.py",
-  "status": "in_progress",
+  "status": "done",
   "evidence": "evidence/M0-4.txt",
-  "review": "first round rejected: three ways to a false extractable; being fixed"
+  "review": "Fable reviewer: rejected at 17a61c7, APPROVED at 438cd35; follow-ups are rulings 81 to 86, unit M0-6"
  },
  {
   "id": "M0-5",
@@ -45,11 +45,20 @@
   "review": ""
  },
  {
+  "id": "M0-6",
+  "requirement": "Follow-ups of the second verdict review: rulings 81 to 86",
+  "source": "DECISIONS.md rulings 81-86",
+  "test": "pytest tests/acceptance/test_verdict_followups.py",
+  "status": "in_progress",
+  "evidence": "evidence/M0-6.txt",
+  "review": ""
+ },
+ {
   "id": "M1-00",
   "requirement": "Every BT and BG with its carrier in D.14B, D.01B and D.96A, marked fact, judgement or open, and one backlog unit per group of terms",
   "source": "brief M1; vendor/en16931, vendor/edifact-mapping",
   "test": "python -I scripts/m1_terms_coverage.py leaves docs/TERMS_COVERAGE.csv unchanged",
-  "status": "in_progress",
+  "status": "done",
   "evidence": "evidence/M1-00.txt"
  },
  {

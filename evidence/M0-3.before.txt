@@ -1,0 +1,76 @@
+$ INVOIC_VENDOR=... python -m pytest tests/acceptance/test_m0_twins.py tests/acceptance/test_ubl_reader.py
+(commit 9bd4250 + tests of M0-3; mapper, UBL writer, tree and rules do not exist here yet)
+..........FFFFFFFFFFFFFFFFFFFFFFF....................................... [ 69%]
+...............................                                          [100%]
+=================================== FAILURES ===================================
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:82: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.ubl'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:263: ModuleNotFoundError: No module named 'invoic_check.ubl'
+E   ModuleNotFoundError: No module named 'invoic_check.ubl'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:263: ModuleNotFoundError: No module named 'invoic_check.ubl'
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:271: ModuleNotFoundError: No module named 'invoic_check.rules'
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+/home/user/invoic-2028-check/.claude/worktrees/t02/tests/acceptance/test_m0_twins.py:271: ModuleNotFoundError: No module named 'invoic_check.rules'
+=========================== short test summary info ============================
+FAILED tests/acceptance/test_m0_twins.py::test_targets_equal_twin_except_listed_differences[1]
+FAILED tests/acceptance/test_m0_twins.py::test_targets_equal_twin_except_listed_differences[4]
+FAILED tests/acceptance/test_m0_twins.py::test_later_samples[2] - ModuleNotFo...
+FAILED tests/acceptance/test_m0_twins.py::test_later_samples[3] - ModuleNotFo...
+FAILED tests/acceptance/test_m0_twins.py::test_later_samples[5] - ModuleNotFo...
+FAILED tests/acceptance/test_m0_twins.py::test_later_samples[6] - ModuleNotFo...
+FAILED tests/acceptance/test_m0_twins.py::test_later_samples[7] - ModuleNotFo...
+FAILED tests/acceptance/test_m0_twins.py::test_later_samples[8] - ModuleNotFo...
+FAILED tests/acceptance/test_m0_twins.py::test_later_samples[9] - ModuleNotFo...
+FAILED tests/acceptance/test_m0_twins.py::test_paths_are_unique[1] - ModuleNo...
+FAILED tests/acceptance/test_m0_twins.py::test_paths_are_unique[4] - ModuleNo...
+FAILED tests/acceptance/test_m0_twins.py::test_status_target_and_note_fit_together[1]
+FAILED tests/acceptance/test_m0_twins.py::test_status_target_and_note_fit_together[4]
+FAILED tests/acceptance/test_m0_twins.py::test_every_source_stands_in_the_file[1]
+FAILED tests/acceptance/test_m0_twins.py::test_every_source_stands_in_the_file[4]
+FAILED tests/acceptance/test_m0_twins.py::test_listed_differences_come_from_the_listed_segment[1]
+FAILED tests/acceptance/test_m0_twins.py::test_listed_differences_come_from_the_listed_segment[4]
+FAILED tests/acceptance/test_m0_twins.py::test_changed_digit_changes_exactly_one_finding[1]
+FAILED tests/acceptance/test_m0_twins.py::test_changed_digit_changes_exactly_one_finding[4]
+FAILED tests/acceptance/test_m0_twins.py::test_written_ubl_reads_back_as_the_findings[1]
+FAILED tests/acceptance/test_m0_twins.py::test_written_ubl_reads_back_as_the_findings[4]
+FAILED tests/acceptance/test_m0_twins.py::test_written_ubl_passes_the_official_rules[1]
+FAILED tests/acceptance/test_m0_twins.py::test_written_ubl_passes_the_official_rules[4]
+23 failed, 80 passed in 2.97s

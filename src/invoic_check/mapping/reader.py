@@ -93,7 +93,7 @@ class Reader:
                           exact=not notes)]
 
     def numbers(self, segs: Iterable[Segment], path: str, **attrs: str) -> list[Candidate]:
-        """The number that the qualifier of these segments announces. An empty one gives none, but a warning."""
+        """The numbers these segments announce by qualifier. An empty one gives none, but a warning."""
         found = []
         for seg in segs:
             one = self.one(seg, path, convert=self.number, **attrs)

@@ -235,6 +235,30 @@ def test_doubt_spreads_to_what_may_belong_to_a_misplaced_segment(body, expected)
     assert {s.problem for s in msg.root.walk() if s.problem} <= set(msg.problems)
 
 
+def test_a_later_fault_keeps_the_older_doubt():
+    msg = message(HEAD + "LIN+1'TAX+7'LNI+2'PAI+::30'MOA+1:1'MOA+2:1'MOA+3:1'QTY+47:1'LIN+3'" + TAIL)
+    lost = next(p for p in msg.problems if "LNI" in p)
+    assert flagged(msg) == ["LNI7", "PAI8", "MOA9", "MOA10", "MOA11", "QTY12"]
+    assert {s.problem for s in msg.root.walk() if s.problem} == {lost}
+    assert codes(msg) == ["unplaced", "out_of_order", "too_many", "out_of_order"]
+
+
+def test_surplus_total_without_uns_is_in_doubt():
+    msg = message(HEAD + "LIN+1'TAX+7'MOA+1:1'MOA+2:1'MOA+3:1'")
+    assert "too_many" in codes(msg)
+    assert {s.problem.code for s in msg.root.walk() if s.problem} == {"required_missing"}
+
+
+@pytest.mark.parametrize("before, after", [
+    ("", "'"), ("", "''\n'"), ("", "UNZ+1+I'junk"), ("", "UNZ+1+I'UNB+UNOC:3+S'UNZ+0+I'junk"),
+    ("UNB+UNOC:3+S'UNZ+0+I'junk ", "'"), ("UNB+UNOC:3+S'UNZ+0+I'UNA::::::", "UNZ+1+I'UNA::::::")])
+def test_every_problem_has_the_number_of_a_segment(before, after):
+    text = before + "UNB+UNOC:3+S+R+240101:1200+I'UNH+M+INVOIC:D:01B:UN'" + HEAD + TAIL + "UNT+6+M'" + after
+    msg, = parse(text.encode())
+    segments = {s.index for s in msg.interchange.segments}
+    assert msg.problems and {p.segment for p in msg.interchange.problems + msg.problems} <= segments
+
+
 def test_unread_messages_are_in_doubt_as_a_whole():
     assert flagged(message("BGM+380+1'", "D:77X")) == ["BGM3", "UNT4"]
 

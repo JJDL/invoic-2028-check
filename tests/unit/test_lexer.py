@@ -89,7 +89,7 @@ def test_unsupported_charset_control_characters_and_repetition_are_reported():
     ("UNZ+1+I1'", "UNZ+1+I2'", "reference", 4),
     ("UNZ+1+I1'", "UNZ+1+I1'xx", "text_after_unz", 4),
     ("UNZ+1+I1'", "UNZ+1+I1", "truncated", 4),
-    ("UNT+2+M1'", "UNT+2+M1''", "empty_segment", 4),
+    ("UNT+2+M1'", "UNT+2+M1''", "empty_segment", 3),
     ("UNT+2+M1'", "UNT+2+M1'DTM+1'", "outside_message", 4),
     ("UNT+2+M1'", "s-Hertogenbosch+x'UNT+3+M1'", "bad_tag", 3)])
 def test_damage_is_listed_with_position(old, new, code, segment):

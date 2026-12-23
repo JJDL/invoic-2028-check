@@ -100,7 +100,7 @@ def lex(data: bytes) -> list[Interchange]:
     text = data.decode("latin-1")
     has_control = bool(re.search("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", text))
     found: list[Interchange] = []
-    loose: list[Problem] = []  # about content that is not a readable interchange
+    loose: list[tuple[str, str, int, int]] = []  # about content that is not a readable interchange
     failure: EdifactError | None = None
     count, pos = 0, _BLANK.match(text).end()
     if not _START.match(text, pos):
@@ -118,18 +118,20 @@ def lex(data: bytes) -> list[Interchange]:
                 continue
             except EdifactError as error:
                 failure = failure or error
-                loose.append(Problem("unreadable_interchange", error.message, max(count, 1), pos))
+                loose.append(("unreadable_interchange", error.message, count, pos))
                 search_from = max(search_from, pos + 3)
         else:
-            loose.append(Problem("text_after_unz", "content that is not an interchange: "
-                                 f"{text[pos:pos + 30]!r}", max(count, 1), pos))
+            loose.append(("text_after_unz", f"content that is not an interchange: {text[pos:pos + 30]!r}",
+                          count, pos))
         following = _FIND_START.search(text, search_from)
         pos = following.start() if following else len(text)
     if not found:
         raise failure or EdifactError("the file contains no message", 0)
     firsts = [ic.segments[0].index for ic in found]
-    for problem in loose:
-        found[max(bisect_right(firsts, problem.segment) - 1, 0)].problems.append(problem)
+    for code, message, segment, offset in loose:  # told to the interchange before, with a number it has
+        ic = found[max(bisect_right(firsts, segment) - 1, 0)]
+        segment = min(max(segment, ic.segments[0].index), ic.segments[-1].index)
+        ic.problems.append(Problem(code, message, segment, offset))
     for ic in found:
         ic.problems.sort(key=lambda p: p.segment)
     return found
@@ -274,7 +276,8 @@ class _Lexer:
 
     def add(self, start: int, end: int, elements: list[list[str]]) -> RawSegment | None:
         if start == end:
-            self.problem("empty_segment", "segment terminator without a segment", start)
+            self.problem("empty_segment", "segment terminator without a segment", start,
+                         self.count)  # numbered like the segment before it; there may be none after it
             return None
         tag = elements[0][0]
         if not _TAG.fullmatch(tag) or len(elements[0]) > 1:

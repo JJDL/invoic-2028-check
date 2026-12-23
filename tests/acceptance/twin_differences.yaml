@@ -415,6 +415,14 @@ samples:
         edifact: {segment: 10, tag: "FTX", element: "C108/4440#1", raw: "Ordered through our website"}
         ubl: {line: 21, value: "Ordered through our website#Ordering information"}
         reason: "The twin appends '#Ordering information' to the text."
+      - path: BG-1[2]/BT-21
+        edifact: {segment: 13, tag: "FTX", element: "4451", raw: "AAT"}
+        ubl: null
+        reason: "The twin leaves out this note (FTX AAT, mode of settlement information; ruling 48)."
+      - path: BG-1[2]/BT-22
+        edifact: {segment: 13, tag: "FTX", element: "C108/4440#1", raw: "Half prepaid"}
+        ubl: null
+        reason: "The twin leaves out this note (FTX AAT, mode of settlement information; ruling 48)."
       - path: BG-2/BT-23
         edifact: {segment: 11, tag: "FTX", element: "C107/4441", raw: "P1"}
         ubl: {line: 16, value: "1"}

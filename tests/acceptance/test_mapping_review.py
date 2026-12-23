@@ -38,6 +38,16 @@ def test_an_unknown_document_type_is_ambiguous():
     assert f.status is Status.AMBIGUOUS and f.target is None and "999" in f.note
 
 
+def test_a_document_type_of_a_newer_directory_passes_with_a_warning():
+    """261, self-billed credit note, is in the 1001 list of D.01B and D.14B but not of D.96A (ruling 60)."""
+    text = (b"UNB+UNOC:3+A+B+280101:1200+I1'UNH+1+INVOIC:D:96A:UN'BGM+261+N1+9'DTM+137:20280103:102'"
+            b"UNS+S'MOA+9:1'UNT+6+1'UNZ+1+I1'")
+    inv = check(text).invoice
+    f = inv.at("BT-3")
+    assert (f.status, f.target) == (Status.DIFFERENT_FORM, "261") and "D96A" in f.note
+    assert any("261" in w for w in inv.warnings)
+
+
 def test_a_scheme_taken_from_a_code_is_explained():
     f = check(edit()).invoice.at("BG-4/BT-29[1]")
     assert f.attrs["scheme"] == "0088" and "0088" in f.note

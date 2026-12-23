@@ -5,6 +5,7 @@ import base64
 import hashlib
 import re
 
+from ..edifact.directory import load_directory
 from ..edifact.lexer import BinaryObject, part
 from ..edifact.tree import Message
 from ..model import MappedInvoice, Source, Status
@@ -61,7 +62,8 @@ def _document(r: Reader) -> str | None:
     if unlisted:
         note = f"document type {unlisted[0].raw!r} is not in the code list of {r.msg.directory}"
         r.warn(f"segment {unlisted[0].sources[0].segment}: {note}")
-        found = unclear(found, note)  # ruling 58
+        newer = load_directory("D14B").code("1001", unlisted[0].target)
+        found = inexact(found, note + ", only of a newer one") if newer else unclear(found, note)  # 60, 58
     kind = r.put("BT-3", found, "BGM C002/1001")
     r.put("BT-7", r.dates(root, "131"))
     # DTM 3, 35 or 432 without a date is a code for when the tax falls due

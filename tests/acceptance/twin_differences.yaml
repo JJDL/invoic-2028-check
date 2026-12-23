@@ -1,0 +1,645 @@
+# Differences between the official EDIFACT D.14B samples and their UBL twins, found by reading both files.
+#   vendor/en16931/edifact/examples/EDIFACT_EXAMPLEn.TXT
+#   vendor/en16931/ubl/examples/ubl-tc434-examplen.xml
+# path    docs/PATHS.md
+# edifact segment (1-based, UNA not counted), tag, element, raw text after release characters are resolved;
+#         target only where the EN 16931 value is written otherwise (ISO date); attrs: scheme, mime, filename.
+#         null = not in the EDIFACT file
+# ubl     line of the XML file, exact text; null = not in the twin
+# Numbers are compared as Decimal (229.6 = 229.60 is no difference), all else as exact text.
+# scope: m0 = tested now; later = target of a later unit. For "later" samples the evidence is checked now,
+#         the reading of the EDIFACT side is confirmed when the mapper reaches them.
+samples:
+  1:
+    scope: m0
+    differences:
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 5, tag: "FTX", element: "4451", raw: "AAR"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (AAR); the twin has no '#AAR#' before its note text."
+      - path: BG-1[1]/BT-22
+        edifact: {segment: 5, tag: "FTX", element: "C108/4440#1", raw: "Alle leveringen zijn franco. Alle prijzen zijn incl. BTW. Betalingstermijn: 14 dagen netto. Prijswijzigingen voorbehouden. Op al onze aanbiedingen, leveringen en overeenkomsten zijn van toepassing in de algemene verkoop en leveringsvoorwaarden. Gedeponeerd bij de K.v.K. te Amsterdam 25-04-'85."}
+        ubl: {line: 20, value: "Alle leveringen zijn franco. Alle prijzen zijn incl. BTW. Betalingstermijn: 14 dagen netto. Prijswijzigingen voorbehouden. Op al onze aanbiedingen, leveringen en overeenkomsten zijn van toepassing in de algemene verkoop en leveringsvoorwaarden. Gedeponeerd bij de K.v.K. te Amsterdam 25-04-'85##Delivery terms"}
+        reason: "The twin leaves out the final full stop and appends '##Delivery terms', the meaning of code AAR as text. The EDIFACT text ends with 25-04-'85. including the full stop."
+      - path: BG-2/BT-23
+        edifact: {segment: 6, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: null
+        reason: "EDIFACT names the business process P1 (FTX DOC, 4441); the twin has no ProfileID."
+      - path: BG-25[1]/BT-130
+        edifact: {segment: 23, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 112, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[2]/BG-31/BT-153
+        edifact: {segment: 29, tag: "IMD", element: "C273/7008", raw: "KAAS 50PL. JONG BEL. 1KG"}
+        ubl: {line: 136, value: "PKAAS 50PL. JONG BEL. 1KG"}
+        reason: "Typing error in the twin: PKAAS for KAAS (cheese)."
+      - path: BG-25[2]/BT-130
+        edifact: {segment: 30, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 133, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[3]/BT-130
+        edifact: {segment: 37, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 154, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[4]/BT-130
+        edifact: {segment: 44, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 175, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[5]/BT-130
+        edifact: {segment: 51, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 196, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[6]/BT-130
+        edifact: {segment: 58, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 217, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[7]/BT-130
+        edifact: {segment: 65, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 238, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[8]/BT-130
+        edifact: {segment: 72, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 259, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[9]/BT-130
+        edifact: {segment: 79, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 280, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[10]/BT-130
+        edifact: {segment: 86, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 301, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[11]/BT-130
+        edifact: {segment: 93, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 322, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[12]/BT-130
+        edifact: {segment: 100, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 343, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[13]/BG-31/BT-153
+        edifact: {segment: 106, tag: "IMD", element: "C273/7008", raw: "PK CHOCOLADEMELK "}
+        ubl: {line: 367, value: "PK CHOCOLADEMEL"}
+        reason: "The twin cuts the final K and the trailing space."
+      - path: BG-25[13]/BT-130
+        edifact: {segment: 107, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 364, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[14]/BT-130
+        edifact: {segment: 114, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 385, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[15]/BG-31/BT-153
+        edifact: {segment: 120, tag: "IMD", element: "C273/7008", raw: "STATIEGELD "}
+        ubl: {line: 409, value: "STATIEGELD"}
+        reason: "The EDIFACT name has a trailing space, the twin has none. On other lines, such as 14 and 16, both files have the trailing space."
+      - path: BG-25[15]/BT-130
+        edifact: {segment: 121, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 406, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[16]/BT-130
+        edifact: {segment: 128, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 427, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[17]/BT-130
+        edifact: {segment: 135, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 448, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[18]/BT-130
+        edifact: {segment: 142, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 469, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[19]/BT-130
+        edifact: {segment: 149, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 490, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[20]/BT-130
+        edifact: {segment: 156, tag: "QTY", element: "C186/6411", raw: "H87"}
+        ubl: {line: 511, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: H87 (piece) in EDIFACT, EA (each) in the twin."
+      - path: BG-16/BG-17[2]/BT-84
+        edifact: null
+        ubl: {line: 75, value: "NL03 INGB 0004489902"}
+        reason: "The twin has a second account. The EDIFACT file has FII+RB twice (segments 9 and 10), both with NL57 RABO 0107307510; NL03 INGB 0004489902 occurs nowhere in it."
+  2:
+    scope: later
+    differences:
+      - path: BT-7
+        edifact: {segment: 5, tag: "DTM", element: "C507/2380", raw: "20130630", target: "2013-06-30"}
+        ubl: null
+        reason: "EDIFACT gives the tax point as a date (DTM 131). The twin gives code 3 in BT-8 instead of a date."
+      - path: BT-20
+        edifact: {segment: 9, tag: "FTX", element: "C108/4440#1", raw: "2 % discount if paid within 2 days\nPenalty percentage 10% from due date"}
+        ubl: {line: 174, value: "2 % discount if paid within 2 days\n            Penalty percentage 10% from due date"}
+        reason: "Same words. The twin has spaces from XML indentation after each line break; the EDIFACT text has only the line break."
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 10, tag: "FTX", element: "4451", raw: "GEN"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (GEN); the twin has no '#GEN#' before its note text."
+      - path: BG-2/BT-23
+        edifact: {segment: 11, tag: "FTX", element: "C107/4441", raw: "P3"}
+        ubl: {line: 16, value: "Invoicing on purchase order"}
+        reason: "EDIFACT gives the process code P3, the twin a description of the process as text."
+      - path: BG-4/BT-31
+        edifact: {segment: 20, tag: "RFF", element: "C506/1154", raw: "123456789MVA"}
+        ubl: {line: 67, value: "NO123456789MVA"}
+        reason: "The twin puts the country code NO before the number; the EDIFACT file does not have it."
+      - path: BG-7/BT-48
+        edifact: {segment: 27, tag: "RFF", element: "C506/1154", raw: "987654321MVA"}
+        ubl: {line: 99, value: "NO987654321MVA"}
+        reason: "The twin puts the country code NO before the number; the EDIFACT file does not have it."
+      - path: BG-11/BT-63
+        edifact: {segment: 34, tag: "RFF", element: "C506/1154", raw: "967611265MVA"}
+        ubl: {line: 141, value: "NO967611265MVA"}
+        reason: "The twin puts the country code NO before the number; the EDIFACT file does not have it."
+      - path: BG-20[1]/BT-98
+        edifact: {segment: 41, tag: "ALC", element: "C552/5189", raw: "95"}
+        ubl: {line: 179, value: "88"}
+        reason: "Different UNTDID 5189 codes: 95 (discount) in EDIFACT, 88 (material surcharge/deduction) in the twin."
+      - path: BG-25[1]/BG-31/BT-157
+        edifact: {segment: 50, tag: "LIN", element: "C212/7140", raw: "1234567890128", attrs: {scheme: "0160"}}
+        ubl: {line: 278, value: "1234567890128", attrs: {scheme: "0088"}}
+        reason: "LIN gives the code SRV (GTIN), which is scheme 0160 in EN 16931; the twin says 0088, the scheme for GLN (locations)."
+      - path: BG-25[1]/BT-129
+        edifact: {segment: 56, tag: "QTY", element: "C186/6060", raw: "1"}
+        ubl: {line: 251, value: "2"}
+        reason: "EDIFACT invoices 1 laptop, which fits 1 x 1273 = 1273. The twin says 2 with the same price and net amount, which does not add up."
+      - path: BG-25[1]/BT-130
+        edifact: {segment: 56, tag: "QTY", element: "C186/6411", raw: "NAR"}
+        ubl: {line: 251, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: NAR (number of articles) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[2]/BG-31/BT-157
+        edifact: {segment: 73, tag: "LIN", element: "C212/7140", raw: "1234567890135", attrs: {scheme: "0160"}}
+        ubl: {line: 325, value: "1234567890135", attrs: {scheme: "0088"}}
+        reason: "LIN gives the code SRV (GTIN), which is scheme 0160 in EN 16931; the twin says 0088, the scheme for GLN (locations)."
+      - path: BG-25[2]/BT-130
+        edifact: {segment: 78, tag: "QTY", element: "C186/6411", raw: "NAR"}
+        ubl: {line: 313, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: NAR (number of articles) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[3]/BG-31/BT-157
+        edifact: {segment: 85, tag: "LIN", element: "C212/7140", raw: "1234567890142", attrs: {scheme: "0160"}}
+        ubl: {line: 360, value: "1234567890135", attrs: {scheme: "0088"}}
+        reason: "LIN gives the code SRV (GTIN), which is scheme 0160 in EN 16931; the twin says 0088, the scheme for GLN (locations). The twin also repeats the number of line 2."
+      - path: BG-25[3]/BG-31/BT-158[2]
+        edifact: {segment: 88, tag: "PIA", element: "C212/7140", raw: "65434566", attrs: {scheme: "STI"}}
+        ubl: {line: 366, value: "65434567", attrs: {scheme: "STI"}}
+        reason: "The twin repeats the CPV code of line 2 (65434567); EDIFACT gives 65434566."
+      - path: BG-25[3]/BT-130
+        edifact: {segment: 90, tag: "QTY", element: "C186/6411", raw: "NAR"}
+        ubl: {line: 348, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: NAR (number of articles) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[3]/BG-29/BT-148
+        edifact: {segment: 93, tag: "PRI", element: "C509/5118", raw: "2.75"}
+        ubl: {line: 382, value: "2.70"}
+        reason: "The twin gives the gross price 2.70, EDIFACT 2.75."
+      - path: BG-25[3]/BG-29/BT-147
+        edifact: {segment: 98, tag: "MOA", element: "C516/5004", raw: "0.275"}
+        ubl: {line: 381, value: "0.27"}
+        reason: "The twin gives the discount 0.27, EDIFACT 0.275 (10 % of 2.75)."
+      - path: BG-25[4]/BG-31/BT-157
+        edifact: {segment: 99, tag: "LIN", element: "C212/7140", raw: "1234567890159", attrs: {scheme: "0160"}}
+        ubl: {line: 400, value: "1234567890159", attrs: {scheme: "0088"}}
+        reason: "LIN gives the code SRV (GTIN), which is scheme 0160 in EN 16931; the twin says 0088, the scheme for GLN (locations)."
+      - path: BG-25[4]/BT-130
+        edifact: {segment: 104, tag: "QTY", element: "C186/6411", raw: "NAR"}
+        ubl: {line: 388, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: NAR (number of articles) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[5]/BG-31/BT-157
+        edifact: {segment: 110, tag: "LIN", element: "C212/7140", raw: "1234567890166", attrs: {scheme: "0160"}}
+        ubl: {line: 435, value: "1234567890166", attrs: {scheme: "0088"}}
+        reason: "LIN gives the code SRV (GTIN), which is scheme 0160 in EN 16931; the twin says 0088, the scheme for GLN (locations)."
+      - path: BG-25[5]/BG-31/BT-158[1]
+        edifact: {segment: 112, tag: "PIA", element: "C212/7140", raw: "65434564", attrs: {scheme: "ZZZ"}}
+        ubl: {line: 438, value: "12344325", attrs: {scheme: "ZZZ"}}
+        reason: "The two classification numbers are swapped between the list codes ZZZ and STI."
+      - path: BG-25[5]/BG-31/BT-158[2]
+        edifact: {segment: 113, tag: "PIA", element: "C212/7140", raw: "12344325", attrs: {scheme: "STI"}}
+        ubl: {line: 441, value: "65434564", attrs: {scheme: "STI"}}
+        reason: "The two classification numbers are swapped between the list codes ZZZ and STI."
+      - path: BG-25[5]/BT-132
+        edifact: {segment: 119, tag: "RFF", element: "C506/1156", raw: "4"}
+        ubl: {line: 427, value: ""}
+        reason: "The twin's LineID element is empty; EDIFACT refers to order line 4."
+      - path: BG-24[1]/BT-125
+        edifact: {segment: 142, tag: "(object)", element: "object", raw: "SlZCRVJpMHhMalVOQ2lVTkNqRWdNQ0J2WW1vT3k2SlRaWDliY2dSVnhJVkcuLi50Ykxvc0NoVTJYUmY5eGIvb21zY2dUWS9sWEVoVWI=", attrs: {mime: "application/pdf", filename: "EHF.pdf"}}
+        ubl: null
+        reason: "EDIFACT carries the file (UNO..UNP) in the document Doc1; the twin's Doc1 has only the web address."
+      - path: BT-8
+        edifact: null
+        ubl: {line: 27, value: "3"}
+        reason: "The twin gives the tax point as code 3; EDIFACT gives a date (DTM 131, segment 5)."
+      - path: BG-24[2]/BT-122
+        edifact: null
+        ubl: {line: 45, value: "Doc2"}
+        reason: "The twin has a second document Doc2 with another file; the EDIFACT file names only Doc1."
+      - path: BG-24[2]/BT-123
+        edifact: null
+        ubl: {line: 46, value: "EHF specification"}
+        reason: "The twin has a second document Doc2 with another file; the EDIFACT file names only Doc1."
+      - path: BG-24[2]/BT-125
+        edifact: null
+        ubl: {line: 48, value: "VGVzdGluZyBCYXNlNjQgZW5jb2Rpbmc=", attrs: {mime: "application/pdf", filename: "test.pdf"}}
+        reason: "The twin has a second document Doc2 with another file; the EDIFACT file names only Doc1."
+      - path: BG-25[1]/BG-29/BT-150
+        edifact: null
+        ubl: {line: 303, value: "EA"}
+        reason: "PRI has the price base quantity but an empty unit (6411); the twin adds EA."
+      - path: BG-25[2]/BG-29/BT-150
+        edifact: null
+        ubl: {line: 343, value: "EA"}
+        reason: "PRI has the price base quantity but an empty unit (6411); the twin adds EA."
+      - path: BG-25[3]/BG-29/BT-150
+        edifact: null
+        ubl: {line: 378, value: "EA"}
+        reason: "PRI has the price base quantity but an empty unit (6411); the twin adds EA."
+      - path: BG-25[4]/BG-29/BT-150
+        edifact: null
+        ubl: {line: 418, value: "EA"}
+        reason: "PRI has the price base quantity but an empty unit (6411); the twin adds EA."
+      - path: BG-25[5]/BG-29/BT-150
+        edifact: null
+        ubl: {line: 457, value: "MTR"}
+        reason: "PRI has the price base quantity but an empty unit (6411); the twin adds MTR."
+  3:
+    scope: later
+    explanation: >-
+      Payable amount 1125 against 2005.00: the two files are not the same invoice. EDIFACT has one line
+      (800 at 25 %) and a freight charge of 100: net 900, VAT 225, payable 1125 (segments 31, 35, 25, 37-40).
+      The twin has a second line of 800 at 10 % VAT (line 152 ff.): net 1600 + 100 = 1700, VAT 225 + 80 = 305,
+      payable 2005.00. The difference of 880 is exactly that line: 800 net + 80 VAT. Each file adds up by
+      itself, so 1125 is the right value for the EDIFACT file and must not be changed.
+    differences:
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 7, tag: "FTX", element: "4451", raw: "GEN"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (GEN); the twin has no '#GEN#' before its note text."
+      - path: BG-2/BT-23
+        edifact: {segment: 8, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: null
+        reason: "EDIFACT names the business process P1 (FTX DOC, 4441); the twin has no ProfileID."
+      - path: BG-21[1]/BT-105
+        edifact: {segment: 24, tag: "ALC", element: "C214/7161", raw: "FC"}
+        ubl: null
+        reason: "EDIFACT gives the code FC (freight service); the twin gives only the text Freight charge."
+      - path: BG-25[1]/BT-129
+        edifact: {segment: 30, tag: "QTY", element: "C186/6060", raw: "1"}
+        ubl: {line: 135, value: "2"}
+        reason: "EDIFACT invoices 1 subscription, which fits 1 x 800 = 800. The twin says 2 with the same price and net amount, which does not add up."
+      - path: BG-25[1]/BT-130
+        edifact: {segment: 30, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 135, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-22/BT-106
+        edifact: {segment: 35, tag: "MOA", element: "C516/5004", raw: "800"}
+        ubl: {line: 127, value: "1600.00"}
+        reason: "The twin's sum includes its second line: 800 + 800 = 1600."
+      - path: BG-22/BT-109
+        edifact: {segment: 37, tag: "MOA", element: "C516/5004", raw: "900"}
+        ubl: {line: 128, value: "1700.00"}
+        reason: "Follows from the twin's second line: 1600 + 100 freight = 1700; EDIFACT 800 + 100 = 900."
+      - path: BG-22/BT-110
+        edifact: {segment: 38, tag: "MOA", element: "C516/5004", raw: "225"}
+        ubl: {line: 102, value: "305.00"}
+        reason: "The twin adds 80 VAT at 10 % on its second line: 225 + 80 = 305."
+      - path: BG-22/BT-112
+        edifact: {segment: 39, tag: "MOA", element: "C516/5004", raw: "1125"}
+        ubl: {line: 129, value: "2005.00"}
+        reason: "Follows from the twin's second line: 1700 + 305 = 2005; EDIFACT 900 + 225 = 1125."
+      - path: BG-22/BT-115
+        edifact: {segment: 40, tag: "MOA", element: "C516/5004", raw: "1125"}
+        ubl: {line: 131, value: "2005.00"}
+        reason: "Follows from the twin's second line: 880 more (800 net + 80 VAT). See explanation."
+      - path: BG-4/BT-29[1]
+        edifact: null
+        ubl: {line: 32, value: "1238764941386", attrs: {scheme: "0088"}}
+        reason: "The twin has a seller identifier; NAD+SE has none. It is the seller's GLN of sample 2."
+      - path: BG-7/BT-47
+        edifact: null
+        ubl: {line: 78, value: "987654321"}
+        reason: "The twin has a buyer registration number (that of sample 2); the EDIFACT buyer has no RFF."
+      - path: BG-7/BT-48
+        edifact: null
+        ubl: {line: 71, value: "NO987654321MVA"}
+        reason: "The twin has a buyer VAT number (that of sample 2); the EDIFACT buyer has no RFF."
+      - path: BG-23[2]/BT-116
+        edifact: null
+        ubl: {line: 115, value: "800.00"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-23[2]/BT-117
+        edifact: null
+        ubl: {line: 116, value: "80.00"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-23[2]/BT-118
+        edifact: null
+        ubl: {line: 118, value: "S"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-23[2]/BT-119
+        edifact: null
+        ubl: {line: 119, value: "10"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BT-126
+        edifact: null
+        ubl: {line: 153, value: "2"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BT-129
+        edifact: null
+        ubl: {line: 154, value: "2"}
+        reason: "EDIFACT invoices 1 subscription, which fits 1 x 800 = 800. The twin says 2 with the same price and net amount, which does not add up."
+      - path: BG-25[2]/BT-130
+        edifact: null
+        ubl: {line: 154, value: "EA"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BT-131
+        edifact: null
+        ubl: {line: 155, value: "800.00"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BG-29/BT-146
+        edifact: null
+        ubl: {line: 168, value: "800.00"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BG-30/BT-151
+        edifact: null
+        ubl: {line: 160, value: "S"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BG-30/BT-152
+        edifact: null
+        ubl: {line: 161, value: "10"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BG-31/BT-153
+        edifact: null
+        ubl: {line: 158, value: "Paper subscription"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+      - path: BG-25[2]/BG-31/BT-154
+        edifact: null
+        ubl: {line: 157, value: "Subscription fee 1st quarter"}
+        reason: "Part of the twin's second line at 10 % VAT, which the EDIFACT file does not have. See explanation."
+  4:
+    scope: m0
+    differences:
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 6, tag: "FTX", element: "4451", raw: "GEN"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (GEN); the twin has no '#GEN#' before its note text."
+      - path: BG-2/BT-23
+        edifact: {segment: 7, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: null
+        reason: "EDIFACT names the business process P1 (FTX DOC, 4441); the twin has no ProfileID."
+      - path: BG-4/BG-6/BT-43
+        edifact: {segment: 17, tag: "COM", element: "C076/3148", raw: "Anthon@SellerCompany.dk"}
+        ubl: {line: 51, value: "antonio@SubscriptionsSeller.dk"}
+        reason: "The twin gives the seller's e-mail address of sample 3; the EDIFACT file gives one that fits the seller SellerCompany."
+      - path: BG-25[1]/BT-130
+        edifact: {segment: 30, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 129, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[2]/BT-130
+        edifact: {segment: 38, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 151, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[3]/BT-130
+        edifact: {segment: 45, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 173, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+  5:
+    scope: later
+    differences:
+      - path: BT-7
+        edifact: {segment: 5, tag: "DTM", element: "C507/2380", raw: "20130410", target: "2013-04-10"}
+        ubl: null
+        reason: "EDIFACT has a tax point date (DTM 131); the twin has no TaxPointDate."
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 10, tag: "FTX", element: "4451", raw: "AAI"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (AAI); the twin has no '#AAI#' before its note text."
+      - path: BG-1[1]/BT-22
+        edifact: {segment: 10, tag: "FTX", element: "C108/4440#1", raw: "Ordered through our website"}
+        ubl: {line: 21, value: "Ordered through our website#Ordering information"}
+        reason: "The twin appends '#Ordering information' to the text."
+      - path: BG-2/BT-23
+        edifact: {segment: 11, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: {line: 16, value: "1"}
+        reason: "EDIFACT gives P1, the twin 1."
+      - path: BG-16/BT-82
+        edifact: {segment: 13, tag: "FTX", element: "C108/4440#1", raw: "Half prepaid"}
+        ubl: null
+        reason: "FTX AAT (mode of settlement information) 'Half prepaid' is not in the twin. Our reading as BT-82, to be confirmed by the later unit."
+      - path: BT-18
+        edifact: {segment: 22, tag: "GIR", element: "C206/7402", raw: "OBJ999"}
+        ubl: null
+        reason: "EDIFACT gives the object identifier in GIR after RFF ATS; the twin lists it as an additional document described ATS (BG-24[1])."
+      - path: BG-16/BG-19/BT-90
+        edifact: {segment: 42, tag: "RFF", element: "C506/1154", raw: "DK5678"}
+        ubl: null
+        reason: "RFF AII DK5678 at the buyer is not in the twin. Our reading as BT-90, to be confirmed by the later unit: the code list calls AII the bank's common transaction reference number."
+      - path: BG-13/BT-71
+        edifact: {segment: 52, tag: "NAD", element: "C082/3039", raw: "5790000436068", attrs: {scheme: "0088"}}
+        ubl: {line: 181, value: "5790000436068"}
+        reason: "EDIFACT states the scheme 0088 (GLN), the twin has no schemeID."
+      - path: BG-16/BT-81
+        edifact: {segment: 58, tag: "PAI", element: "C534/4461", raw: "58"}
+        ubl: {line: 200, value: "49"}
+        reason: "EDIFACT gives 58 (SEPA credit transfer), the twin 49 (direct debit). The mandate reference in both files fits 49."
+      - path: BG-20[1]/BT-98
+        edifact: {segment: 59, tag: "ALC", element: "C552/5189", raw: "95"}
+        ubl: {line: 214, value: "100"}
+        reason: "Different UNTDID 5189 codes: 95 (discount) in EDIFACT, 100 (special rebate) in the twin."
+      - path: BG-24[1]/BT-123
+        edifact: {segment: 69, tag: "EFI", element: "C077/7008", raw: "your sales slip"}
+        ubl: {line: 54, value: "ATS"}
+        reason: "The twin's first document is the invoiced object OBJ999, in EDIFACT BT-18; the sales slip is therefore number 1 in EDIFACT and number 2 in the twin."
+      - path: BG-24[1]/BT-122
+        edifact: {segment: 70, tag: "RFF", element: "C506/1154", raw: "sales slip"}
+        ubl: {line: 53, value: "OBJ999"}
+        reason: "The twin's first document is the invoiced object OBJ999, in EDIFACT BT-18; the sales slip is therefore number 1 in EDIFACT and number 2 in the twin."
+      - path: BG-25[1]/BG-31/BT-157
+        edifact: {segment: 71, tag: "LIN", element: "C212/7140", raw: "1234567890128", attrs: {scheme: "0160"}}
+        ubl: {line: 321, value: "1234567890128", attrs: {scheme: "0088"}}
+        reason: "LIN gives the code SRV (GTIN), which is scheme 0160 in EN 16931; the twin says 0088, the scheme for GLN (locations)."
+      - path: BG-25[1]/BT-130
+        edifact: {segment: 77, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 282, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[1]/BG-29/BT-150
+        edifact: {segment: 84, tag: "PRI", element: "C509/6411", raw: "C62"}
+        ubl: {line: 343, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[1]/BG-27[1]/BT-140
+        edifact: {segment: 90, tag: "ALC", element: "C552/5189", raw: "95"}
+        ubl: {line: 297, value: "100"}
+        reason: "Different UNTDID 5189 codes: 95 (discount) in EDIFACT, 100 (special rebate) in the twin."
+      - path: BG-25[1]/BG-29/BT-147
+        edifact: {segment: 99, tag: "MOA", element: "C516/5004", raw: "10"}
+        ubl: {line: 346, value: "0.10"}
+        reason: "EDIFACT gives a price discount of 10, the twin 0.10. Gross price 1.1 less net price 1 is 0.1, so 10 is the percentage or an error in the EDIFACT file."
+      - path: BG-25[2]/BT-130
+        edifact: {segment: 104, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 354, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[2]/BT-127
+        edifact: {segment: 108, tag: "FTX", element: "C108/4440#1", raw: "Second line"}
+        ubl: {line: 353, value: "second line"}
+        reason: "Capital S in EDIFACT, small s in the twin."
+      - path: BG-25[3]/BT-130
+        edifact: {segment: 118, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 390, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-24[1]/BT-125
+        edifact: {segment: 140, tag: "(object)", element: "object", raw: "SlZCRVJpMHhMalVOQ2lVTkNqRWdNQ0J2WW1vT3k2SlRaWDliY2dSVnhJVkcuLi50Ykxvc0NoVTJYUmY5eGIvb21zY2dUWS9sWEVoVWI="}
+        ubl: null
+        reason: "The attached files are different: another content, and EDIFACT gives neither MIME type nor file name."
+      - path: BG-24[2]/BT-122
+        edifact: null
+        ubl: {line: 57, value: "sales slip"}
+        reason: "The sales slip is document 2 in the twin and document 1 in EDIFACT."
+      - path: BG-24[2]/BT-123
+        edifact: null
+        ubl: {line: 58, value: "your sales slip"}
+        reason: "The sales slip is document 2 in the twin and document 1 in EDIFACT."
+      - path: BG-24[2]/BT-125
+        edifact: null
+        ubl: {line: 61, value: "VGVzdGluZyBCYXNlNjQgZW5jb2Rpbmc=", attrs: {mime: "application/pdf", filename: "EHF.pdf"}}
+        reason: "The attached files are different: another content, and EDIFACT gives neither MIME type nor file name."
+  6:
+    scope: later
+    differences:
+      - path: BG-2/BT-23
+        edifact: {segment: 5, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: null
+        reason: "EDIFACT names the business process P1 (FTX DOC, 4441); the twin has no ProfileID."
+      - path: BG-4/BT-31
+        edifact: {segment: 7, tag: "RFF", element: "C506/1154", raw: "123456789MVA"}
+        ubl: {line: 29, value: "DK123456789MVA"}
+        reason: "The twin puts the country code DK before the number; the EDIFACT file does not have it."
+      - path: BG-25[1]/BT-130
+        edifact: {segment: 14, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 84, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[2]/BT-130
+        edifact: {segment: 20, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 102, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[3]/BT-130
+        edifact: {segment: 26, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 120, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+  7:
+    scope: later
+    differences:
+      - path: BT-2
+        edifact: {segment: 4, tag: "DTM", element: "C507/2380", raw: "20130513", target: "2013-05-13"}
+        ubl: {line: 17, value: "2013-03-11"}
+        reason: "EDIFACT is dated 13 May 2013 (also in UNB), the twin 11 March 2013."
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 8, tag: "FTX", element: "4451", raw: "GEN"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (GEN); the twin has no '#GEN#' before its note text."
+      - path: BG-2/BT-23
+        edifact: {segment: 9, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: null
+        reason: "EDIFACT names the business process P1 (FTX DOC, 4441); the twin has no ProfileID."
+      - path: BG-7/BG-9/BT-56
+        edifact: {segment: 19, tag: "CTA", element: "C056/3412", raw: "3150bdn"}
+        ubl: {line: 70, value: "A3150bdn"}
+        reason: "The twin has A3150bdn, EDIFACT 3150bdn."
+      - path: BG-25[1]/BT-130
+        edifact: {segment: 29, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 110, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-25[2]/BT-130
+        edifact: {segment: 38, tag: "QTY", element: "C186/6411", raw: "C62"}
+        ubl: {line: 134, value: "EA"}
+        reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
+      - path: BG-22/BT-110
+        edifact: null
+        ubl: {line: 89, value: "0.00"}
+        reason: "The twin states a VAT total of 0.00; EDIFACT has no MOA 176. The 0 in MOA 124 is the VAT amount of the category, not the total."
+  8:
+    scope: later
+    differences:
+      - path: BT-20
+        edifact: {segment: 7, tag: "FTX", element: "C108/4440#1", raw: "Enexis brengt wettelijke rente in rekening over te laat betaalde\nfacturen. Kijk voor informatie op www.enexis.nl/rentenota"}
+        ubl: {line: 101, value: "Enexis brengt wettelijke rente in rekening over te laat betaalde\n            facturen. Kijk voor informatie op www.enexis.nl/rentenota"}
+        reason: "Same words. The twin has spaces from XML indentation after each line break; the EDIFACT text has only the line break."
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 8, tag: "FTX", element: "4451", raw: "GEN"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (GEN); the twin has no '#GEN#' before its note text."
+      - path: BG-1[1]/BT-22
+        edifact: {segment: 8, tag: "FTX", element: "C108/4440#1", raw: "Periodieke afrekening\nU vindt een toelichting op uw factuur via www.enexis.nl/factuur_grootzakelijk\nOp alle diensten en overeenkomsten zijn de algemene voorwaarden aansluiting en\ntransport grootverbruik elektriciteit, respectievelijk gas van toepassing\nwww.enexis.nl"}
+        ubl: {line: 20, value: "Periodieke afrekening\n        U vindt een toelichting op uw factuur via www.enexis.nl/factuur_grootzakelijk\n        Op alle diensten en overeenkomsten zijn de algemene voorwaarden aansluiting en\n        transport grootverbruik elektriciteit, respectievelijk gas van toepassing\n        www.enexis.nl"}
+        reason: "Same words. The twin has spaces from XML indentation after each line break; the EDIFACT text has only the line break."
+      - path: BG-2/BT-23
+        edifact: {segment: 9, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: null
+        reason: "EDIFACT names the business process P1 (FTX DOC, 4441); the twin has no ProfileID."
+      - path: BT-18
+        edifact: {segment: 11, tag: "GIR", element: "C206/7402", raw: "871694831000290806"}
+        ubl: null
+        reason: "EDIFACT gives the object identifier in GIR after RFF ATS; the twin lists it as an additional document described ATS (BG-24[1])."
+      - path: BG-25[3]/BT-130
+        edifact: {segment: 49, tag: "QTY", element: "C186/6411", raw: "KWT"}
+        ubl: {line: 196, value: "KW"}
+        reason: "Different unit codes: KWT (kilowatt) in EDIFACT, KW in the twin. Rule BR-CL-23 lists both."
+      - path: BG-25[3]/BG-29/BT-150
+        edifact: {segment: 55, tag: "PRI", element: "C509/6411", raw: "KWT"}
+        ubl: {line: 226, value: "KW"}
+        reason: "Different unit codes: KWT (kilowatt) in EDIFACT, KW in the twin. Rule BR-CL-23 lists both."
+      - path: BG-25[4]/BT-130
+        edifact: {segment: 59, tag: "QTY", element: "C186/6411", raw: "KWT"}
+        ubl: {line: 231, value: "KW"}
+        reason: "Different unit codes: KWT (kilowatt) in EDIFACT, KW in the twin. Rule BR-CL-23 lists both."
+      - path: BG-25[4]/BG-29/BT-150
+        edifact: {segment: 65, tag: "PRI", element: "C509/6411", raw: "KWT"}
+        ubl: {line: 261, value: "KW"}
+        reason: "Different unit codes: KWT (kilowatt) in EDIFACT, KW in the twin. Rule BR-CL-23 lists both."
+      - path: BT-7
+        edifact: null
+        ubl: {line: 25, value: "2013-06-30"}
+        reason: "The twin has TaxPointDate 2013-06-30, more than a year before the invoice; EDIFACT has no DTM 131."
+      - path: BG-24[1]/BT-122
+        edifact: null
+        ubl: {line: 32, value: "871694831000290806"}
+        reason: "The twin lists the invoiced object as an additional document; in EDIFACT it is BT-18 (GIR, segment 11)."
+      - path: BG-24[1]/BT-123
+        edifact: null
+        ubl: {line: 33, value: "ATS"}
+        reason: "The twin lists the invoiced object as an additional document; in EDIFACT it is BT-18 (GIR, segment 11)."
+  9:
+    scope: later
+    differences:
+      - path: BG-1[1]/BT-21
+        edifact: {segment: 5, tag: "FTX", element: "4451", raw: "GEN"}
+        ubl: null
+        reason: "EDIFACT codes the kind of note (GEN); the twin has no '#GEN#' before its note text."
+      - path: BG-1[1]/BT-22
+        edifact: {segment: 5, tag: "FTX", element: "C108/4440#1", raw: "Vriendelijk verzoeken wij u ervoor te zorgen dat het bedrag voor de vervaldatum op onze rekening staat onder vermelding van\nhet factuurnummer. Het bankrekeningnummer is 37.78.15.500, Rabobank, t.n.v. Bluem te Amersfoort. Reclames gaarne binnen\n10 dagen. Gelieve bij navraag en correspondentie uw firma naam en factuurnummer vermelden. \n"}
+        ubl: {line: 20, value: "Vriendelijk verzoeken wij u ervoor te zorgen dat het bedrag voor de vervaldatum op onze rekening staat onder vermelding van\n        het factuurnummer. Het bankrekeningnummer is 37.78.15.500, Rabobank, t.n.v. Bluem te Amersfoort. Reclames gaarne binnen\n        10 dagen. Gelieve bij navraag en correspondentie uw firma naam en factuurnummer vermelden. \n        "}
+        reason: "Same words. The twin has spaces from XML indentation after each line break; the EDIFACT text has only the line break."
+      - path: BG-2/BT-23
+        edifact: {segment: 6, tag: "FTX", element: "C107/4441", raw: "P1"}
+        ubl: null
+        reason: "EDIFACT names the business process P1 (FTX DOC, 4441); the twin has no ProfileID."
+      - path: BG-4/BG-6/BT-42
+        edifact: {segment: 15, tag: "COM", element: "C076/3148", raw: " 033-4549055"}
+        ubl: {line: 53, value: "033-4549055"}
+        reason: "The EDIFACT number starts with a space, the twin's does not."
+      - path: BT-9
+        edifact: {segment: 20, tag: "DTM", element: "C507/2380", raw: "20150415", target: "2015-04-15"}
+        ubl: {line: 18, value: "2015-04-14"}
+        reason: "EDIFACT is due on 15 April 2015, the twin on 14 April 2015."
+      - path: BG-25[1]/BG-26/BT-134
+        edifact: {segment: 26, tag: "DTM", element: "C507/2380", raw: "20160401", target: "2016-04-01"}
+        ubl: null
+        reason: "EDIFACT gives the period at the line (DTM after LIN); the twin gives it for the whole invoice."
+      - path: BG-25[1]/BG-26/BT-135
+        edifact: {segment: 27, tag: "DTM", element: "C507/2380", raw: "20160630", target: "2016-06-30"}
+        ubl: null
+        reason: "EDIFACT gives the period at the line (DTM after LIN); the twin gives it for the whole invoice."
+      - path: BG-13/BG-14/BT-73
+        edifact: null
+        ubl: {line: 26, value: "2016-04-01"}
+        reason: "The twin gives the period for the whole invoice; EDIFACT gives it at line 1."
+      - path: BG-13/BG-14/BT-74
+        edifact: null
+        ubl: {line: 27, value: "2016-06-30"}
+        reason: "The twin gives the period for the whole invoice; EDIFACT gives it at line 1."

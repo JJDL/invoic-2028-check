@@ -1,0 +1,169 @@
+$ python -m pytest tests/acceptance/test_m0_parser.py --tb=line
+.........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF           [100%]
+=================================== FAILURES ===================================
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+    Failing test case: test_any_text_survives_escaping(
+        lines=['0'],  # or any other generated value
+    )
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.lexer'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+E   ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+<frozen importlib._bootstrap>:1333: ModuleNotFoundError: No module named 'invoic_check.edifact.tree'
+================================== Hypothesis ==================================
+`git apply .hypothesis/patches/2026-12-23--d3e648d2.patch` to add failing test cases to your code.
+=========================== short test summary info ============================
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[1]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[2]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[3]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[4]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[5]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[6]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[7]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[8]
+FAILED tests/acceptance/test_m0_parser.py::test_grouping_equals_official_xml[9]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[1]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[2]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[3]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[4]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[5]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[6]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[7]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[8]
+FAILED tests/acceptance/test_m0_parser.py::test_values_equal_official_xml[9]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[1]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[2]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[3]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[4]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[5]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[6]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[7]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[8]
+FAILED tests/acceptance/test_m0_parser.py::test_positions_point_into_the_file[9]
+FAILED tests/acceptance/test_m0_parser.py::test_group_paths - ModuleNotFoundE...
+FAILED tests/acceptance/test_m0_parser.py::test_samples_without_xml[0-37-10]
+FAILED tests/acceptance/test_m0_parser.py::test_samples_without_xml[0a-34-9.95]
+FAILED tests/acceptance/test_m0_parser.py::test_message_header - ModuleNotFou...
+FAILED tests/acceptance/test_m0_parser.py::test_custom_separators - ModuleNot...
+FAILED tests/acceptance/test_m0_parser.py::test_release_character_before_every_separator[no-una]
+FAILED tests/acceptance/test_m0_parser.py::test_release_character_before_every_separator[default-una]
+FAILED tests/acceptance/test_m0_parser.py::test_any_text_survives_escaping - ...
+FAILED tests/acceptance/test_m0_parser.py::test_invalid_byte_is_reported - Mo...
+FAILED tests/acceptance/test_m0_parser.py::test_wrong_unt_count_is_reported[15]
+FAILED tests/acceptance/test_m0_parser.py::test_wrong_unt_count_is_reported[17]
+FAILED tests/acceptance/test_m0_parser.py::test_truncated_file_is_reported[between-segments]
+FAILED tests/acceptance/test_m0_parser.py::test_truncated_file_is_reported[inside-a-segment]
+FAILED tests/acceptance/test_m0_parser.py::test_truncated_file_is_reported[before-unt]
+FAILED tests/acceptance/test_m0_parser.py::test_truncated_file_is_reported[before-unz]
+FAILED tests/acceptance/test_m0_parser.py::test_misplaced_segment_is_a_problem_and_not_dropped[unknown-tag]
+FAILED tests/acceptance/test_m0_parser.py::test_misplaced_segment_is_a_problem_and_not_dropped[known-tag-wrong-place]
+FAILED tests/acceptance/test_m0_parser.py::test_two_messages - ModuleNotFound...
+FAILED tests/acceptance/test_m0_parser.py::test_package_content_is_not_read_as_segments
+FAILED tests/acceptance/test_m0_parser.py::test_five_megabytes_in_under_five_seconds[package]
+FAILED tests/acceptance/test_m0_parser.py::test_five_megabytes_in_under_five_seconds[free-text]
+FAILED tests/acceptance/test_m0_parser.py::test_invoice_number_in_d96a - Modu...
+FAILED tests/acceptance/test_m0_parser.py::test_invoice_number_in_d01b - Modu...
+FAILED tests/acceptance/test_m0_parser.py::test_totals_after_uns_are_in_the_summary[96A-SG25-SG48-SG50]
+FAILED tests/acceptance/test_m0_parser.py::test_totals_after_uns_are_in_the_summary[01B-SG26-SG50-SG52]
+FAILED tests/acceptance/test_m0_parser.py::test_known_faults_of_the_directory_source_are_corrected
+53 failed, 9 passed in 0.70s

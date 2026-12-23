@@ -1,0 +1,201 @@
+$ python -m pytest tests/acceptance/test_m0_rules.py --tb=line
+....FFFF..EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE  [100%]
+==================================== ERRORS ====================================
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example1] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example2] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example3] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example4] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example5] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example6] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example7] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example8] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example9] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+__ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[example10] ___
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_official_ubl_examples_have_no_fatal_hit[creditnote1] __
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[1] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[2] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[3] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[4] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[5] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[6] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[7] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[8] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_official_cii_examples_have_no_fatal_hit[9] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-16-0] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-15+BR-CO-16-1] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-13+BR-CO-15-2] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-10+BR-CO-13-3] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-10+BR-S-08-4] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-14+BR-CO-15-5] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-14+BR-CO-17+BR-S-09-6] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-02-7] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-03-8] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-04-9] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-CL-04+BR-CO-15-10] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-06-11] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-10-12] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-11-13] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-S-02-14] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-25-15] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example4-BR-22+BR-23-16] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example2-BR-CO-16-17] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example2-BR-E-10-18] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[example7-BR-O-10-19] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_triggers_exactly_the_named_rules[creditnote1-BR-CO-16-20] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_______________ ERROR at setup of test_a_hit_says_where_and_why ________________
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_in_cii[//ram:DuePayableAmount-1126-expected0] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_one_change_in_cii[rsm:ExchangedDocument/ram:ID--expected1] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+__ ERROR at setup of test_official_unit_tests[Invoice-unit-UBL-check_ubl-915] __
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_ ERROR at setup of test_official_unit_tests[CreditNote-unit-UBL-check_ubl-216] _
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+________ ERROR at setup of test_official_unit_tests[cii-check_cii-None] ________
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_____ ERROR at setup of test_unjudgeable_input_raises[check_ubl-unrelated] _____
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+__ ERROR at setup of test_unjudgeable_input_raises[check_ubl-wrong-namespace] __
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_unjudgeable_input_raises[check_ubl-no-namespace] ____
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_____ ERROR at setup of test_unjudgeable_input_raises[check_ubl-malformed] _____
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_unjudgeable_input_raises[check_ubl-edifact] ______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_______ ERROR at setup of test_unjudgeable_input_raises[check_ubl-empty] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_____ ERROR at setup of test_unjudgeable_input_raises[check_cii-unrelated] _____
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+__ ERROR at setup of test_unjudgeable_input_raises[check_cii-wrong-namespace] __
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+___ ERROR at setup of test_unjudgeable_input_raises[check_cii-no-namespace] ____
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_____ ERROR at setup of test_unjudgeable_input_raises[check_cii-malformed] _____
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_unjudgeable_input_raises[check_cii-edifact] ______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+_______ ERROR at setup of test_unjudgeable_input_raises[check_cii-empty] _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+________________ ERROR at setup of test_the_other_syntax_raises ________________
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+______ ERROR at setup of test_external_entity_does_not_read_a_local_file _______
+E   ModuleNotFoundError: No module named 'invoic_check.rules'
+=================================== FAILURES ===================================
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError: [Errno 2] No such file or directory: '/home/user/invoic-2028-check/.claude/worktrees/t01/scripts/fetch_vendor.sh'
+=========================== short test summary info ============================
+FAILED tests/acceptance/test_m0_rules.py::test_fetch_script_names_the_pinned_commit[en16931]
+FAILED tests/acceptance/test_m0_rules.py::test_fetch_script_names_the_pinned_commit[xrechnung-testsuite]
+FAILED tests/acceptance/test_m0_rules.py::test_fetch_script_names_the_pinned_commit[xrechnung-schematron]
+FAILED tests/acceptance/test_m0_rules.py::test_fetch_script_names_the_pinned_commit[edifact-mapping]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example1]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example2]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example3]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example4]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example5]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example6]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example7]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example8]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example9]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[example10]
+ERROR tests/acceptance/test_m0_rules.py::test_official_ubl_examples_have_no_fatal_hit[creditnote1]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[1]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[2]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[3]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[4]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[5]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[6]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[7]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[8]
+ERROR tests/acceptance/test_m0_rules.py::test_official_cii_examples_have_no_fatal_hit[9]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-16-0]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-15+BR-CO-16-1]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-13+BR-CO-15-2]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-10+BR-CO-13-3]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-10+BR-S-08-4]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-14+BR-CO-15-5]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CO-14+BR-CO-17+BR-S-09-6]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-02-7]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-03-8]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-04-9]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-CL-04+BR-CO-15-10]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-06-11]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-10-12]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-11-13]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-S-02-14]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-25-15]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example4-BR-22+BR-23-16]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example2-BR-CO-16-17]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example2-BR-E-10-18]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[example7-BR-O-10-19]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_triggers_exactly_the_named_rules[creditnote1-BR-CO-16-20]
+ERROR tests/acceptance/test_m0_rules.py::test_a_hit_says_where_and_why - Modu...
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_in_cii[//ram:DuePayableAmount-1126-expected0]
+ERROR tests/acceptance/test_m0_rules.py::test_one_change_in_cii[rsm:ExchangedDocument/ram:ID--expected1]
+ERROR tests/acceptance/test_m0_rules.py::test_official_unit_tests[Invoice-unit-UBL-check_ubl-915]
+ERROR tests/acceptance/test_m0_rules.py::test_official_unit_tests[CreditNote-unit-UBL-check_ubl-216]
+ERROR tests/acceptance/test_m0_rules.py::test_official_unit_tests[cii-check_cii-None]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_ubl-unrelated]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_ubl-wrong-namespace]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_ubl-no-namespace]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_ubl-malformed]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_ubl-edifact]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_ubl-empty]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_cii-unrelated]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_cii-wrong-namespace]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_cii-no-namespace]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_cii-malformed]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_cii-edifact]
+ERROR tests/acceptance/test_m0_rules.py::test_unjudgeable_input_raises[check_cii-empty]
+ERROR tests/acceptance/test_m0_rules.py::test_the_other_syntax_raises - Modul...
+ERROR tests/acceptance/test_m0_rules.py::test_external_entity_does_not_read_a_local_file
+4 failed, 6 passed, 61 errors in 0.14s

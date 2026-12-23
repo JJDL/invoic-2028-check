@@ -277,7 +277,7 @@ class _Walker:
     def misplaced(self, problem: Problem, lost: bool = False) -> None:
         self.reached = max(self.reached if self.doubt else 0, self.stack[0].at)
         self.lost = lost or bool(self.doubt) and self.lost
-        self.doubt = problem
+        self.doubt = self.doubt or problem  # a new fault never replaces an older doubt
 
     def settle(self, depth: int, i: int, child: SegmentDef | GroupDef) -> None:
         """End the doubt if the segment about to be attached here is a firm landmark."""
@@ -374,5 +374,6 @@ class _Walker:
         begun = False
         for segment in groups[-1].walk() if groups else ():
             begun = begun or segment.tag == "MOA"
-            if begun and segment.problem is None:
+            own = segment.problem and segment.problem.segment == segment.index
+            if begun and (own or segment.problem is None):
                 segment.problem = missing

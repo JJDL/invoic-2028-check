@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from bisect import bisect_left
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
@@ -24,6 +25,9 @@ from .lexer import BinaryObject, Interchange, Problem, RawSegment, lex
 
 UNPLACED = "UNPLACED"  # name of the group that holds segments which fit nowhere
 SHARED = 20            # so many problems outside messages are repeated in every message
+# problems of the interchange as a whole, even if their position lies in a message; also all at these segments
+GENERAL = frozenset({"no_unb", "no_unz", "no_une", "text_after_unz", "unreadable_interchange"})
+ENDS = frozenset({"UNB", "UNG", "UNE", "UNZ"})
 # elements that hold a number: amount, price, price basis, tax rate, exchange rate, rate, percentage,
 # quantity, control total, measure
 NUMBERS = frozenset({"5004", "5118", "5284", "5278", "5402", "5420", "5482", "6060", "6066", "6314"})
@@ -137,8 +141,9 @@ class Message:
 def parse(data: bytes) -> list[Message]:
     """All messages of all interchanges in a file.
 
-    Problems outside any message are repeated in each message of their interchange. If there are very many, a
-    message gets those next to it and a count of the others, which stay in Message.interchange.problems.
+    Problems outside any message are repeated in each message of their interchange. If there are very many,
+    a message gets those next to it, those of its functional group and of the interchange as a whole (two of
+    each kind) and a count of the others, which stay in Message.interchange.problems.
     """
     return [message for ic in lex(data) for message in _messages(ic)]
 
@@ -150,8 +155,18 @@ def _messages(ic: Interchange) -> list[Message]:
     owner = {i: start for start, end in ic.messages for i in range(start, end)}
     for problem in ic.problems:
         start = owner.get(problem.segment - first)
-        (shared if start is None else owned.setdefault(start, [])).append(problem)
+        (shared if start is None or problem.code in GENERAL else owned.setdefault(start, [])).append(problem)
     places = [p.segment - first for p in shared]
+    tags = [ic.segments[place].tag for place in places]
+    kinds: Counter[tuple[str, str]] = Counter()
+    everyone: list[int] = []
+    for i, problem in enumerate(shared):
+        if problem.code in GENERAL or tags[i] in ENDS:
+            kind = (tags[i], problem.code)
+            kinds[kind] += 1
+            if kinds[kind] <= 2:
+                everyone.append(i)
+    group_ends = [place for place, tag in zip(places, tags, strict=True) if tag == "UNE"]
     objects = [o.segment - first for o in ic.objects]
     previous = 0
     starts = [start for start, _ in ic.messages[1:]] + [len(ic.segments)]
@@ -160,10 +175,11 @@ def _messages(ic: Interchange) -> list[Message]:
         message = _build(ic, ic.segments[start:end])
         near = shared
         if len(shared) > SHARED:
-            near = shared[bisect_left(places, previous):bisect_left(places, start)]
-            near += shared[bisect_left(places, end):bisect_left(places, following)]
-            if previous:  # what concerns UNB concerns everybody
-                near = shared[:min(bisect_left(places, 1), SHARED)] + near
+            chosen = {*everyone, *range(bisect_left(places, previous), bisect_left(places, start)),
+                      *range(bisect_left(places, end), bisect_left(places, following))}
+            for place in group_ends[(at := bisect_left(group_ends, end)):at + 1]:
+                chosen.update(range(bisect_left(places, place), bisect_left(places, place + 1)))
+            near = [shared[i] for i in sorted(chosen)]
             if len(near) < len(shared):
                 near.append(Problem("more_problems", f"{len(shared) - len(near)} more problems stand "
                                     "elsewhere in the interchange, outside this message", first + start,
@@ -213,9 +229,9 @@ def _build(ic: Interchange, raws: list[RawSegment]) -> Message:
 def _check_decimal_mark(ic: Interchange, root: Group, problems: list[Problem]) -> None:
     """Numbers written with the mark that is not in force: reported once per message, never reinterpreted."""
     other = "," if ic.decimal_mark == "." else "."
-    number = re.compile(rf"[+-]?[\d.,]*{re.escape(other)}\d*")
+    number = re.compile(r"[+-]?[\d.,]*\d[\d.,]*[+-]?")
     hits = [(s, path, value) for s in root.walk() for path in s.paths() if path[-4:] in NUMBERS
-            for _, value in s.all(path) if number.fullmatch(value) and any(c.isdigit() for c in value)]
+            for _, value in s.all(path) if other in value and number.fullmatch(value)]
     if hits:
         segment, path, value = hits[0]
         source = "in UNA" if ic.una_given else "by default, as the file has no UNA"
@@ -347,5 +363,16 @@ class _Walker:
         for level in self.opened:
             for i, child in enumerate(level.rule.children):
                 if child.required and not level.counts.get(i) and child.tag != "UNT":
-                    self.problem("required_missing", f"required segment {child.tag} is missing in "
-                                 f"{level.group.path or 'the message'}", level.group.segments[0])
+                    missing = self.problem("required_missing", f"required segment {child.tag} is missing in "
+                                           f"{level.group.path or 'the message'}", level.group.segments[0])
+                    if child.tag == "UNS":
+                        self.doubt_totals(missing)
+
+    def doubt_totals(self, missing: Problem) -> None:
+        """Without UNS the totals run into the last group, and any MOA there may be the first of them."""
+        groups = [g for g in self.stack[0].group.groups if g.name != UNPLACED]
+        begun = False
+        for segment in groups[-1].walk() if groups else ():
+            begun = begun or segment.tag == "MOA"
+            if begun and segment.problem is None:
+                segment.problem = missing

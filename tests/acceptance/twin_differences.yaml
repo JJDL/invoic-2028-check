@@ -221,7 +221,7 @@ samples:
         ubl: {line: 427, value: ""}
         reason: "The twin's LineID element is empty; EDIFACT refers to order line 4."
       - path: BG-24[1]/BT-125
-        edifact: {segment: 142, tag: "(object)", element: "object", raw: "SlZCRVJpMHhMalVOQ2lVTkNqRWdNQ0J2WW1vT3k2SlRaWDliY2dSVnhJVkcuLi50Ykxvc0NoVTJYUmY5eGIvb21zY2dUWS9sWEVoVWI=", attrs: {mime: "application/pdf", filename: "EHF.pdf"}}
+        edifact: {segment: 142, tag: "(object)", element: "object", raw: "SlZCRVJpMHhMalVOQ2lVTkNqRWdNQ0J2WW1vT3k2SlRaWDliY2dSVnhJVkcuLi50Ykxvc0NoVTJYUmY5eGIvb21zY2dUWS9sWEVoVWI=", target: "U2xaQ1JWSnBNSGhNYWxWT1EybFZUa05xUldkTlEwSjJXVzF2VDNrMlNsUmFXRGxpWTJkU1ZuaEpWa2N1TGk1MFlreHZjME5vVlRKWVVtWTVlR0l2YjIxelkyZFVXUzlzV0VWb1ZXST0=", attrs: {mime: "application/pdf", filename: "EHF.pdf"}}
         ubl: null
         reason: "EDIFACT carries the file (UNO..UNP) in the document Doc1; the twin's Doc1 has only the web address."
       - path: BT-8
@@ -419,18 +419,10 @@ samples:
         edifact: {segment: 11, tag: "FTX", element: "C107/4441", raw: "P1"}
         ubl: {line: 16, value: "1"}
         reason: "EDIFACT gives P1, the twin 1."
-      - path: BG-16/BT-82
-        edifact: {segment: 13, tag: "FTX", element: "C108/4440#1", raw: "Half prepaid"}
-        ubl: null
-        reason: "FTX AAT (mode of settlement information) 'Half prepaid' is not in the twin. Our reading as BT-82, to be confirmed by the later unit."
       - path: BT-18
         edifact: {segment: 22, tag: "GIR", element: "C206/7402", raw: "OBJ999"}
         ubl: null
         reason: "EDIFACT gives the object identifier in GIR after RFF ATS; the twin lists it as an additional document described ATS (BG-24[1])."
-      - path: BG-16/BG-19/BT-90
-        edifact: {segment: 42, tag: "RFF", element: "C506/1154", raw: "DK5678"}
-        ubl: null
-        reason: "RFF AII DK5678 at the buyer is not in the twin. Our reading as BT-90, to be confirmed by the later unit: the code list calls AII the bank's common transaction reference number."
       - path: BG-13/BT-71
         edifact: {segment: 52, tag: "NAD", element: "C082/3039", raw: "5790000436068", attrs: {scheme: "0088"}}
         ubl: {line: 181, value: "5790000436068"}
@@ -484,7 +476,7 @@ samples:
         ubl: {line: 390, value: "EA"}
         reason: "Different UN/ECE Rec 20 codes: C62 (one) in EDIFACT, EA (each) in the twin."
       - path: BG-24[1]/BT-125
-        edifact: {segment: 140, tag: "(object)", element: "object", raw: "SlZCRVJpMHhMalVOQ2lVTkNqRWdNQ0J2WW1vT3k2SlRaWDliY2dSVnhJVkcuLi50Ykxvc0NoVTJYUmY5eGIvb21zY2dUWS9sWEVoVWI="}
+        edifact: {segment: 140, tag: "(object)", element: "object", raw: "SlZCRVJpMHhMalVOQ2lVTkNqRWdNQ0J2WW1vT3k2SlRaWDliY2dSVnhJVkcuLi50Ykxvc0NoVTJYUmY5eGIvb21zY2dUWS9sWEVoVWI=", target: "U2xaQ1JWSnBNSGhNYWxWT1EybFZUa05xUldkTlEwSjJXVzF2VDNrMlNsUmFXRGxpWTJkU1ZuaEpWa2N1TGk1MFlreHZjME5vVlRKWVVtWTVlR0l2YjIxelkyZFVXUzlzV0VWb1ZXST0="}
         ubl: null
         reason: "The attached files are different: another content, and EDIFACT gives neither MIME type nor file name."
       - path: BG-24[2]/BT-122

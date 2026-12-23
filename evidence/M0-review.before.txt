@@ -1,0 +1,59 @@
+== after the reviews of M0-3 and M0-4: new tests before the fix
+Wed Dec 23 04:44:54 UTC 2026
+FAILED tests/acceptance/test_m0_twins.py::test_targets_equal_twin_except_listed_differences[2]
+FAILED tests/acceptance/test_m0_twins.py::test_targets_equal_twin_except_listed_differences[5]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_csv_formulas_after_a_separator_are_neutralised[Muster;@SUM(1)]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_reverse_charge_note_does_not_cover_an_exempt_part
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[Kein Reverse Charge, kein Fall des \xa7 13b UStG]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[Reverse-Charge nicht anwendbar]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[Lieferung ist nicht steuerfrei]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[Die Lieferung ist nicht umsatzsteuerfrei]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[Lieferung versandkostenbefreit]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[Es gilt die Sonderregelung zu Feiertagen]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[Zahlbar in 4 Wochen, Rechnung nach 14 UStG]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_text_that_gives_no_exemption_does_not_pass[This supply is not exempt from VAT]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_other_wordings_go_to_a_person[USt-frei]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_other_wordings_go_to_a_person[Tax free supply]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_other_wordings_go_to_a_person[VAT to be accounted for by the recipient]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_other_wordings_go_to_a_person[\xdcbergang der Steuerschuld]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_other_wordings_go_to_a_person[not subject to VAT]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_other_wordings_go_to_a_person[zero-rated]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[Steuerfreie innergem. Lieferung]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[ig. Lieferung gem. \xa7 4 Nr. 1b UStG]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[innergemeinschaftl. Lieferung]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[Innergemeinschaftliche, steuerfreie Lieferung]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[Steuerfreie EU-Lieferung]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[Tax free intra-EU supply, Article 138 Directive 2006/112/EC]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[EC triangulation, Art. 141]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_intra_eu_wording_needs_the_buyers_vat_id[Innergemeinschaftliches Dreieckgesch\xe4ft]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_exempt_supply_to_another_eu_state_needs_a_look
+FAILED tests/acceptance/test_verdict_unsafe.py::test_csv_formulas_after_a_separator_are_neutralised[Muster; =1+1]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_coded_discount_terms_are_not_overlooked
+FAILED tests/acceptance/test_verdict_unsafe.py::test_self_billing_words_go_to_a_person[Gutschriftsanzeige]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_self_billing_words_go_to_a_person[Abrechnungsgutschrift]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_self_billing_words_go_to_a_person[Selbstfakturierung]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_detail_only_in_free_text_goes_to_a_person[DTM+35:20280112:102'\n-Leistungsdatum entspricht Rechnungsdatum-supply_date]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_reasons_say_what_was_looked_for
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_detail_only_in_free_text_goes_to_a_person[DTM+35:20280112:102'\n-Lieferdatum: 12.01.2028-supply_date]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_detail_only_in_free_text_goes_to_a_person[RFF+VA:DE000012342'\n-USt-IdNr. DE000012342, St.-Nr. 12/345/67890-seller_tax_id]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_control_characters_never_pass[RE-2028-00417+9-RE-2028\x0000417+9]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_control_characters_never_pass[NAD+SE+2099999000014::9++Muster-NAD+SE+2099999000014::9++\x07Muster]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_an_invoice_that_cannot_be_written_never_passes
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_damaged_envelope_never_passes[UNT+63+1'\nUNZ+1+REF0000417'-]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_damaged_envelope_never_passes[UNZ+1+REF0000417'-]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_damaged_envelope_never_passes[UNT+63+1-UNT+60+1]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_damaged_envelope_never_passes[UNZ+1+-UNZ+3+]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_an_allowance_without_a_reason_passes[ALC+A']
+FAILED tests/acceptance/test_verdict_unsafe.py::test_an_allowance_without_a_reason_passes[ALC+A++++DI']
+FAILED tests/acceptance/test_verdict_unsafe.py::test_a_delivery_date_on_every_line_passes
+FAILED tests/acceptance/test_verdict_unsafe.py::test_total_tax_against_the_tax_per_rate_is_a_contradiction
+FAILED tests/acceptance/test_verdict_unsafe.py::test_csv_opens_in_german_excel_and_states_verdict_and_disclaimer
+FAILED tests/acceptance/test_verdict_unsafe.py::test_csv_formulas_after_a_separator_are_neutralised[Muster;=HYPERLINK(1)]
+FAILED tests/acceptance/test_verdict_unsafe.py::test_csv_formulas_after_a_separator_are_neutralised[ =1+1 GmbH]
+FAILED tests/acceptance/test_mapping_review.py::test_an_attachment_decodes_to_its_own_bytes[HELLOWORLDHELLOWORLD]
+FAILED tests/acceptance/test_mapping_review.py::test_an_attachment_decodes_to_its_own_bytes[HELLOWORLDHELLOWO]
+FAILED tests/acceptance/test_mapping_review.py::test_an_attachment_decodes_to_its_own_bytes[1234567890 1234567890\n4711 0815\n]
+FAILED tests/acceptance/test_mapping_review.py::test_two_objects_for_one_document_are_a_conflict
+FAILED tests/acceptance/test_mapping_review.py::test_an_unknown_document_type_is_ambiguous
+FAILED tests/acceptance/test_mapping_review.py::test_a_scheme_taken_from_a_code_is_explained
+56 failed, 1060 passed, 1 xfailed in 16.26s

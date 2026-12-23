@@ -1,0 +1,24 @@
+$ python -I scripts/m1_terms_coverage.py
+Wed Dec 23 04:47:51 UTC 2026
+terms 165
+   proof {'fact': 104, 'open': 1, 'judgement': 60}
+   proof_d14b {'fact': 159, 'open': 1, 'judgement': 5}
+   proof_d01b {'fact': 120, 'open': 1, 'judgement': 44}
+   proof_d96a {'fact': 105, 'open': 1, 'judgement': 59}
+   mapped {'yes': 126, 'no': 1, 'partly': 38}
+   tested 151 in a sample 156
+   mapped D14B {'yes': 164, 'no': 1}
+   mapped D01B {'yes': 143, 'no': 11, 'partly': 11}
+   mapped D96A {'yes': 126, 'no': 27, 'partly': 12}
+groups 32
+   proof {'fact': 6, 'judgement': 26}
+   proof_d14b {'fact': 27, 'judgement': 5}
+   proof_d01b {'fact': 10, 'judgement': 22}
+   proof_d96a {'fact': 6, 'judgement': 26}
+   mapped {'yes': 20, 'partly': 12}
+   tested - in a sample -
+   mapped D14B -
+   mapped D01B -
+   mapped D96A -
+198 docs/TERMS_COVERAGE.csv
+30 units in backlog.json

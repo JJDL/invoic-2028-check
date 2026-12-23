@@ -7,10 +7,14 @@ Addressing elements (Segment.get, .source, .first, .all):
   "C212/7140", n=2  counts through all C212 of the segment: the 7140 of the second C212
   "C212[2]/7140"    the same place, by naming the second C212; n then counts inside that composite
 An empty element is absent (None).
+
+Segment.problem is set if the place of the segment is in doubt: it is misplaced itself, or it follows a
+misplaced one and may belong to that one. Its values must not be used without a warning.
 """
 from __future__ import annotations
 
 import re
+from bisect import bisect_left
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
@@ -19,14 +23,19 @@ from .directory import CHECKED, Directory, GroupDef, SegmentDef, load_directory
 from .lexer import BinaryObject, Interchange, Problem, RawSegment, lex
 
 UNPLACED = "UNPLACED"  # name of the group that holds segments which fit nowhere
+SHARED = 20            # so many problems outside messages are repeated in every message
+# elements that hold a number: amount, price, price basis, tax rate, exchange rate, rate, percentage,
+# quantity, control total, measure
+NUMBERS = frozenset({"5004", "5118", "5284", "5278", "5402", "5420", "5482", "6060", "6066", "6314"})
 _PATH = re.compile(r"[0-9]{4}|[A-Z][0-9]{3}(\[[1-9]\])?/[0-9]{4}")
 
 
 class Segment:
-    __slots__ = ("_raw", "_slots", "group")
+    __slots__ = ("_raw", "_slots", "group", "problem")
 
-    def __init__(self, raw: RawSegment, directory: Directory | None, group: str = ""):
-        self._raw, self.group = raw, group
+    def __init__(self, raw: RawSegment, directory: Directory | None, group: str = "",
+                 problem: Problem | None = None):
+        self._raw, self.group, self.problem = raw, group, problem
         self._slots = directory.slots(raw.tag) if directory else {}
 
     tag = property(lambda self: self._raw.tag)
@@ -54,6 +63,10 @@ class Segment:
             raise ValueError("occurrences count from 1")
         places = self._places(path)
         return self._at(places[n - 1]) if n <= len(places) else None
+
+    def paths(self) -> list[str]:
+        """Every element path of this segment type in its directory, without the numbered forms."""
+        return [p for p in self._slots if "[" not in p]
 
     def all(self, path: str) -> list[tuple[int, str]]:
         """Every filled occurrence as (n, value)."""
@@ -124,7 +137,8 @@ class Message:
 def parse(data: bytes) -> list[Message]:
     """All messages of all interchanges in a file.
 
-    Problems outside any message are repeated in each message of their interchange.
+    Problems outside any message are repeated in each message of their interchange. If there are very many, a
+    message gets those next to it and a count of the others, which stay in Message.interchange.problems.
     """
     return [message for ic in lex(data) for message in _messages(ic)]
 
@@ -137,12 +151,26 @@ def _messages(ic: Interchange) -> list[Message]:
     for problem in ic.problems:
         start = owner.get(problem.segment - first)
         (shared if start is None else owned.setdefault(start, [])).append(problem)
+    places = [p.segment - first for p in shared]
+    objects = [o.segment - first for o in ic.objects]
+    previous = 0
     starts = [start for start, _ in ic.messages[1:]] + [len(ic.segments)]
     out = []
     for (start, end), following in zip(ic.messages, starts, strict=True):
         message = _build(ic, ic.segments[start:end])
-        message.problems = sorted(shared + owned.get(start, []) + message.problems, key=lambda p: p.segment)
-        message.objects = [o for o in ic.objects if end <= o.segment - first < following]
+        near = shared
+        if len(shared) > SHARED:
+            near = shared[bisect_left(places, previous):bisect_left(places, start)]
+            near += shared[bisect_left(places, end):bisect_left(places, following)]
+            if previous:  # what concerns UNB concerns everybody
+                near = shared[:min(bisect_left(places, 1), SHARED)] + near
+            if len(near) < len(shared):
+                near.append(Problem("more_problems", f"{len(shared) - len(near)} more problems stand "
+                                    "elsewhere in the interchange, outside this message", first + start,
+                                    ic.segments[start].offset))
+        message.problems = sorted(near + owned.get(start, []) + message.problems, key=lambda p: p.segment)
+        message.objects = ic.objects[bisect_left(objects, end):bisect_left(objects, following)]
+        previous = end
         out.append(message)
     return out
 
@@ -173,12 +201,28 @@ def _build(ic: Interchange, raws: list[RawSegment]) -> Message:
         for raw in raws:
             walker.place(raw)
         walker.finish()
+        _check_decimal_mark(ic, root, problems)
     else:
         root.segments = [Segment(unh, None)]
         root.groups = [Group(UNPLACED, 1, f"{UNPLACED}[1]")]
-        root.groups[0].segments = [Segment(raw, None, f"{UNPLACED}[1]") for raw in raws[1:]]
+        root.groups[0].segments = [Segment(raw, None, f"{UNPLACED}[1]", problems[0]) for raw in raws[1:]]
     ref = unh.elements[0][0] if unh.elements else ""
     return Message(ref, name, association, root, problems, kind, ic)
+
+
+def _check_decimal_mark(ic: Interchange, root: Group, problems: list[Problem]) -> None:
+    """Numbers written with the mark that is not in force: reported once per message, never reinterpreted."""
+    other = "," if ic.decimal_mark == "." else "."
+    number = re.compile(rf"[+-]?[\d.,]*{re.escape(other)}\d*")
+    hits = [(s, path, value) for s in root.walk() for path in s.paths() if path[-4:] in NUMBERS
+            for _, value in s.all(path) if number.fullmatch(value) and any(c.isdigit() for c in value)]
+    if hits:
+        segment, path, value = hits[0]
+        source = "in UNA" if ic.una_given else "by default, as the file has no UNA"
+        more = f"; so do {len(hits) - 1} more values" if len(hits) > 1 else ""
+        text = (f"{segment.tag} {path} {value!r} uses {other!r}, but the decimal mark is {ic.decimal_mark!r} "
+                f"({source}){more}")
+        problems.append(Problem("decimal_mark", text, segment.index, segment.offset))
 
 
 @dataclass
@@ -194,6 +238,10 @@ class _Walker:
     """EDIFACT rule: from the last segment look forward, then in the enclosing group, which may repeat.
 
     The pointer never crosses UNS except by UNS itself, so TAX or MOA cannot slip between the sections.
+
+    Doubt: after a misplaced segment, whatever follows may belong to it (or to a group whose first segment
+    was lost), so it is marked too. Doubt ends at UNS or UNT, or where a new group opens at the top level that
+    does not lie before the point already reached; after an unplaced segment only NAD or LIN can do that.
     """
 
     def __init__(self, directory: Directory, root: Group, problems: list[Problem]):
@@ -202,9 +250,24 @@ class _Walker:
         self.opened = list(self.stack)
         self.uns = next(i for i, c in enumerate(directory.invoic.children) if c.tag == "UNS")
         self.unplaced: Group | None = None
+        self.doubt: Problem | None = None
+        self.reached = 0      # top-level position before the misplaced segment
+        self.lost = False     # that segment was unplaced
 
-    def problem(self, code: str, text: str, raw: RawSegment | Segment) -> None:
+    def problem(self, code: str, text: str, raw: RawSegment | Segment) -> Problem:
         self.problems.append(Problem(code, text, raw.index, raw.offset))
+        return self.problems[-1]
+
+    def misplaced(self, problem: Problem, lost: bool = False) -> None:
+        self.reached = max(self.reached if self.doubt else 0, self.stack[0].at)
+        self.lost = lost or bool(self.doubt) and self.lost
+        self.doubt = problem
+
+    def settle(self, depth: int, i: int, child: SegmentDef | GroupDef) -> None:
+        """End the doubt if the segment about to be attached here is a firm landmark."""
+        if child.tag in ("UNS", "UNT") or (depth == 0 and isinstance(child, GroupDef) and i >= self.reached
+                                           and (not self.lost or child.tag in ("NAD", "LIN"))):
+            self.doubt, self.lost = None, False
 
     def place(self, raw: RawSegment) -> None:
         self.check_layout(raw)
@@ -213,6 +276,7 @@ class _Walker:
             for i in range(level.at, len(level.rule.children)):
                 child = level.rule.children[i]
                 if child.tag == raw.tag and level.counts.get(i, 0) < child.max:
+                    self.settle(depth, i, child)
                     level.at = i
                     self.attach(raw, depth, i)
                     return
@@ -227,13 +291,14 @@ class _Walker:
         if not keep_open:
             del self.stack[depth + 1:]
         if isinstance(child, SegmentDef):
-            level.group.segments.append(Segment(raw, self.directory, level.group.path))
+            level.group.segments.append(Segment(raw, self.directory, level.group.path, self.doubt))
             return
         path = f"{level.group.path}/{child.name}[{nth}]".lstrip("/")
         section = level.group.section
         if depth == 0:
             section = "summary" if i > self.uns else "detail" if child.tag == "LIN" else "header"
-        group = Group(child.name, nth, path, [Segment(raw, self.directory, path)], section=section)
+        group = Group(child.name, nth, path, [Segment(raw, self.directory, path, self.doubt)],
+                      section=section)
         level.group.groups.append(group)
         self.stack.append(_Open(group, child, 0, {0: 1}))
         self.opened.append(self.stack[-1])
@@ -252,9 +317,10 @@ class _Walker:
                     continue
                 where = level.group.path or "the message"
                 if level.counts.get(i, 0) >= child.max:
-                    self.problem("too_many", f"{raw.tag} occurs more than {child.max} times in {where}", raw)
+                    code, text = "too_many", f"{raw.tag} occurs more than {child.max} times in {where}"
                 else:
-                    self.problem("out_of_order", f"{raw.tag} is out of order in {where}", raw)
+                    code, text = "out_of_order", f"{raw.tag} is out of order in {where}"
+                self.misplaced(self.problem(code, text, raw))
                 if isinstance(child, GroupDef):
                     level.at = i
                 self.attach(raw, depth, i, keep_open=isinstance(child, SegmentDef))
@@ -262,9 +328,9 @@ class _Walker:
         if self.unplaced is None:
             self.unplaced = Group(UNPLACED, 1, f"{UNPLACED}[1]")
             self.stack[0].group.groups.append(self.unplaced)
-        self.unplaced.segments.append(Segment(raw, self.directory, self.unplaced.path))
-        self.problem("unplaced", f"{raw.tag} has no place here in INVOIC {self.directory.name}; "
-                     f"kept in group {UNPLACED}", raw)
+        text = f"{raw.tag} has no place here in INVOIC {self.directory.name}; kept in group {UNPLACED}"
+        self.misplaced(self.problem("unplaced", text, raw), lost=True)
+        self.unplaced.segments.append(Segment(raw, self.directory, self.unplaced.path, self.doubt))
 
     def check_layout(self, raw: RawSegment) -> None:
         layout = self.directory.layouts.get(raw.tag)

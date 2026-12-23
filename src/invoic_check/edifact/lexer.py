@@ -8,6 +8,7 @@ naming the byte. It is never replaced by a guess.
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from dataclasses import dataclass, field
 
 DEFAULT_UNA = ":+.? '"  # component, element, decimal mark, release, repetition (reserved), terminator
@@ -20,6 +21,10 @@ _CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 _BOM = "\xef\xbb\xbf"  # as seen in ISO 8859-1
 _NEW = re.compile(f"(?:{_BOM})?[ \t\r\n]*(?:UNA|UNB[^A-Za-z0-9 \r\n])")        # inside an interchange
 _START = re.compile(f"(?:{_BOM})?[ \t\r\n]*(?:UNA|UN[BGH][^A-Za-z0-9 \r\n])")  # between interchanges
+_FIND_NEW = re.compile("UNA|UNB[^A-Za-z0-9 \r\n]")  # the same for searching, linear in runs of blanks
+_FIND_START = re.compile(f"(?:{_BOM})?(?:UNA|UN[BGH][^A-Za-z0-9 \r\n])")
+_GAP = re.compile(r"\r?\n?")
+_BREAK = re.compile(r"[\r\n]")
 _BAD_BYTE = re.compile("[\udc80-\udcff]")
 
 
@@ -78,6 +83,7 @@ class Interchange:
     problems: list[Problem] = field(default_factory=list)
     messages: list[tuple[int, int]] = field(default_factory=list)  # slices of segments, UNH to UNT
     objects: list[BinaryObject] = field(default_factory=list)
+    una_given: bool = False     # False: no UNA in the file, the default separators apply
 
     @property
     def decimal_mark(self) -> str:
@@ -102,14 +108,10 @@ def lex(data: bytes) -> list[Interchange]:
         if _START.match(text, pos):
             try:
                 ic, end = _interchange(data, text, pos, count, has_control)
-                if ic.messages:
-                    found.append(ic)
-                if ic.messages or ic.segments[-1].tag == "UNZ":
-                    count, search_from = ic.segments[-1].index, _BLANK.match(text, end).end()
-                else:
-                    search_from = ic.segments[0].offset + 3
+                count, search_from = ic.segments[-1].index, _BLANK.match(text, end).end()
                 if not ic.messages:
                     raise EdifactError("the interchange contains no message (no UNH segment)", pos)
+                found.append(ic)
                 pos = search_from
                 continue
             except EdifactError as error:
@@ -119,13 +121,13 @@ def lex(data: bytes) -> list[Interchange]:
         else:
             loose.append(Problem("text_after_unz", "content that is not an interchange: "
                                  f"{text[pos:pos + 30]!r}", max(count, 1), pos))
-        following = _START.search(text, search_from)
+        following = _FIND_START.search(text, search_from)
         pos = following.start() if following else len(text)
     if not found:
         raise failure or EdifactError("the file contains no message", 0)
+    firsts = [ic.segments[0].index for ic in found]
     for problem in loose:
-        before = [ic for ic in found if ic.segments[0].index <= problem.segment]
-        (before[-1] if before else found[0]).problems.append(problem)
+        found[max(bisect_right(firsts, problem.segment) - 1, 0)].problems.append(problem)
     for ic in found:
         ic.problems.sort(key=lambda p: p.segment)
     return found
@@ -139,7 +141,8 @@ def _interchange(data: bytes, text: str, pos: int, count: int, has_control: bool
         early.append(Problem("byte_order_mark", "a UTF-8 byte order mark stands here", count + 1, pos))
         pos = _BLANK.match(text, pos + 3).end()
     una = DEFAULT_UNA
-    if text.startswith("UNA", pos):
+    given = text.startswith("UNA", pos)
+    if given:
         una = text[pos + 3:pos + 9]
         active = [c for i, c in enumerate(una) if i not in (2, 4) and not (i == 3 and c == " ")]
         if len(una) < 6 or len(set(active)) < len(active) or any(c.isalnum() or c > "\x7f" for c in active):
@@ -150,7 +153,8 @@ def _interchange(data: bytes, text: str, pos: int, count: int, has_control: bool
     lexer = _Lexer(data, text, una, early, count, has_control)
     lexer.charset(pos)
     end = lexer.run(pos)
-    ic = Interchange(una, lexer.codec, lexer.segments, lexer.problems, objects=lexer.objects)
+    ic = Interchange(una, lexer.codec, lexer.segments, lexer.problems, objects=lexer.objects,
+                     una_given=given)
     _check_envelope(ic)
     return ic, end
 
@@ -167,6 +171,11 @@ class _Lexer:
         escape = re.escape(release) + "(.)" if release != " " else "(?!)"
         self.escape = re.compile(escape, re.S)
         self.cut = re.compile(f"{escape}|[{separators}]", re.S)
+        element = re.escape(self.element)
+        self.trailer = re.compile(f"UNP{element}([^{separators}]{{0,40}}){element}"
+                                  f"((?:{escape}|[^{separators}]){{0,80}})", re.S)
+        self.ahead: dict[re.Pattern, tuple[int, int]] = {}
+        self.unp = re.compile(f"UNP{element}")
         self.count, self.has_control, self.end = count, has_control, len(text)
 
     def problem(self, code: str, text: str, offset: int, segment: int | None = None) -> None:
@@ -269,26 +278,51 @@ class _Lexer:
                          "a separator that was not released", start)
         raw = self.decode(start, end, report=False)
         self.count += 1
+        if _BREAK.search(raw):
+            hit = next(((i, v) for i, parts in enumerate(elements) for v in parts if _BREAK.search(v)), None)
+            if hit:
+                self.problem("line_break", f"{tag} element {hit[0]} contains a line break: {hit[1][:40]!r}; "
+                             "the file may have been wrapped at a fixed width", start, self.count)
         segment = RawSegment(self.count, start, tag, elements[1:], raw)
         self.segments.append(segment)
         return segment
 
     def binary_object(self, uno: RawSegment, pos: int) -> int | None:
-        """Skip the object by its declared length (UNO 0810). Only if no UNP follows there, search for one."""
-        length = part(uno, 3)
-        trailer = "UNP" + self.element
-        end = -1
+        """Skip the object by its declared length (UNO 0810), if the UNP found there confirms it.
+
+        A wrong length could hide an invoice. So if UNP is not there or says something else, the object ends
+        at the first UNP instead; if there is none before the next interchange, reading just goes on.
+        """
+        length, reference = part(uno, 3), part(uno, 0)
         if length.isascii() and length.isdigit() and len(length) <= 18:
-            end = min(pos + int(length), len(self.text))
-        if end < 0 or not self.text.startswith(trailer, _BLANK.match(self.text, end).end()):
-            after = _NEW.search(self.text, pos)  # never search into the next interchange
-            end = self.text.find(trailer, pos, after.start() if after else len(self.text))
-            self.problem("object_length", f"no UNP segment after the {length or '?'} bytes UNO announces",
-                         uno.offset, uno.index)
-            if end < 0:
-                return None
+            end = pos + int(length)
+            found = self.trailer.match(self.text, _GAP.match(self.text, min(end, len(self.text))).end())
+            said = (found[1], self.escape.sub(r"\1", found[2])) if found else None
+            if said and said[0].isdigit() and int(said[0]) == int(length) and said[1] == reference:
+                return self.keep_object(uno, pos, end)
+            why = "no UNP follows there"
+            if said:
+                why = f"UNP there says length {said[0]!r}, reference {said[1]!r}"
+        else:
+            why = "that is not a length"
+        self.problem("object_length", f"UNO announces an object of {length or '?'} bytes, reference "
+                     f"{reference!r}, but {why}; the object was cut at the first UNP, if any",
+                     uno.offset, uno.index)
+        end = self.next(self.unp, pos)
+        return self.keep_object(uno, pos, end) if end < self.next(_FIND_NEW, pos) else None
+
+    def keep_object(self, uno: RawSegment, pos: int, end: int) -> int:
         self.objects.append(BinaryObject(uno.index, part(uno, 0), part(uno, 1, 1), pos, self.data[pos:end]))
         return end
+
+    def next(self, pattern: re.Pattern, pos: int) -> int:
+        """Where pattern occurs next. Remembers the answer, so that many calls read the file only once."""
+        asked, answer = self.ahead.get(pattern, (0, -1))
+        if not asked <= pos <= answer:
+            hit = pattern.search(self.text, pos)
+            answer = hit.start() if hit else len(self.text)
+            self.ahead[pattern] = (pos, answer)
+        return answer
 
 
 def part(seg: RawSegment, element: int, component: int = 0) -> str:
@@ -323,6 +357,8 @@ def _check_envelope(ic: Interchange) -> None:
             start, units, in_group = i, units + 1, in_group + 1
         elif seg.tag == "UNO":
             units, in_group = units + 1, in_group + 1
+        elif seg.tag == "UNP" and (i == 0 or segments[i - 1].tag != "UNO"):
+            problem("stray_unp", "UNP does not follow the object of a UNO segment", seg)
         elif seg.tag == "UNT" and start is not None:
             ic.messages.append((start, i + 1))
             compare(seg, i + 1 - start, "segments from UNH to UNT", segments[start], 0)

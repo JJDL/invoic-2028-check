@@ -63,6 +63,7 @@ def test_tree_agrees_with_official_xml(n):
         txt, xml = line.removeprefix("FTX C108[1]/4440#1: TXT ").split(" XML ")
         assert txt.replace("\\n", "") == xml
     allowed = {"reference"} | ({"count"} if n in (2, 5) else set()) | ({"undecodable"} if n == 8 else set())
+    allowed |= {"line_break"} if n in LINE_BREAKS else set()
     assert set(codes(msg)) == allowed
     assert [(o.reference, o.length) for o in msg.objects] == ([("P1", 104)] if n in (2, 5) else [])
 
@@ -212,6 +213,48 @@ def test_several_interchanges_with_mandatory_segments_have_no_problems():
         assert [m.ref for m in messages] == ["1", "2"] and [s.index for s in found] == [3, 11]
         assert all(data[s.offset:s.offset + 3] == b"BGM" for s in found)
         assert [p for m in messages for p in m.problems] == []
+
+
+def flagged(msg) -> list[str]:
+    return [f"{s.tag}{s.index}" for s in msg.root.walk() if s.problem]
+
+
+@pytest.mark.parametrize("body, expected", [
+    # a mistyped NAD: the VAT ID after it belongs to the buyer, not to the seller; the next NAD is sound again
+    ("NAD+SE'NDA+BY'RFF+VA:X'CTA+IC'NAD+DP'RFF+VA:Y'", "NDA6 RFF7 CTA8"),
+    ("RFF+ON:1'NDA+BY'RFF+VA:X'CUX+2:EUR'LIN+1'QTY+47:1'", "NDA6 RFF7 CUX8"),
+    # a mistyped LIN: everything up to the next LIN is in doubt
+    ("LIN+1'QTY+47:1'LNI+2'QTY+47:2'MOA+203:1'TAX+7'LIN+3'QTY+47:1'", "LNI7 QTY8 MOA9 TAX10"),
+    # known but too late: NAD and what follows until the point already reached
+    ("NAD+SE'CUX+2:EUR'NAD+BY'RFF+VA:X'NAD+DP'CUX+2:USD'", "NAD7 RFF8 NAD9"),
+    ("NAD+SE'FTX+AAI'RFF+VA:X'CUX+2:EUR'LIN+1'", "FTX6 RFF7"),
+    ("NAD+SE'RFF+VA:X'CUX+2:EUR'LIN+1'QTY+47:1'", "")])
+def test_doubt_spreads_to_what_may_belong_to_a_misplaced_segment(body, expected):
+    msg = message(HEAD + body + TAIL)
+    assert flagged(msg) == expected.split()
+    assert {s.problem for s in msg.root.walk() if s.problem} <= set(msg.problems)
+
+
+def test_unread_messages_are_in_doubt_as_a_whole():
+    assert flagged(message("BGM+380+1'", "D:77X")) == ["BGM3", "UNT4"]
+
+
+def test_decimal_mark_that_is_not_in_force_is_reported_once():
+    msg = message(HEAD + "LIN+1'QTY+47:1,5'PRI+AAA:1.234,50'FTX+AAI+++1,50'UNS+S'MOA+77:1,50'")
+    hint, = [p for p in msg.problems if p.code == "decimal_mark"]
+    assert "QTY C186/6060 '1,5'" in hint and "no UNA" in hint and "2 more" in hint and hint.segment == 6
+    assert msg.root.subs("MOA", "summary")[0].segments[0].get("C516/5004") == "1,50"
+    assert codes(message(HEAD + "UNS+S'MOA+77:1.50'")) == []
+
+
+def test_many_problems_outside_messages_stay_near_their_message():
+    one = "UNH+{0}+INVOIC:D:01B:UN'" + HEAD + TAIL + "UNT+6+{0}'XXX+{0}'"
+    text = "UNB+UNOX:3+S+R+240101:1200+I'" + "".join(one.format(i) for i in range(50)) + "UNZ+50+I'"
+    messages = parse(text.encode())
+    assert codes(messages[0]) == ["charset", "more_problems", "outside_message"]
+    assert codes(messages[20]) == ["charset", "outside_message", "more_problems", "outside_message"]
+    assert "48 more problems" in next(p for p in messages[20].problems if p.code == "more_problems")
+    assert len(messages[0].interchange.problems) == 51
 
 
 # --- element access ----------------------------------------------------------------------------------------

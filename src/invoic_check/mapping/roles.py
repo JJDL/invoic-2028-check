@@ -51,6 +51,10 @@ RATE_KINDS = {"AA": "lower rate", "H": "higher rate"}  # category S in EN 16931,
 CREDIT_OR_CORRECTION = frozenset({"381", "384", "261", "262", "396"})
 CLASSIFICATIONS = frozenset({"STI", "HS", "CC", "GN", "ZZZ"})  # 7143 codes that name a classification list
 
+# Elements that hold free text, where a line break is kept (ruling 38): notes, descriptions, reasons, and
+# the unstructured name and address.
+FREE_TEXT = frozenset({"4440", "7008", "7160", "1230", "3124"})
+
 # Codes that say nothing beyond the normal case; not worth a warning when the rest of the segment is used.
 QUIET: dict[str, frozenset[str]] = {
     "3055": frozenset({"5", "6", "9", "86", "91", "92"}),  # ISO, UN/ECE, GS1, message sender, seller, buyer

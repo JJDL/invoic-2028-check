@@ -77,7 +77,7 @@ def _notes(r: Reader) -> None:
     r.put("BG-2/BT-23", r.each(documents, "C107/4441"))
     specifications = [s for s in documents if (s.get("C108/4440") or "").startswith("urn:")]
     if specifications:
-        r.put("BG-2/BT-24", r.each(specifications, "C108/4440"))
+        r.put("BG-2/BT-24", r.each(specifications, "C108/4440", free=False))
     else:
         r.add("BG-2/BT-24", Status.NOT_APPLICABLE, SPECIFICATION, [], added_by_tool=True,
               note="technical constant added by the tool; the message names no specification")

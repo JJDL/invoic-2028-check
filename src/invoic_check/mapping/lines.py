@@ -49,11 +49,11 @@ def _notes(r: Reader, line: Group) -> list[Candidate]:
 
 def _quantity(r: Reader, line: Group, path: str) -> None:
     segs = r.find([line], "QTY", C186_6063="47")
-    r.put_number(f"{path}/BT-129", r.each(segs, "C186/6060", convert=r.number), "QTY+47 (invoiced quantity)")
+    r.put_number(f"{path}/BT-129", r.numbers(segs, "C186/6060"), "QTY+47 (invoiced quantity)")
     units = r.each(segs, "C186/6411")
     if segs and not units:  # ruling 13: never assume pieces
         r.add(f"{path}/BT-130", Status.AMBIGUOUS, None, [segs[0].source("C186/6060")],
-              note=f"the quantity {segs[0].get('C186/6060')!r} has no unit")
+              note=f"the quantity {segs[0].get('C186/6060') or ''!r} has no unit")
     else:
         r.put(f"{path}/BT-130", units, "C186/6411 in QTY+47")
 
@@ -61,7 +61,7 @@ def _quantity(r: Reader, line: Group, path: str) -> None:
 def _price(r: Reader, amounts: Amounts, line: Group, path: str) -> None:
     groups = r.groups("line_price", line)
     net, gross = (r.find(groups, "PRI", C509_5125=code) for code in ("AAA", "AAB"))
-    r.put_number(f"{path}/BT-146", r.each(net, "C509/5118", convert=r.number))
+    r.put_number(f"{path}/BT-146", r.numbers(net, "C509/5118"))
     discounts = [g for g in r.groups("line_allowance", line) if g.segments[0].get("5463") == "A"]
     inner = [a for g in discounts for a in r.groups("line_allowance_amount", g)]
     found = amounts.read(inner, "509")
@@ -69,7 +69,7 @@ def _price(r: Reader, amounts: Amounts, line: Group, path: str) -> None:
         if r.find(r.groups("line_allowance_amount", group), "MOA", C516_5025="509"):
             r.use(group.segments[0], "5463")
     r.put_number(f"{path}/BT-147", found)
-    r.put_number(f"{path}/BT-148", r.each(gross, "C509/5118", convert=r.number))
+    r.put_number(f"{path}/BT-148", r.numbers(gross, "C509/5118"))
     r.put_number(f"{path}/BT-149", r.each(net + gross, "C509/5284", convert=r.number))
     r.put(f"{path}/BT-150", r.each(net + gross, "C509/6411"))
 

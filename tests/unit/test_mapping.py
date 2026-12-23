@@ -178,10 +178,13 @@ def test_supply_date():
 
 
 def test_numbers_that_cannot_be_read_stay_visible():
-    inv = build(lines=LINE.replace("47:2:PCE", "47:1.000,5:PCE").replace("203:20.00", "203:20,00"))
+    inv = build(lines=LINE.replace("47:2:PCE", "47:1.000,5:PCE"))
     assert status(inv, "BG-25[1]/BT-129") == Status.AMBIGUOUS
     assert inv.at("BG-25[1]/BT-129").sources[0].raw == "1.000,5"
-    assert inv.value("BG-25[1]/BT-131") == "20.00" and "comma" in inv.at("BG-25[1]/BT-131").note
+    text = ("UNA:+,? 'UNB+UNOC:3+S+R+240101:1200+I'UNH+M+INVOIC:D:01B:UN'BGM+380+1'DTM+137:20240105:102'"
+            "UNS+S'MOA+9:20,00'UNT+6+M'UNZ+1+I'")
+    due = map_message(parse(text.encode())[0]).at("BG-22/BT-115")
+    assert due.target == "20.00" and due.status == Status.DIFFERENT_FORM and "comma" in due.note
 
 
 def test_quantity_without_unit_and_line_without_text():

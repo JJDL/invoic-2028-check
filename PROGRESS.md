@@ -8,7 +8,7 @@ Worktree branches wt/* hold unmerged work and are local only.
 ## Run
     scripts/fetch_vendor.sh
     uv venv .venv && uv pip install -e '.[dev]'
-    .venv/bin/python -m pytest
+    .venv/bin/python -m pytest -n 4
 
 ## Resume
 Read this file, backlog.json and DECISIONS.md, run the tests, continue with the first open unit.

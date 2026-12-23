@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = ["lxml", "saxonche", "pyyaml", "jinja2", "fastapi", "uvicorn", "python-multipart"]
 
 [project.optional-dependencies]
-dev = ["pytest", "hypothesis", "mutmut", "ruff", "httpx", "pydifact"]
+dev = ["pytest", "pytest-xdist", "hypothesis", "mutmut", "ruff", "httpx", "pydifact"]
 
 [project.scripts]
 invoic-check = "invoic_check.cli:main"

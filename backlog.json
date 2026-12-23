@@ -14,11 +14,12 @@
   "source": "vendor/en16931/edifact/examples/*.xml",
   "test": "pytest tests/acceptance/test_m0_parser.py",
   "status": "in_progress",
-  "evidence": "evidence/M0-2.txt"
+  "evidence": "evidence/M0-2.txt",
+  "review": "first round rejected: hidden invoices, non-linear time, unflagged segments"
  },
  {
   "id": "M0-3",
-  "requirement": "Map D.14B samples 1 and 4, write UBL that passes the official rules, and compare every value with the UBL twin; each difference explained with both exact values",
+  "requirement": "Map D.14B samples 1 to 7 and 9 (gate: 1 and 4), write UBL that breaks an official rule only where the sample lacks the detail, and compare every value with the UBL twin; each difference explained with both exact values",
   "source": "vendor/en16931/ubl/examples/ubl-tc434-example{1,4}.xml",
   "test": "pytest tests/acceptance/test_m0_twins.py",
   "status": "in_progress",

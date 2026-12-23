@@ -1,0 +1,202 @@
+[
+ {
+  "id": "M1-01",
+  "requirement": "D.01B invoice number, issue date, invoice type and currency. Terms: BT-1, BT-2, BT-3, BT-5, BG-3 (BT-25, BT-26). BGM C106/1004 and C002/1001, DTM+137 in every date format of list 2379 that names a day, CUX+2 (the currency group is optional: without it BT-5 is missing), RFF+OI with DTM+384 or 171. A type code outside the 1001 list of D.01B stays visible; 389 and 261 are the carriers of self-billing; a second BGM or DTM+137 with another value is conflicting. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-1 to BT-5, BT-25, BT-26, BG-3; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys issue_date, invoice_number, self_billing",
+  "test": "pytest tests/acceptance/test_m1_d01b_document.py",
+  "status": "open",
+  "evidence": "evidence/M1-01.txt"
+ },
+ {
+  "id": "M1-02",
+  "requirement": "D.01B seller name and address. Terms: BG-4 (BT-27, BT-28, BT-29), BG-5 (BT-35, BT-36, BT-162, BT-37, BT-38, BT-39, BT-40). NAD+SE; NAD+SU when there is no SE; SE and SU with different names; NAD+II only; name continued in C080/3036#2 to #5 (ruling 10); only C058; only C082 (GLN); a fourth street part; the region, for which the vendor file of D.01B has no element (ruling 4). Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q7, Q9, Q10.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-27 to BT-29, BT-35 to BT-40, BT-162, BG-4, BG-5; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key seller_name_address",
+  "test": "pytest tests/acceptance/test_m1_d01b_seller.py",
+  "status": "open",
+  "evidence": "evidence/M1-02.txt"
+ },
+ {
+  "id": "M1-03",
+  "requirement": "D.01B buyer name and address. Terms: BG-7 (BT-44, BT-45, BT-46), BG-8 (BT-50, BT-51, BT-163, BT-52, BT-53, BT-54, BT-55). NAD+BY; NAD+IV when there is no BY; BY and IV that name different parties (ruling 11); the same variants of name, address and number as for the seller. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q9, Q10.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-44 to BT-46, BT-50 to BT-55, BT-163, BG-7, BG-8; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key buyer_name_address",
+  "test": "pytest tests/acceptance/test_m1_d01b_buyer.py",
+  "status": "open",
+  "evidence": "evidence/M1-03.txt"
+ },
+ {
+  "id": "M1-04",
+  "requirement": "D.01B tax numbers of seller, buyer and tax representative. Terms: BT-31, BT-32, BT-30, BT-48, BT-47, BG-11 (BT-62, BT-63), BG-12 (BT-64 to BT-69, BT-164). RFF+VA, RFF+FC and RFF+AHP under NAD+SE (or SU); RFF+VA under NAD+BY and NAD+LC; RFF+GN and RFF+XA; a tax number under another party or in the header group stays unread and is reported; a number whose kind is not coded is ambiguous; two different VAT numbers are conflicting. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q7, Q11.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-30 to BT-32, BT-47, BT-48, BT-62 to BT-69, BT-164, BG-11, BG-12; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys seller_tax_id, intra_eu_supply, triangular",
+  "test": "pytest tests/acceptance/test_m1_d01b_tax_ids.py",
+  "status": "open",
+  "evidence": "evidence/M1-04.txt"
+ },
+ {
+  "id": "M1-05",
+  "requirement": "D.01B date of supply, periods and tax point. Terms: BT-72, BG-14 (BT-73, BT-74), BG-26 (BT-134, BT-135), BT-7, BT-8. DTM+35; DTM+167/168, 194/206 and 263 in format 718 in header and line; DTM+131; DTM+3, 35 or 432 without a date. A despatch date (DTM+11) alone stays ambiguous. The other dates the directory offers (DTM+1, 17, 50, DTM+35 in the line, the date of a delivery note) are read only as far as the lead rules. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q4, Q12, Q15.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-7, BT-8, BT-72 to BT-74, BT-134, BT-135, BG-14, BG-26; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys supply_date, receipt_date, cash_accounting",
+  "test": "pytest tests/acceptance/test_m1_d01b_supply_date.py",
+  "status": "open",
+  "evidence": "evidence/M1-05.txt"
+ },
+ {
+  "id": "M1-06",
+  "requirement": "D.01B lines: quantity, unit and description. Terms: BG-25 (BT-126, BT-129, BT-130, BT-131), BG-31 (BT-153, BT-154, BT-155, BT-156, BT-157). LIN 1082; QTY+47 with and without unit (ruling 13) and other quantity qualifiers left unread; MOA+203; IMD+F and IMD+A, IMD with other codes of list 7077 as a stand-in, a line with only an article number; PIA+5 with SA, IN, BP; LIN C212 with SRV or EN. An invoice without a line. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-126, BT-129 to BT-131, BT-153 to BT-157, BG-25, BG-31; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key quantity_description",
+  "test": "pytest tests/acceptance/test_m1_d01b_lines.py",
+  "status": "open",
+  "evidence": "evidence/M1-06.txt"
+ },
+ {
+  "id": "M1-07",
+  "requirement": "D.01B VAT breakdown, rates and categories. Terms: BG-23 (BT-116, BT-117, BT-118, BT-119), BG-30 (BT-151, BT-152), BT-110, BT-95, BT-96, BT-102, BT-103. TAX+7+VAT with MOA+125 and 124 in the summary group; the categories that list 5305 of D.01B has (S, Z, E, G, O, B, AA, H) and those it lacks (AE, K, L, M; ruling 7, ruling 29); a rate without category and a category without rate. An invoice that states its rate only in the header TAX group or only in the line TAX groups: the unit builds what the lead rules on a derived breakdown, and until then reports the breakdown as missing with the place where the rate stands. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q2, Q3, Q8.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-95, BT-96, BT-102, BT-103, BT-110, BT-116 to BT-119, BT-151, BT-152, BG-23, BG-30; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys net_per_rate, rate_and_tax",
+  "test": "pytest tests/acceptance/test_m1_d01b_vat.py",
+  "status": "open",
+  "evidence": "evidence/M1-07.txt"
+ },
+ {
+  "id": "M1-08",
+  "requirement": "D.01B exemption reason and the notes VAT law asks for. Terms: BT-120, BT-121, BG-1 (BT-21, BT-22). FTX+AGM text and code; one note for several exempt parts (ambiguous); every other header FTX as a note with its subject code. Statements that stand only in a note (reverse charge, intra-EU supply, margin scheme, triangular transaction, 'Gutschrift', taxation on receipts) make the detail free_text_only; the unit lists the wordings it recognises and never infers a category from a text. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q3, Q15.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-21, BT-22, BT-120, BT-121, BG-1; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys exemption_note, reverse_charge, intra_eu_supply, margin_travel, triangular, self_billing, cash_accounting, retention_note",
+  "test": "pytest tests/acceptance/test_m1_d01b_notes.py",
+  "status": "open",
+  "evidence": "evidence/M1-08.txt"
+ },
+ {
+  "id": "M1-09",
+  "requirement": "D.01B document totals. Terms: BG-22 (BT-106 to BT-115), BT-6. MOA 79, 260, 259, 389, 176, 388, 113, 366, 9 in the totals group; the general codes 125, 77 and 86 (ruling 9) and 124 for the tax total; an amount in another currency; totals that do not add up (rulings 25, 32); CUX+6 with MOA+2. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q5.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-6, BT-106 to BT-115, BG-22; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys net_per_rate, rate_and_tax",
+  "test": "pytest tests/acceptance/test_m1_d01b_totals.py",
+  "status": "open",
+  "evidence": "evidence/M1-09.txt"
+ },
+ {
+  "id": "M1-10",
+  "requirement": "D.01B allowances, charges and agreed reductions. Terms: BG-20 (BT-92 to BT-98), BG-21 (BT-99 to BT-105), BG-27 (BT-136 to BT-140), BG-28 (BT-141 to BT-145), BT-147, BT-20. ALC+A and ALC+C in header and line with MOA 204, 23, 8, 25, PCD 1, 2, 3, TAX, reason C552/1230 and C214/7160 (ruling 27), codes 5189 and 7161; MOA+509 as price discount; an allowance without TAX group; payment discount given as PAT+22 with PCD+12, DTM+12 or MOA+52, for which EN 16931 has only the text BT-20. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q6, Q8, Q12.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-20, BT-92 to BT-105, BT-136 to BT-145, BT-147, BG-20, BG-21, BG-27, BG-28; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key agreed_reductions",
+  "test": "pytest tests/acceptance/test_m1_d01b_allowances.py",
+  "status": "open",
+  "evidence": "evidence/M1-10.txt"
+ },
+ {
+  "id": "M1-11",
+  "requirement": "D.01B price details. Terms: BG-29 (BT-146, BT-148, BT-149, BT-150). PRI+AAA and PRI+AAB with C509/5284 and 6411; a line with only a gross price; a price basis without unit; other price qualifiers left unread and reported. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-146, BT-148 to BT-150, BG-29; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md (no VAT detail; needed for the official rules)",
+  "test": "pytest tests/acceptance/test_m1_d01b_prices.py",
+  "status": "open",
+  "evidence": "evidence/M1-11.txt"
+ },
+ {
+  "id": "M1-12",
+  "requirement": "D.01B payment and payee. Terms: BT-9, BG-16 (BT-81, BT-82, BT-83), BG-17 (BT-84, BT-85, BT-86), BG-18 (BT-87, BT-88), BG-19 (BT-89, BT-90, BT-91), BG-10 (BT-59, BT-60, BT-61). PAT+1 with DTM+13 or 140; a due date given as a period in PAT C112; PAI C534/4461; RFF+PQ; FII+RB, PB, BI; NAD+PE and NAD+RE. D.01B has no code for a mandate (BT-89): reported as not carried. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q11, Q12, Q13, Q16, Q17.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-9, BT-59 to BT-61, BT-81 to BT-91, BG-10, BG-16 to BG-19; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md (no VAT detail)",
+  "test": "pytest tests/acceptance/test_m1_d01b_payment.py",
+  "status": "open",
+  "evidence": "evidence/M1-12.txt"
+ },
+ {
+  "id": "M1-13",
+  "requirement": "D.01B references, delivery party and contacts. Terms: BT-10 to BT-19, BG-13 (BT-70, BT-71), BG-15 (BT-75 to BT-80, BT-165), BG-6 (BT-41, BT-42, BT-43), BG-9 (BT-56, BT-57, BT-58), BT-33, BT-34, BT-49. RFF with AEP, CT, ON, VN, ALO, AAK (or DQ, ruling 26), GC, ATS with GIR+14, CR and AOU under the buyer; NAD+DP, and ST, CN or UC as far as the lead rules; CTA and COM. References the engine does not know stay in the warnings with their code and its meaning. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q12, Q13.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-10 to BT-19, BT-33, BT-34, BT-41 to BT-43, BT-49, BT-56 to BT-58, BT-70, BT-71, BT-75 to BT-80, BT-165, BG-6, BG-9, BG-13, BG-15; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md (no VAT detail)",
+  "test": "pytest tests/acceptance/test_m1_d01b_references.py",
+  "status": "open",
+  "evidence": "evidence/M1-13.txt"
+ },
+ {
+  "id": "M1-14",
+  "requirement": "D.01B further line details, process and supporting documents. Terms: BT-127, BT-128, BT-132, BT-133, BT-158, BT-159, BG-32 (BT-160, BT-161), BG-2 (BT-23, BT-24), BG-24 (BT-122 to BT-125). Line FTX, line RFF with ON (C506/1156) and AWQ, PIA+1 with a classification code of list 7143, ALI, FTX+ACF, FTX+DOC. D.01B has no code AVE (BT-128) and no EFI group (BG-24): the report says that the directory cannot carry these, and an RFF+ATS in the header is not taken for a supporting document. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q12, Q13, Q18.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-23, BT-24, BT-122 to BT-125, BT-127, BT-128, BT-132, BT-133, BT-158 to BT-161, BG-2, BG-24, BG-32; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md (no VAT detail)",
+  "test": "pytest tests/acceptance/test_m1_d01b_line_details.py",
+  "status": "open",
+  "evidence": "evidence/M1-14.txt"
+ },
+ {
+  "id": "M1-15",
+  "requirement": "D.96A invoice number, issue date, invoice type and currency. Terms: BT-1, BT-2, BT-3, BT-5, BG-3 (BT-25, BT-26). The cases of M1-01 with the groups of D.96A, plus what differs: 1004 stands alone in BGM; list 1001 has no 261; list 2005 has no 384, so the date of the earlier invoice is DTM+171 under RFF+OI. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-1 to BT-5, BT-25, BT-26, BG-3; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys issue_date, invoice_number, self_billing",
+  "test": "pytest tests/acceptance/test_m1_d96a_document.py",
+  "status": "open",
+  "evidence": "evidence/M1-15.txt"
+ },
+ {
+  "id": "M1-16",
+  "requirement": "D.96A seller and buyer, name and address. Terms: BG-4, BG-5, BG-7, BG-8 (BT-27 to BT-29, BT-35 to BT-40, BT-162, BT-44 to BT-46, BT-50 to BT-55, BT-163). The cases of M1-02 and M1-03 with the groups of D.96A, plus what differs: the region is the stand-alone element 3229, an identifier and not a name. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q7, Q9, Q10.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-27 to BT-29, BT-35 to BT-40, BT-44 to BT-46, BT-50 to BT-55, BT-162, BT-163; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys seller_name_address, buyer_name_address",
+  "test": "pytest tests/acceptance/test_m1_d96a_parties.py",
+  "status": "open",
+  "evidence": "evidence/M1-16.txt"
+ },
+ {
+  "id": "M1-17",
+  "requirement": "D.96A tax numbers of seller and buyer; tax representative. Terms: BT-31, BT-32, BT-30, BT-48, BT-47, BG-11, BG-12. The cases of M1-04 with the groups of D.96A, plus what differs: list 3035 has no LC, so a tax representative has no carrier (closest AE, a judgement); list 1153 has no XA. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q7, Q13.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-30 to BT-32, BT-47, BT-48, BT-62 to BT-69, BT-164; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys seller_tax_id, intra_eu_supply, triangular",
+  "test": "pytest tests/acceptance/test_m1_d96a_tax_ids.py",
+  "status": "open",
+  "evidence": "evidence/M1-17.txt"
+ },
+ {
+  "id": "M1-18",
+  "requirement": "D.96A date of supply, periods and tax point. Terms: BT-72, BG-14, BG-26, BT-7, BT-8. The cases of M1-05 with the groups of D.96A, plus what differs: list 2005 has no 432 and no 1. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q4, Q12, Q15.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-7, BT-8, BT-72 to BT-74, BT-134, BT-135; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys supply_date, receipt_date, cash_accounting",
+  "test": "pytest tests/acceptance/test_m1_d96a_supply_date.py",
+  "status": "open",
+  "evidence": "evidence/M1-18.txt"
+ },
+ {
+  "id": "M1-19",
+  "requirement": "D.96A lines: quantity, unit and description. Terms: BG-25, BG-31 (BT-126, BT-129, BT-130, BT-131, BT-153 to BT-157). The cases of M1-06 with the groups of D.96A, plus what differs: list 7143 has no SRV, the article number of the EAN system is EN; LIN C829 carries 5495 before 1082; IMD has 7081 as a stand-alone element. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-126, BT-129 to BT-131, BT-153 to BT-157; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key quantity_description",
+  "test": "pytest tests/acceptance/test_m1_d96a_lines.py",
+  "status": "open",
+  "evidence": "evidence/M1-19.txt"
+ },
+ {
+  "id": "M1-20",
+  "requirement": "D.96A VAT breakdown, categories, exemption reason and notes. Terms: BG-23 (BT-116 to BT-121), BG-30 (BT-151, BT-152), BT-110, BG-1. The cases of M1-07 and M1-08 with the groups of D.96A, plus what differs: list 5305 also lacks AA; list 4451 has no AGM, so an exemption reason has no coded place (closest TXD, a judgement) and counts as free text until the lead rules. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q2, Q3, Q8, Q15.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-21, BT-22, BT-110, BT-116 to BT-121, BT-151, BT-152; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys net_per_rate, rate_and_tax, exemption_note, reverse_charge, intra_eu_supply, margin_travel, triangular",
+  "test": "pytest tests/acceptance/test_m1_d96a_vat.py",
+  "status": "open",
+  "evidence": "evidence/M1-20.txt"
+ },
+ {
+  "id": "M1-21",
+  "requirement": "D.96A document totals. Terms: BG-22 (BT-106 to BT-115), BT-6. The cases of M1-09 with the groups of D.96A, plus what differs: list 5025 has no 388, 389 and 366: net and gross total rest on 125, 77 and 86 alone (ruling 9), and a rounding amount has no carrier. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q5, Q13.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-6, BT-106 to BT-115; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys net_per_rate, rate_and_tax",
+  "test": "pytest tests/acceptance/test_m1_d96a_totals.py",
+  "status": "open",
+  "evidence": "evidence/M1-21.txt"
+ },
+ {
+  "id": "M1-22",
+  "requirement": "D.96A allowances, charges, agreed reductions and prices. Terms: BG-20, BG-21, BG-27, BG-28, BG-29, BT-147, BT-20. The cases of M1-10 and M1-11 with the groups of D.96A, plus what differs: list 5025 has no 509, so a price discount has no carrier; the allowance groups have no FTX. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q6, Q8, Q12, Q13.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-20, BT-92 to BT-105, BT-136 to BT-150; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key agreed_reductions",
+  "test": "pytest tests/acceptance/test_m1_d96a_allowances.py",
+  "status": "open",
+  "evidence": "evidence/M1-22.txt"
+ },
+ {
+  "id": "M1-23",
+  "requirement": "D.96A payment and payee. Terms: BT-9, BG-16 to BG-19, BG-10. The cases of M1-12 with the groups of D.96A, plus what differs: list 4461 has no 48 and 49; list 1153 has no code for a mandate or a direct debit. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q11, Q12, Q13, Q16, Q17.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-9, BT-59 to BT-61, BT-81 to BT-91; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md (no VAT detail)",
+  "test": "pytest tests/acceptance/test_m1_d96a_payment.py",
+  "status": "open",
+  "evidence": "evidence/M1-23.txt"
+ },
+ {
+  "id": "M1-24",
+  "requirement": "D.96A references, delivery party, contacts, further line details and documents. Terms: BT-10 to BT-19, BG-13, BG-15, BG-6, BG-9, BT-127, BT-128, BT-132, BT-133, BT-158 to BT-161, BG-2, BG-24. The cases of M1-13 and M1-14 with the groups of D.96A, plus what differs: the reference group holds only RFF and DTM (no GIR); list 1153 has no ATS, AOU, AVE and AWQ, so BT-18, BT-19, BT-128 and BT-133 have no carrier; no EFI group. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q12, Q13, Q18.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-10 to BT-19, BT-23, BT-24, BT-33, BT-34, BT-41 to BT-43, BT-49, BT-56 to BT-58, BT-70 to BT-80, BT-122 to BT-128, BT-132, BT-133, BT-158 to BT-161, BT-165; vendor/edifact-mapping/src/Mapping/D96A/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md (no VAT detail)",
+  "test": "pytest tests/acceptance/test_m1_d96a_references.py",
+  "status": "open",
+  "evidence": "evidence/M1-24.txt"
+ },
+ {
+  "id": "M1-25",
+  "requirement": "D.14B terms no official sample exercises, and the contradictions inside the official binding. Terms: BT-8, BT-85, BT-88, BT-114, BT-121, BT-162 to BT-165, BT-87, BT-23, BT-32, BG-11, BT-86, BT-157 (scheme), sample 8. Invented D.14B examples for the terms that the engine reads but no sample shows; one test per contradiction of the binding (card account FII+PB or BI, tax representative NAD+LC or AE, tax number RFF+AHP or FC, bank identifier C088/3433 or 3434, process type code or text, scheme of the item number 0160 or 0088 as in the twin of sample 5), each built after the lead's ruling; sample 8 moved to the tested samples or its difference listed. Each term gets an invented example for every situation that can occur (one_to_one, different_form, missing, conflicting, free_text_only, ambiguous, not_applicable), an answer key written by hand with the segment and element of every value, and the definition of every qualifier quoted from the directory's codes.xml. Judgements listed in docs/TERMS_COVERAGE.csv are built only after the lead has ruled on them. Open questions first: Q1, Q11.",
+  "source": "docs/TERMS_COVERAGE.csv rows BT-8, BT-23, BT-32, BT-62, BT-85 to BT-88, BT-114, BT-121, BT-157, BT-162 to BT-165; vendor/en16931/edifact (schematron/EDIFACT, schematron/abstract, examples); docs/LEGAL.md (no VAT detail except BT-8)",
+  "test": "pytest tests/acceptance/test_m1_d14b_rest.py",
+  "status": "open",
+  "evidence": "evidence/M1-25.txt"
+ }
+]

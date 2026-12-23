@@ -167,3 +167,6 @@ FAILED tests/acceptance/test_m0_parser.py::test_totals_after_uns_are_in_the_summ
 FAILED tests/acceptance/test_m0_parser.py::test_totals_after_uns_are_in_the_summary[01B-SG26-SG50-SG52]
 FAILED tests/acceptance/test_m0_parser.py::test_known_faults_of_the_directory_source_are_corrected
 53 failed, 9 passed in 0.70s
+# after ruling 21
+E                                                                        [100%]
+E       fixture 'tree' not found

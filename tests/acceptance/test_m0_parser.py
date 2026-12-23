@@ -466,3 +466,73 @@ def test_every_interchange_in_a_file_is_read():
             assert data[s.offset:s.offset + 3] == b"BGM"
         assert [s.index for s in numbers] == [3, 11]
         assert not [p for m in messages for p in m.problems]
+
+
+# --- faults found by the reviewer -----------------------------------------------------------------------
+
+def _message(ref, *lines, summary=("UNS+S", "MOA+9:1")):
+    body = [f"UNH+{ref}+INVOIC:D:01B:UN", f"BGM+380+N{ref}+9", "DTM+137:20280103:102", *lines, *summary]
+    return [*body, f"UNT+{len(body) + 1}+{ref}"]
+
+
+def _file(*segments):
+    return ("UNB+UNOC:3+A+B+280101:1200+I1'" + "".join(s + "'" for s in segments)).encode("latin-1")
+
+
+def _segment(message, tag, element, value):
+    return next(s for s in message.root.walk() if s.tag == tag and s.get(element) == value)
+
+
+def test_a_false_object_length_does_not_swallow_an_invoice():
+    """The first object claims 105 bytes, which end inside the second object; UNP says 3."""
+    second = "'".join(_message("2")) + "'"
+    lie = "abcUNP+3+1'" + second + "UNO+2+R+AA+3'xyz"
+    data = ("UNB+UNOC:3+A+B+280101:1200+I1'" + "'".join(_message("1")) + "'"
+            + f"UNO+1+R+AA+{len(lie)}'" + lie + "UNP+3+2'UNZ+2+I1'").encode()
+    messages = parse(data)
+    assert [m.ref for m in messages] == ["1", "2"] or any(
+        p.code == "object_length" for m in messages for p in m.problems)
+    assert any("UNP" in p for m in messages for p in m.problems)  # 3 against the declared length
+
+
+def test_segments_after_a_misplaced_one_are_flagged():
+    """QTY after the tax group is out of order; MOA 203 then lands in the tax group and must not look sound."""
+    m, = parse(_file(*_message("1", "LIN+1", "TAX+7+VAT+++:::19+S", "MOA+124:3.80", "QTY+47:2:H87",
+                               "MOA+203:20"), "UNZ+1+I1"))
+    assert _segment(m, "QTY", "C186/6063", "47").problem
+    assert _segment(m, "MOA", "C516/5025", "203").problem
+    assert not _segment(m, "MOA", "C516/5025", "124").problem
+
+
+def test_segments_after_an_unplaced_line_are_flagged():
+    """A LIN after UNS fits nowhere; its amounts must not pass as invoice totals or VAT breakdown."""
+    m, = parse(_file(*_message("1", "LIN+1", "MOA+203:1", summary=(
+        "UNS+S", "MOA+77:1", "LIN+2", "MOA+203:7", "TAX+7+VAT+++:::19+S", "MOA+124:7.6")), "UNZ+1+I1"))
+    assert not _segment(m, "MOA", "C516/5025", "77").problem
+    for tag, element, value in (("LIN", "1082", "2"), ("TAX", "5283", "7"), ("MOA", "C516/5025", "124")):
+        assert _segment(m, tag, element, value).problem, tag
+    assert [s for s in m.root.walk() if s.tag == "MOA" and s.get("C516/5004") == "7"][0].problem
+
+
+def test_a_line_break_inside_a_value_is_reported():
+    """Files wrapped at a fixed width: '2028010\\r\\n3' is not a date and 'Selle\\r\\nr' is not a name."""
+    m, = parse(_file(*_message("1", "NAD+SE+++Selle\r\nr GmbH"), "UNZ+1+I1"))
+    assert any(p.code == "line_break" and "NAD" in p for p in m.problems)
+
+
+@pytest.mark.parametrize("kind", ["objects", "junk", "strays"])
+def test_hostile_files_take_linear_time(kind):
+    """Double the size may take about double the time; quadratic code takes four times as long."""
+    def build(n):
+        if kind == "objects":
+            return _file(*_message("1"), *["UNO+1+R+AA+999999"] * n, "UNZ+1+I1")
+        if kind == "junk":
+            return b"".join(_file(*_message("1"), "UNZ+1+I1") + b"junk" for _ in range(n // 8))
+        return _file(*(s for i in range(n // 8) for s in (*_message(str(i)), "XXX+1")), "UNZ+1+I1")
+    def seconds(n):
+        data = build(n)
+        start = time.perf_counter()
+        parse(data)
+        return time.perf_counter() - start
+    small, large = seconds(8_000), seconds(32_000)
+    assert large < 3 and large < max(small, 0.02) * 9, (small, large)

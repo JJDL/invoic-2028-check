@@ -17,7 +17,7 @@ from invoic_check.model import Status
 from invoic_check.paths import vendor_dir
 
 # Samples that must map completely. Later units extend it (up to 1-9) together with `scope` in the YAML.
-SAMPLES_M0 = [1, 4]
+SAMPLES_M0 = [1, 2, 3, 4, 5, 6, 7, 9]  # sample 8 has an undecodable byte (ruling 20)
 SAMPLES_LATER = [n for n in range(1, 10) if n not in SAMPLES_M0]
 ALL = range(1, 10)
 

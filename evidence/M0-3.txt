@@ -1,0 +1,7 @@
+$ pytest tests/acceptance/test_m0_twins.py tests/acceptance/test_ubl_reader.py
+FAILED tests/acceptance/test_m0_twins.py::test_changed_digit_changes_exactly_one_finding[2]
+FAILED tests/acceptance/test_m0_twins.py::test_changed_digit_changes_exactly_one_finding[3]
+FAILED tests/acceptance/test_m0_twins.py::test_changed_digit_changes_exactly_one_finding[5]
+FAILED tests/acceptance/test_m0_twins.py::test_changed_digit_changes_exactly_one_finding[6]
+FAILED tests/acceptance/test_m0_twins.py::test_changed_digit_changes_exactly_one_finding[7]
+14 failed, 130 passed, 1 xfailed in 3.74s

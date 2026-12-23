@@ -1,0 +1,199 @@
+"""Reading with a memory: every element a rule uses is noted, and whatever is left over becomes a warning."""
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+
+from ..edifact.directory import load_directory
+from ..edifact.tree import Group, Message, Segment
+from ..model import Finding, MappedInvoice, Source, Status
+from . import values
+from .roles import CODES, GROUPS, QUIET
+
+SERVICE = frozenset({"UNH", "UNS", "UNT"})
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """One possible value of a term, with its evidence. target None: the raw text has no certain reading."""
+    target: str | None
+    sources: tuple[Source, ...]
+    note: str = ""
+    attrs: dict[str, str] = field(default_factory=dict)
+    exact: bool = True      # False: another form even if the text is unchanged
+
+    @property
+    def raw(self) -> str:
+        return " / ".join(s.raw for s in self.sources)
+
+
+class Reader:
+    def __init__(self, msg: Message):
+        self.msg = msg
+        self.directory = load_directory(msg.directory)
+        self.names, self.codes = GROUPS[msg.directory], CODES[msg.directory]
+        self.out = MappedInvoice(msg.ref, msg.directory)
+        self.used: set[tuple[int, str, int]] = set()    # segment, element path, occurrence
+        self.conditions: dict[int, tuple[str, ...]] = {}
+        self.cells = {seg.index: self._cells(seg) for seg in msg.root.walk() if seg.tag not in SERVICE}
+
+    # finding places
+    def groups(self, role: str, parent: Group | None = None) -> list[Group]:
+        name = self.names.get(role)
+        return (parent or self.msg.root).subs(name) if name else []
+
+    def find(self, groups: Iterable[Group], tag: str, **where) -> list[Segment]:
+        """Segments directly in these groups; where: C507_2005="137" or a tuple of codes."""
+        wanted = {k.lstrip("_").replace("_", "/"): (v,) if isinstance(v, str) else v
+                  for k, v in where.items()}
+        found = [s for g in groups for s in g.segs(tag) if all(s.get(p) in v for p, v in wanted.items())]
+        for seg in found:
+            self.conditions[seg.index] = (*self.conditions.get(seg.index, ()), *wanted)
+        return found
+
+    def use(self, seg: Segment, *paths: str) -> None:
+        self.used.update((seg.index, p, 1) for p in (*paths, *self.conditions.get(seg.index, ())))
+
+    # reading values
+    def one(self, seg: Segment, *paths: str, n: int = 1, convert: values.Convert = values.text,
+            **attrs: str) -> Candidate | None:
+        """The nth value of the first of these paths that is filled (elements moved between directories)."""
+        path = next((p for p in paths if (seg.get(p, n) or "").strip()), None)
+        if path is None:
+            return None
+        self.use(seg)
+        self.used.add((seg.index, path, n))
+        source = seg.source(path, n)
+        broken = self._broken(source)
+        target, note = (None, broken) if broken else convert(source.raw)
+        return Candidate(target, (source,), note, attrs)
+
+    def each(self, segs: Iterable[Segment], *paths: str, n: int = 1, convert: values.Convert = values.text,
+             **attrs: str) -> list[Candidate]:
+        return [c for s in segs if (c := self.one(s, *paths, n=n, convert=convert, **attrs))]
+
+    def joined(self, segs: Iterable[Segment], path: str, only: Iterable[int] = range(1, 10),
+               note: str = "") -> list[Candidate]:
+        """All parts of a text as one candidate, in file order; an empty list if there is none."""
+        parts = [c for s in segs for n in only if (c := self.one(s, path, n=n))]
+        if not parts:
+            return []
+        notes = [note] if note else []
+        if len(parts) > 1:
+            notes.append(f"{len(parts)} text parts joined with a blank")
+        bad = [c.note for c in parts if c.target is None]
+        target = None if bad else " ".join(c.target for c in parts)
+        return [Candidate(target, tuple(s for c in parts for s in c.sources), "; ".join(bad or notes),
+                          exact=not notes)]
+
+    def number(self, raw: str) -> values.Converted:
+        return values.number(raw, self.msg.decimal_mark)
+
+    def date(self, seg: Segment) -> Candidate | None:
+        found = self.one(seg, "C507/2380", convert=lambda raw: values.date(raw, seg.get("C507/2379")))
+        if found:
+            self.use(seg, "C507/2379")
+        return found
+
+    def dates(self, groups: Iterable[Group], *codes: str) -> list[Candidate]:
+        return [c for s in self.find(groups, "DTM", C507_2005=codes) if (c := self.date(s))]
+
+    def periods(self, groups: list[Group]) -> tuple[list[Candidate], list[Candidate]]:
+        """Start and end: 167/168, 194/206, or both in one value (263)."""
+        starts, ends = self.dates(groups, "167", "194"), self.dates(groups, "168", "206")
+        for seg in self.find(groups, "DTM", C507_2005="263"):
+            form = seg.get("C507/2379")
+            for i, into in enumerate((starts, ends)):
+                into.extend(self.each([seg], "C507/2380",
+                                      convert=lambda raw, i=i, form=form: values.period(raw, form)[i]))
+            self.use(seg, "C507/2379")
+        return starts, ends
+
+    # writing findings
+    def missing(self, path: str, looked: str) -> None:
+        self.add(path, Status.MISSING, None, [], note=f"not found; looked for {looked}")
+
+    def add(self, path: str, status: Status, target: str | None, sources: Iterable[Source],
+            attrs: dict[str, str] | None = None, note: str = "", added_by_tool: bool = False) -> None:
+        term = path.rsplit("/", 1)[-1].split("[")[0]
+        self.out.findings.append(Finding(term, path, status, target, list(sources), dict(attrs or {}), note,
+                                         added_by_tool))
+
+    def put(self, path: str, found: list[Candidate], looked: str = "",
+            differ: Status = Status.CONFLICTING, why: str = "",
+            key: Callable[[str], object] = str) -> str | None:
+        """One finding from all candidates. No candidate: missing if `looked` says where, else nothing."""
+        if not found:
+            if looked:
+                self.missing(path, looked)
+            return None
+        sources = list(dict.fromkeys(s for c in found for s in c.sources))
+        attrs = {k: v for c in found for k, v in c.attrs.items()}
+        notes = list(dict.fromkeys(c.note for c in found if c.note))
+        target = found[0].target
+        if any(c.target is None for c in found):
+            status, target = Status.AMBIGUOUS, None
+            notes = list(dict.fromkeys(c.note for c in found if c.target is None))
+        elif len({(key(c.target), *sorted(c.attrs.items())) for c in found}) > 1:
+            status, target = differ, None
+            notes = ["different contents: " + "; ".join(
+                f"segment {c.sources[0].segment} ({c.sources[0].tag}) says {c.raw!r}" for c in found), why]
+        elif all(c.exact and c.raw == target for c in found):
+            status = Status.ONE_TO_ONE
+        else:
+            status = Status.DIFFERENT_FORM
+            if not notes:
+                notes = ["the same amount written with different digits"]
+        self.add(path, status, target, sources, attrs, "; ".join(n for n in notes if n))
+        return target
+
+    def put_number(self, path: str, found: list[Candidate], looked: str = "") -> str | None:
+        return self.put(path, found, looked, key=Decimal)
+
+    def warn(self, text: str) -> None:
+        self.out.warnings.append(text)
+
+    # what is left over
+    def _broken(self, source: Source) -> str:
+        if "\ufffd" not in source.raw:
+            return ""
+        why = [str(p) for p in self.msg.problems if p.segment == source.segment and p.code == "undecodable"]
+        return "; ".join([f"{source.raw!r} contains a character that cannot be read", *why])
+
+    def _cells(self, seg: Segment) -> list[tuple[str, int, str]]:
+        """All filled elements of a segment in order: path, occurrence, value."""
+        places = {place: (path, n) for path, found in self.directory.slots(seg.tag).items() if "[" not in path
+                  for n, place in enumerate(found, 1)}
+        return [(*places.get((i, j), (f"element {i + 1}/{j + 1}", 1)), value)
+                for i, parts in enumerate(seg.elements) for j, value in enumerate(parts) if value]
+
+    def leftovers(self) -> None:
+        """Warn about parser problems and about every element that no rule read."""
+        self.out.warnings.extend(str(p) for p in self.msg.problems)
+        for seg in self.msg.root.walk():
+            cells = self.cells.get(seg.index, [])
+            left = [(p, n, v) for p, n, v in cells if (seg.index, p, n) not in self.used]
+            left = [c for c in left if c[2] not in QUIET.get(c[0].rsplit("/", 1)[-1], ())]
+            if not left or seg.tag == "CTA" and all(p == "3139" for p, _, _ in left):
+                continue  # the kind of a contact alone tells nothing about the invoice
+            code = next(((p, v) for p, _, v in cells if self.directory.has_codes(p.rsplit("/", 1)[-1])), None)
+            name = seg.tag
+            if code:
+                meaning = self.directory.code(code[0].rsplit("/", 1)[-1], code[1])
+                title = (meaning[0] or meaning[1]) if meaning else f"code not listed in {self.msg.directory}"
+                name = f"{seg.tag}+{code[1]} ({title})"
+                left = [c for c in left if (c[0], c[2]) != code] or left
+            content = ", ".join(f"{p}{f'#{n}' if n > 1 else ''} = {v!r}" for p, n, v in left)
+            self.warn(f"segment {seg.index}{f' in {seg.group}' if seg.group else ''}: {name} "
+                      f"not used: {content}")
+
+
+def inexact(found: list[Candidate], note: str) -> list[Candidate]:
+    """The same candidates, marked as another form with a reason."""
+    return [replace(c, exact=False, note="; ".join(filter(None, (c.note, note)))) for c in found]
+
+
+def unclear(found: list[Candidate], note: str) -> list[Candidate]:
+    """The same candidates without a certain reading."""
+    return [replace(c, target=None, note=note) for c in found]

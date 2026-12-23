@@ -23,6 +23,8 @@ _NEW = re.compile(f"(?:{_BOM})?[ \t\r\n]*(?:UNA|UNB[^A-Za-z0-9 \r\n])")        #
 _START = re.compile(f"(?:{_BOM})?[ \t\r\n]*(?:UNA|UN[BGH][^A-Za-z0-9 \r\n])")  # between interchanges
 _FIND_NEW = re.compile("UNA|UNB[^A-Za-z0-9 \r\n]")  # the same for searching, linear in runs of blanks
 _FIND_START = re.compile(f"(?:{_BOM})?(?:UNA|UN[BGH][^A-Za-z0-9 \r\n])")
+# a message header with any separators, wherever it stands
+_HEADER = r"UNH([^A-Za-z0-9\s])[^\r\n]{0,35}?\1[A-Z]{6}[^A-Za-z0-9\s]"
 _GAP = re.compile(r"\r?\n?")
 _BREAK = re.compile(r"[\r\n]")
 _BAD_BYTE = re.compile("[\udc80-\udcff]")
@@ -176,6 +178,8 @@ class _Lexer:
                                   f"((?:{escape}|[^{separators}]){{0,80}})", re.S)
         self.ahead: dict[re.Pattern, tuple[int, int]] = {}
         self.unp = re.compile(f"UNP{element}")
+        end = re.escape(self.terminator)
+        self.unh = re.compile(rf"(?:(?<={end})|(?<={end}[\r\n])|(?<={end}\r\n))UNH{element}|{_HEADER}")
         self.count, self.has_control, self.end = count, has_control, len(text)
 
     def problem(self, code: str, text: str, offset: int, segment: int | None = None) -> None:
@@ -291,7 +295,8 @@ class _Lexer:
         """Skip the object by its declared length (UNO 0810), if the UNP found there confirms it.
 
         A wrong length could hide an invoice. So if UNP is not there or says something else, the object ends
-        at the first UNP instead; if there is none before the next interchange, reading just goes on.
+        at the first UNP or UNH instead, and reading goes on there. If another interchange may begin before
+        that, reading goes on right after UNO. A message inside a confirmed object is not read but reported.
         """
         length, reference = part(uno, 3), part(uno, 0)
         if length.isascii() and length.isdigit() and len(length) <= 18:
@@ -299,6 +304,10 @@ class _Lexer:
             found = self.trailer.match(self.text, _GAP.match(self.text, min(end, len(self.text))).end())
             said = (found[1], self.escape.sub(r"\1", found[2])) if found else None
             if said and said[0].isdigit() and int(said[0]) == int(length) and said[1] == reference:
+                header = self.next(self.unh, pos)
+                if header < end:
+                    self.problem("message_in_object", "the object contains what looks like a message (UNH); "
+                                 "it was not read", header, uno.index)
                 return self.keep_object(uno, pos, end)
             why = "no UNP follows there"
             if said:
@@ -306,9 +315,9 @@ class _Lexer:
         else:
             why = "that is not a length"
         self.problem("object_length", f"UNO announces an object of {length or '?'} bytes, reference "
-                     f"{reference!r}, but {why}; the object was cut at the first UNP, if any",
+                     f"{reference!r}, but {why}; the object was cut at the first UNP or UNH, if any",
                      uno.offset, uno.index)
-        end = self.next(self.unp, pos)
+        end = min(self.next(self.unp, pos), self.next(self.unh, pos))
         return self.keep_object(uno, pos, end) if end < self.next(_FIND_NEW, pos) else None
 
     def keep_object(self, uno: RawSegment, pos: int, end: int) -> int:

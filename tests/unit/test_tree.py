@@ -245,6 +245,28 @@ def test_decimal_mark_that_is_not_in_force_is_reported_once():
     assert "QTY C186/6060 '1,5'" in hint and "no UNA" in hint and "2 more" in hint and hint.segment == 6
     assert msg.root.subs("MOA", "summary")[0].segments[0].get("C516/5004") == "1,50"
     assert codes(message(HEAD + "UNS+S'MOA+77:1.50'")) == []
+    assert codes(message(HEAD + "UNS+S'MOA+77:1,234.56'")) == ["decimal_mark"]
+
+
+def test_totals_without_uns_are_in_doubt():
+    msg = message(HEAD + "LIN+1'MOA+203:1'LIN+2'QTY+47:1'MOA+203:1'TAX+7'MOA+77:2'MOA+124:1'")
+    assert flagged(msg) == ["MOA9", "TAX10", "MOA11", "MOA12"]
+
+
+def test_interchange_problems_reach_every_message():
+    one = "UNH+{0}+INVOIC:D:01B:UN'" + HEAD + TAIL + "UNT+6+{0}'"
+    unb = "UNB+UNOC:3+S+R+240101:1200+I'"
+    for stray in (0, 30):  # with and without the cut to those nearby
+        for end, code in (("UNZ+9+I'", "count"), ("", "no_unz"), ("UNZ+3+I'junk", "text_after_unz")):
+            body = one.format(1) + "XXX'" * stray + one.format(2) + one.format(3)
+            messages = parse((unb + body + end).encode())
+            assert len(messages) == 3 and all(codes(m).count(code) == 1 for m in messages), (stray, code)
+    groups = "".join(f"UNG+INVOIC+S+R+240101:1200+G{i}+UN+D:01B'" + one.format(1) + one.format(2)
+                     + f"UNE+7+G{i}'" for i in range(30))
+    for i, msg in enumerate(parse((unb + groups + "UNZ+30+I'").encode())):
+        last = msg.root.segments[-1].index
+        own = next(s.index for s in msg.interchange.segments if s.tag == "UNE" and s.index > last)
+        assert [p.segment for p in msg.problems].count(own) == 1, i
 
 
 def test_many_problems_outside_messages_stay_near_their_message():

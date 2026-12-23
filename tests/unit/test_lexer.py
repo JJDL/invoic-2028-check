@@ -126,7 +126,7 @@ def test_several_messages_groups_and_no_unb():
 
 @pytest.mark.parametrize("length, problems", [(21, []), (4, ["object_length"]), ("", ["object_length"])])
 def test_binary_object_is_skipped_by_its_length(length, problems):
-    content = b"a'UNZ+'b?'UNH+X'\xff\x00 'c"
+    content = b"a'UNZ+'b?'UNT+X'\xff\x00 'c"
     head = (UNB + f"UNH+M1+INVOIC:D:14B:UN'UNT+2+M1'UNO+P1+1:Doc+13:application/pdf+{length}'").encode()
     ic = lex(head + content + b"UNP+21+P1'UNZ+2+I1'")
     assert len(content) == 21 and codes(ic) == problems
@@ -152,6 +152,29 @@ def test_trailer_must_confirm_length_and_reference(trailer, code):
     assert codes(ic) == ([code] if code else []) and ic.objects[0].data == b"some object"
 
 
+INNER = "UNH+M2+INVOIC:D:14B:UN'UNT+2+M2'"
+
+
+@pytest.mark.parametrize("before", ["", "x'", "x'\r\n", "%PDF"])
+def test_unconfirmed_object_does_not_hide_a_message(before):
+    head = UNB + f"UNH+M1+INVOIC:D:14B:UN'UNT+2+M1'UNO+P1+1:D+13+999'{before}"
+    ic = lex((head + INNER + "UNP+3+P1'UNZ+3+I1'").encode())
+    assert codes(ic) == ["object_length", "stray_unp"] and len(ic.messages) == 2
+    assert ic.segments[ic.messages[1][0]].offset == len(head)
+    assert ic.objects[0].data == before.encode()
+
+
+@pytest.mark.parametrize("content, expected", [
+    ("x'" + INNER, 2), (INNER, 0), (INNER.replace("+", "|").replace("'", "~"), 0), ("base64UNH+x", None)])
+def test_message_in_a_confirmed_object_is_reported(content, expected):
+    size = len(content)
+    head = UNB + f"UNH+M1+INVOIC:D:14B:UN'UNT+2+M1'UNO+P1+1:D+13+{size}'"
+    ic = lex(f"{head}{content}UNP+{size}+P1'UNZ+2+I1'".encode())
+    assert [(p.code, p.offset) for p in ic.problems] == (
+        [] if expected is None else [("message_in_object", len(head) + expected)])
+    assert len(ic.messages) == 1 and ic.objects[0].data == content.encode()
+
+
 def test_trailer_without_header_is_reported():
     assert codes(lex(wrap("").replace("UNZ+1", "UNP+1+1'UNZ+1").encode())) == ["stray_unp"]
 
@@ -159,6 +182,8 @@ def test_trailer_without_header_is_reported():
 @pytest.mark.parametrize("head, unit, tail", [
     ("", "UNO+1+R+AA+999999999'", ""),                          # wrong length, no UNP
     ("", "UNO+1+R+AA+3'xUNP+1+1'", ""),                         # wrong length, UNP nearby
+    ("", "UNO+1+R+AA+3'UNH+1+", ""),                            # headers that never end
+    ("", "UNO+1+R+AA+4'UNH+UNP+4+1'", ""),
     ("", "UNO+1+R+AA+3'", " " * 300_000),                       # long run of blanks behind
     ("UNZ+1+I1'", " ", ""),
     ("UNZ+1+I1'x", "\r\n ", "x"),

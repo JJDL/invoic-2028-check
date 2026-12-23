@@ -1,0 +1,71 @@
+$ pytest -n 4 --tb=short tests/acceptance/test_m1_d01b_document.py   (mapping part built; src on top of 4849d82)
+Wed Dec 23 05:19:51 UTC 2026
+Red cases left need legal.py or pipeline.py.
+_____________________ test_invoice_number[only in a text] ______________________
+E   AssertionError: 
+E   BT-1: missing, expected free_text_only
+E   BT-1: 8 C108/4440#1 'Rechnungsnummer: RE-2028-00417' not in []
+E   BT-1: segments of []
+E   check invoice_number: not_extractable, expected needs_person (The invoice number was not found (not found; looked for BGM 1004).)
+E   verdict not_extractable, expected needs_person; checks [('invoice_number', 'not_extractable')]
+_______________________ test_issue_date[only in a text] ________________________
+E   AssertionError: 
+E   BT-2: missing, expected free_text_only
+E   BT-2: 7 C108/4440#1 'Rechnungsdatum: 17.01.2028' not in []
+E   BT-2: segments of []
+E   check issue_date: not_extractable, expected needs_person (The issue date was not found (not found; looked for DTM+137).)
+E   verdict not_extractable, expected needs_person; checks [('issue_date', 'not_extractable')]
+__________________________ test_unclear_type[missing] __________________________
+E   AssertionError: 
+E   BT-3: not_applicable, expected missing
+________________________ test_unclear_type[only a name] ________________________
+E   AssertionError: 
+E   BT-3: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>}
+____________________________ test_currency[no code] ____________________________
+E   AssertionError: 
+E   BT-5: not_applicable, expected missing
+E   check net_per_rate: extractable, expected needs_person (Everything needed can be extracted.)
+E   check rate_and_tax: extractable, expected needs_person (Everything needed can be extracted.)
+E   verdict extractable, expected needs_person; checks []
+____________________ test_currency[only a target currency] _____________________
+E   AssertionError: 
+E   BT-5: not_applicable, expected missing
+E   check net_per_rate: extractable, expected needs_person (Everything needed can be extracted.)
+E   check rate_and_tax: extractable, expected needs_person (Everything needed can be extracted.)
+E   verdict extractable, expected needs_person; checks []
+___________________________ test_currency[no group] ____________________________
+E   AssertionError: 
+E   BT-5: not_applicable, expected missing
+E   check net_per_rate: extractable, expected needs_person (Everything needed can be extracted.)
+E   check rate_and_tax: extractable, expected needs_person (Everything needed can be extracted.)
+E   verdict extractable, expected needs_person; checks []
+_________________ test_currency[only an information currency] __________________
+E   AssertionError: 
+E   BT-5: not_applicable, expected missing
+E   check net_per_rate: extractable, expected needs_person (Everything needed can be extracted.)
+E   check rate_and_tax: extractable, expected needs_person (Everything needed can be extracted.)
+E   verdict extractable, expected needs_person; checks []
+__________________________ test_currency[line break] ___________________________
+E   AssertionError: 
+E   check net_per_rate: extractable, expected needs_person (Everything needed can be extracted.)
+E   check rate_and_tax: extractable, expected needs_person (Everything needed can be extracted.)
+E   verdict extractable, expected needs_person; checks []
+________________________ test_currency[two currencies] _________________________
+E   AssertionError: 
+E   check net_per_rate: extractable, expected not_extractable (Everything needed can be extracted.)
+E   check rate_and_tax: extractable, expected not_extractable (Everything needed can be extracted.)
+E   verdict extractable, expected not_extractable; checks []
+FAILED tests/acceptance/test_m1_d01b_document.py::test_invoice_number[only in a text]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_issue_date[only in a text]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_unclear_type[missing]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_unclear_type[only a name]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[no code] - As...
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[only a target currency]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[no group] - A...
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[only an information currency]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[line break]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[two currencies]
+10 failed, 70 passed in 1.68s
+
+$ pytest -n 4 tests/unit/test_mapping_header.py tests/unit/test_values.py   (with src of 4849d82: 30 of the 50 new cases failed)
+83 passed in 1.03s

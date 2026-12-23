@@ -1,0 +1,14 @@
+$ pytest -n 4 --tb=short tests/acceptance/test_m1_d01b_tax_ids.py   (mapping part built; src on top of 4849d82)
+Wed Dec 23 05:20:02 UTC 2026
+Red cases left need legal.py or pipeline.py.
+____________ test_buyer_vat_id_in_an_intra_eu_supply[ID in a text] _____________
+E   AssertionError: 
+E   BG-7/BT-48: missing, expected free_text_only
+E   BG-7/BT-48: 9 C108/4440#1 'USt-IdNr. des Kunden: FR00000056787' not in []
+E   BG-7/BT-48: segments of []
+E   verdict not_extractable, expected needs_person; checks [('intra_eu_supply', 'not_extractable')]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_buyer_vat_id_in_an_intra_eu_supply[ID in a text]
+1 failed, 44 passed in 1.52s
+
+$ pytest -n 4 tests/unit/test_mapping_header.py tests/unit/test_values.py   (with src of 4849d82: 30 of the 50 new cases failed)
+83 passed in 1.12s

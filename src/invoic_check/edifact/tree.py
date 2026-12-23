@@ -216,6 +216,7 @@ def _build(ic: Interchange, raws: list[RawSegment]) -> Message:
         walker = _Walker(directory, root, problems)
         for raw in raws:
             walker.place(raw)
+            walker.last = raw
         walker.finish()
         _check_decimal_mark(ic, root, problems)
     else:
@@ -269,6 +270,7 @@ class _Walker:
         self.doubt: Problem | None = None
         self.reached = 0      # top-level position before the misplaced segment
         self.lost = False     # that segment was unplaced
+        self.last: RawSegment | None = None     # the segment before the one being placed
 
     def problem(self, code: str, text: str, raw: RawSegment | Segment) -> Problem:
         self.problems.append(Problem(code, text, raw.index, raw.offset))
@@ -336,10 +338,14 @@ class _Walker:
                     code, text = "too_many", f"{raw.tag} occurs more than {child.max} times in {where}"
                 else:
                     code, text = "out_of_order", f"{raw.tag} is out of order in {where}"
+                before = self.doubt, self.lost, self.reached
                 self.misplaced(self.problem(code, text, raw))
                 if isinstance(child, GroupDef):
                     level.at = i
                 self.attach(raw, depth, i, keep_open=isinstance(child, SegmentDef))
+                if (code == "too_many" and isinstance(child, SegmentDef) and self.last
+                        and (raw.tag, raw.elements) == (self.last.tag, self.last.elements)):
+                    self.doubt, self.lost, self.reached = before  # an identical twin (ruling 80)
                 return
         if self.unplaced is None:
             self.unplaced = Group(UNPLACED, 1, f"{UNPLACED}[1]")

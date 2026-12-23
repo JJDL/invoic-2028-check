@@ -7,6 +7,7 @@ from .amounts import LINE, VAT, Amounts
 from .parties import coded_text
 from .reader import Candidate, Reader, inexact, unclear
 from .roles import CLASSIFICATIONS
+from .values import country
 
 
 def lines(r: Reader, amounts: Amounts) -> bool:
@@ -65,8 +66,7 @@ def _period(r: Reader, line: Group, path: str) -> bool:
     elif day:
         half = unclear(day, "the line has only one end of a period, and a delivery date beside it")
         starts, ends = starts or half, ends or half
-    r.put(f"{path}/BT-134", starts)
-    r.put(f"{path}/BT-135", ends)
+    r.put_period(f"{path}/BT-134", f"{path}/BT-135", starts, ends)
     return bool(starts and ends)
 
 
@@ -121,7 +121,7 @@ def _item(r: Reader, line: Group, path: str) -> None:
         r.put(f"{path}/{term}", found)
     for i, found in enumerate(classes.values(), 1):
         r.put(f"{path}/BT-158[{i}]", found)
-    r.put(f"{path}/BT-159", r.each(line.segs("ALI"), "3239"))
+    r.put(f"{path}/BT-159", r.each(line.segs("ALI"), "3239", convert=country))
     for i, seg in enumerate(r.find([line], "FTX", _4451="ACF"), 1):
         r.put(f"{path}/BG-32[{i}]/BT-160", r.each([seg], "C108/4440"))
         r.put(f"{path}/BG-32[{i}]/BT-161", r.joined([seg], "C108/4440", only=range(2, 6)))

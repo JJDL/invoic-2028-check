@@ -5,12 +5,16 @@ from ..edifact.tree import Group
 from ..model import Status
 from .discounts import PENALTY_OR_DISCOUNT, coded_terms
 from .reader import Candidate, Reader, inexact, unclear
+from .values import country as iso_country
 
 NAME, ID, FREE = "C080/3036", "C082/3039", "C058/3124"
 ADDRESS = {"BG-4": ("BG-5", "BT-35", "BT-36", "BT-162", "BT-37", "BT-38", "BT-39", "BT-40"),
            "BG-7": ("BG-8", "BT-50", "BT-51", "BT-163", "BT-52", "BT-53", "BT-54", "BT-55"),
            "BG-11": ("BG-12", "BT-64", "BT-65", "BT-164", "BT-66", "BT-67", "BT-68", "BT-69"),
            "BG-13": ("BG-15", "BT-75", "BT-76", "BT-165", "BT-77", "BT-78", "BT-79", "BT-80")}
+ISSUER = ("only the issuer of the invoice (NAD+II) is given; whether the issuer is also the supplier is not "
+          "certain")  # ruling 65
+UNKNOWN_KIND = "the kind of this number is not coded (RFF+ZZZ or no qualifier)"
 BUYER_UNCLEAR = "BY and IV name different parties; only the contract shows who received the supply"
 
 
@@ -18,19 +22,20 @@ class Party:
     """One EN 16931 party, read from one or more NAD groups that stand for it."""
 
     def __init__(self, r: Reader, bg: str, groups: list[Group], codes: str, law: bool = False,
-                 differ: Status = Status.CONFLICTING, why: str = "", strict: bool = False):
+                 differ: Status = Status.CONFLICTING, why: str = "", strict: bool = False, doubt: str = ""):
         self.r, self.bg, self.groups, self.codes, self.law = r, bg, groups, codes, law
         self.differ, self.why, self.strict = differ, why, strict
+        self.doubt = doubt      # why it is not certain that these NAD groups stand for this party
         for group in groups:
             r.use(group.segments[0], "3035")
         self.free = [] if not law or self.values(NAME) else r.joined([g.segments[0] for g in groups], FREE)
         ids = [c.raw for c in self.values(ID)]
         self.only_number = f"only identified by number {', '.join(dict.fromkeys(ids))}" if ids else ""
 
-    def values(self, *paths: str, n: int = 1, **attrs: str) -> list[Candidate]:
-        return self.r.each([g.segments[0] for g in self.groups], *paths, n=n, **attrs)
+    def values(self, *paths: str, n: int = 1, **how) -> list[Candidate]:
+        return self.r.each([g.segments[0] for g in self.groups], *paths, n=n, **how)
 
-    def references(self, *codes: str) -> list[Candidate]:
+    def references(self, *codes: str | None) -> list[Candidate]:
         groups = [s for g in self.groups for s in self.r.groups("party_reference", g)]
         return self.r.each(self.r.find(groups, "RFF", C506_1153=codes), "C506/1154")
 
@@ -46,7 +51,18 @@ class Party:
             return
         elif not found and looked and self.only_number and not self.values(NAME):
             looked += f"; {self.only_number}"
+        if self.doubt:
+            found = unclear(found, self.doubt)
         self.r.put(path, found, looked, self.differ, self.why)
+
+    def register(self, path: str) -> None:
+        """The company register number: RFF+XA before RFF+GN (rulings 60 and 79)."""
+        own, other = self.references("XA"), self.references("GN")
+        for c in other if own else ():
+            if c.raw != own[0].raw:
+                self.r.warn(f"segment {c.sources[0].segment} (RFF+GN): {c.raw!r} not used, because RFF+XA "
+                            f"gives the register number {own[0].raw!r}")
+        self.put(path, own or self.r.as_in_d14b(other, "RFF+GN for the register number"))
 
     def name(self, bt: str, trading: str = "", extra: list[Candidate] | None = None) -> None:
         segs = [g.segments[0] for g in self.groups]
@@ -85,8 +101,10 @@ class Party:
         self.put(f"{bg}/{line3}", third)
         self.put(f"{bg}/{city}", self.values("3164"), need("3164 (city)"))
         self.put(f"{bg}/{post_code}", self.values("3251"), need("3251 (post code)"))
-        self.put(f"{bg}/{region}", self.values("C819/3228", "3229", "C819/3229"))
-        self.put(f"{bg}/{country}", self.values("3207"), need("3207 (country)"))
+        self.put(f"{bg}/{region}", [
+            c if c.sources[0].element.startswith("C819/3228") else inexact([c], "region given as a code")[0]
+            for c in self.values("C819/3228", "3229", "C819/3229")])  # ruling 79
+        self.put(f"{bg}/{country}", self.values("3207", convert=iso_country), need("3207 (country)"))
 
     def contact(self, bg: str, name: str, phone: str, mail: str, electronic: str) -> None:
         r, apart = self.r, self.r.codes["electronic_address"]
@@ -114,14 +132,17 @@ def nads(r: Reader, *codes: str) -> list[Group]:
 
 def seller(r: Reader) -> Party:
     main, supplier = nads(r, "SE"), nads(r, "SU")
-    p = Party(r, "BG-4", main or supplier, "SE or SU", law=True)
+    issuer = [] if main or supplier else nads(r, "II")
+    p = Party(r, "BG-4", main or supplier or issuer, "SE or SU", law=True, doubt=ISSUER if issuer else "")
     extra = []
     if main and supplier:
         extra = [c for g in supplier for c in r.joined([g.segments[0]], NAME)]
     p.name("BT-27", "BT-28", extra)
     p.ids("BT-29", repeats=True)
-    p.put("BT-30", p.references("GN", "XA"))
+    p.register("BT-30")
     vat, tax = p.references("VA"), p.references("AHP", "FC")
+    if not vat and not tax:
+        vat = tax = unclear(p.references("ZZZ", None), UNKNOWN_KIND)  # ruling 60: it may be either
     looked = "" if vat or tax else "RFF+VA, RFF+FC and RFF+AHP under NAD+SE or SU"
     p.put("BT-31", vat, looked)
     p.put("BT-32", tax, looked)
@@ -140,7 +161,7 @@ def buyer(r: Reader) -> Party:
               why="BY and IV do not agree" if both else "")
     p.name("BT-44", "BT-45")
     p.ids("BT-46")
-    p.put("BT-47", p.references("GN", "XA"))
+    p.register("BT-47")
     p.put("BT-48", p.references("VA"))
     p.address()
     p.contact("BG-9", "BT-56", "BT-57", "BT-58", "BT-49")
@@ -163,7 +184,7 @@ def others(r: Reader) -> Party:
     payee = Party(r, "BG-10", nads(r, "PE"), "PE")
     payee.name("BT-59")
     payee.ids("BT-60")
-    payee.put("BT-61", payee.references("GN", "XA"))
+    payee.register("BT-61")
     agent = Party(r, "BG-11", nads(r, "LC"), "LC", law=bool(nads(r, "LC")))
     if agent.groups:
         agent.name("BT-62")

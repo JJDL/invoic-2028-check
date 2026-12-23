@@ -1,0 +1,12 @@
+$ pytest -n 4 tests/acceptance/test_m1_d01b_buyer.py   (before the unit is built; src of merge bbf7ebc)
+Wed Dec 23 05:10:01 UTC 2026
+_________________________ test_buyer[region as a code] _________________________
+E   BG-7/BG-8/BT-54: one_to_one, expected different_form
+_____________________ test_buyer[only a number, agency 9] ______________________
+E   BG-7/BG-8/BT-55: not_applicable, expected {<Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.AMBIGUOUS: 'ambiguous'>, <Status.MISSING: 'missing'>}
+_____________________ test_buyer[only a number, agency 92] _____________________
+E   BG-7/BG-8/BT-55: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.AMBIGUOUS: 'ambiguous'>}
+FAILED tests/acceptance/test_m1_d01b_buyer.py::test_buyer[region as a code]
+FAILED tests/acceptance/test_m1_d01b_buyer.py::test_buyer[only a number, agency 9]
+FAILED tests/acceptance/test_m1_d01b_buyer.py::test_buyer[only a number, agency 92]
+3 failed, 24 passed in 2.35s

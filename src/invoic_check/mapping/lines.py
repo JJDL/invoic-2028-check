@@ -5,12 +5,12 @@ from ..edifact.tree import Group
 from ..model import Status
 from .amounts import LINE, VAT, Amounts
 from .parties import coded_text
-from .reader import Candidate, Reader, inexact
+from .reader import Candidate, Reader, inexact, unclear
 from .roles import CLASSIFICATIONS
 
 
 def lines(r: Reader, amounts: Amounts) -> bool:
-    """All lines. Returns whether every line states its own supply period."""
+    """All lines. Returns whether every line states its own supply period or date."""
     groups = r.groups("line")
     if not groups:
         for term in ("BT-129", "BT-130", "BG-31/BT-153"):
@@ -30,21 +30,49 @@ def _line(r: Reader, amounts: Amounts, line: Group, path: str) -> bool:
     r.put(f"{path}/BT-132", r.each(r.find(references, "RFF", C506_1153="ON"), "C506/1156"))
     r.put(f"{path}/BT-133", r.each(r.find(references, "RFF", C506_1153="AWQ"), "C506/1154"))
 
-    starts, ends = r.periods([line])
-    period = [r.put(f"{path}/BG-26/BT-134", starts), r.put(f"{path}/BG-26/BT-135", ends)]
+    dated = _period(r, line, f"{path}/BG-26")
     amounts.allowances("line_allowance", line, f"{path}/", LINE)
     _price(r, amounts, line, f"{path}/BG-29")
     tax = r.find(r.groups("line_tax", line), "TAX", **VAT)
     amounts.category(f"{path}/BG-30/BT-151", tax)
     r.put_number(f"{path}/BG-30/BT-152", r.each(tax, "C243/5278", convert=r.number))
     _item(r, line, f"{path}/BG-31")
-    return all(period)
+    return dated
 
 
 def _notes(r: Reader, line: Group) -> list[Candidate]:
     """All coded line texts except item attributes; BT-127 has no place for the code, so the note names it."""
     codes = {s.get("4451") for s in line.segs("FTX")} - {"ACF", None}
     return coded_text(r, [line], *sorted(codes)) if codes else []
+
+
+def _period(r: Reader, line: Group, path: str) -> bool:
+    """The period of a line, or its delivery date as a period of one day (ruling 55). Returns whether both
+    ends are stated, clearly or not."""
+    starts, ends = r.periods([line])
+    day = inexact(r.dates([line], "35"), "delivery date of the line written as a period of one day")
+    targets = [c.target for c in starts + ends + day]
+    if day and not starts and not ends:
+        starts = ends = day
+    elif day and starts and ends and None not in targets:
+        first, last = min(c.target for c in starts), max(c.target for c in ends)
+        if any(not first <= c.target <= last for c in day):
+            starts, ends = starts + day, ends + day     # the day contradicts the period
+        else:
+            r.warn(_beside(day, "lies inside the period of the line, which was used"))
+    elif day and starts and ends:
+        r.warn(_beside(day, "stands beside a period that cannot be read"))
+    elif day:
+        half = unclear(day, "the line has only one end of a period, and a delivery date beside it")
+        starts, ends = starts or half, ends or half
+    r.put(f"{path}/BT-134", starts)
+    r.put(f"{path}/BT-135", ends)
+    return bool(starts and ends)
+
+
+def _beside(day: list[Candidate], what: str) -> str:
+    return "; ".join(f"segment {c.sources[0].segment} (DTM+35): the delivery date {c.raw!r} {what}"
+                     for c in day)
 
 
 def _quantity(r: Reader, line: Group, path: str) -> None:
@@ -84,7 +112,8 @@ def _item(r: Reader, line: Group, path: str) -> None:
             if not (term or listed):
                 continue
             attrs = {"scheme": "0160"} if term == "BT-157" else {"scheme": kind} if listed else {}
-            if one := r.one(seg, "C212/7140", n=n, **attrs):
+            because = f"scheme 0160 (GTIN) follows from the code 7143 = {kind}" if term == "BT-157" else ""
+            if one := r.one(seg, "C212/7140", n=n, because=because, **attrs):
                 r.used.update({(seg.index, "C212/7143", n), (seg.index, "4347", 1)})
                 (ids[term] if term else classes.setdefault((kind, one.raw), [])).append(one)
     _name(r, line, path, ", ".join(dict.fromkeys(c.raw for found in ids.values() for c in found)))

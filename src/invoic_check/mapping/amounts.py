@@ -158,6 +158,10 @@ class Amounts:
                 r.put_number(f"{path}/{rate}", r.each(tax, "C243/5278", convert=r.number))
             r.put(f"{path}/{reason}", self._reason(alc))
             r.put(f"{path}/{code}", r.each([alc], "C552/5189" if kind == "A" else "C214/7161"))
+            if kind == "A" and (charge := r.each([alc], "C214/7161")):
+                r.warn(f"segment {alc.index} (ALC): the code 7161 = {charge[0].raw!r} "
+                       f"({r.meaning('7161', charge[0].raw)}) comes from the list for charges; the reason "
+                       "code of an allowance needs the list UNTDID 5189, so it was not translated")
 
     def _reason(self, alc: Segment) -> list[Candidate]:
         """C552/1230 or C214/7160; both joined if they differ (ruling 27)."""

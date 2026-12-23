@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from ..edifact.tree import Group
 from ..model import Status
+from .discounts import PENALTY_OR_DISCOUNT, coded_terms
 from .reader import Candidate, Reader, inexact, unclear
 
 NAME, ID, FREE = "C080/3036", "C082/3039", "C058/3124"
@@ -63,7 +64,9 @@ class Party:
             seg = group.segments[0]
             listed, agency = seg.get("C082/1131") or "", seg.get("C082/3055")
             scheme = listed if len(listed) == 4 and listed.isdigit() else "0088" if agency == "9" else ""
-            if one := self.r.one(seg, ID, **({"scheme": scheme} if scheme else {})):
+            because = "" if not scheme or scheme == listed else \
+                "scheme 0088 (GLN) follows from the agency code 3055 = 9 (GS1)"
+            if one := self.r.one(seg, ID, because=because, **({"scheme": scheme} if scheme else {})):
                 self.r.use(seg, *(["C082/1131"] if scheme == listed else []))
                 found.setdefault((one.target, scheme) if repeats else "", []).append(one)
         for i, same in enumerate(found.values(), 1):
@@ -176,12 +179,11 @@ def others(r: Reader) -> Party:
 def payment(r: Reader, sell: Party, buy: Party, payee: Party) -> None:
     terms, root = r.groups("terms"), r.msg.root
     r.put("BG-16/BT-81", r.each(r.find([root, *terms], "PAI"), "C534/4461"))
-    r.put("BG-16/BT-82", _text(r, "AAT"))
     references = r.find(r.groups("reference"), "RFF", C506_1153="PQ")
     r.put("BG-16/BT-83", r.each(references, "C506/1154"))
-    due = [g for g in terms if g.segments[0].get("4279") not in ("20", "22")]  # penalty and discount terms
+    due = [g for g in terms if g.segments[0].get("4279") not in PENALTY_OR_DISCOUNT]
     r.put("BT-9", r.dates(due, "13", "140"))
-    r.put("BT-20", _text(r, "AAB"))
+    r.put("BT-20", coded_terms(r) + _text(r, "AAB"))
 
     accounts: dict[str, list] = {}
     for seg in r.find(sell.groups + payee.groups, "FII", _3035="RB"):
@@ -200,7 +202,6 @@ def payment(r: Reader, sell: Party, buy: Party, payee: Party) -> None:
     r.put("BG-16/BG-18/BT-88", [c for s in cards for c in r.joined([s], "C078/3192")])
     both = Party(r, "BG-16/BG-19", sell.groups + buy.groups + payee.groups, "")
     both.put("BT-89", both.references("AVS"))
-    both.put("BT-90", both.references("AII"))
     both.put("BT-91", r.each(r.find(buy.groups, "FII", _3035="BI"), "C078/3194"))
 
 

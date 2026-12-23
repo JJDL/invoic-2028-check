@@ -10,18 +10,21 @@ HEADER = {"reference": "SG1", "party": "SG2", "party_reference": "SG3", "contact
 GROUPS: dict[str, dict[str, str]] = {
     "D96A": HEADER | {
         "allowance": "SG15", "allowance_percent": "SG18", "allowance_amount": "SG19", "allowance_tax": "SG21",
-        "line": "SG25", "line_amount": "SG26", "line_price": "SG28", "line_reference": "SG29",
+        "line": "SG25", "line_terms": "SG27", "line_amount": "SG26", "line_price": "SG28",
+        "line_reference": "SG29",
         "line_tax": "SG33", "line_allowance": "SG38", "line_allowance_percent": "SG40",
         "line_allowance_amount": "SG41", "totals": "SG48", "tax_summary": "SG50"},
     "D01B": HEADER | {
         "allowance": "SG16", "allowance_percent": "SG19", "allowance_amount": "SG20", "allowance_tax": "SG22",
-        "line": "SG26", "line_amount": "SG27", "line_price": "SG29", "line_reference": "SG30",
+        "line": "SG26", "line_terms": "SG28", "line_amount": "SG27", "line_price": "SG29",
+        "line_reference": "SG30",
         "line_tax": "SG34", "line_allowance": "SG39", "line_allowance_percent": "SG41",
         "line_allowance_amount": "SG42", "totals": "SG50", "tax_summary": "SG52"},
     "D14B": HEADER | {
         "allowance": "SG16", "allowance_percent": "SG19", "allowance_amount": "SG20", "allowance_tax": "SG22",
         "document": "SG26",
-        "line": "SG27", "line_amount": "SG28", "line_price": "SG30", "line_reference": "SG31",
+        "line": "SG27", "line_terms": "SG29", "line_amount": "SG28", "line_price": "SG30",
+        "line_reference": "SG31",
         "line_tax": "SG35", "line_allowance": "SG40", "line_allowance_percent": "SG42",
         "line_allowance_amount": "SG43", "totals": "SG52", "tax_summary": "SG54"},
 }

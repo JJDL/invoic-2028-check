@@ -28,7 +28,7 @@ General: any term used is missing or conflicting: NE; ambiguous or free_text_onl
 | issue_date | § 14(4) no. 3 | BT-2 | always | not found, but a text holds the invoice date: NP (rulings 76, 84) |
 | invoice_number | § 14(4) no. 4 | BT-1 | always | not found, but a text holds an invoice number: NP (rulings 76, 84) |
 | quantity_description | § 14(4) no. 5 | per line BT-129, BT-130, BT-153 | always | no line at all: NE. Quantity without unit: BT-130 is ambiguous. Only an article number as description: NP |
-| supply_date | § 14(4) no. 6 | BT-72, or BT-73+74, or BT-134+135 on every line | not for prepayment invoices (386) | despatch date only: ambiguous. Dates on only some lines: NE. No date, but a text holds one: NP (rulings 53, 84). A period that ends before it starts is conflicting: NE (ruling 77) |
+| supply_date | § 14(4) no. 6 | BT-72, or BT-73+74, or BT-134+135 on every line | not for prepayment invoices (386) | despatch date only: ambiguous. Dates on only some lines: NE. No date, but a text holds one: NP (rulings 53, 84). A period that ends before it starts is conflicting: NE (ruling 77). A date in a clause about payment does not count (ruling 105) |
 | receipt_date | § 14(4) no. 6 with (5) | BT-7 | 386 with a stated receipt date | |
 | cash_accounting | § 14(4) no. 6a | BT-22 (also BT-7/8) | from 1 Jan 2028, if the partner profile or the file says the supplier taxes on receipts | a text that only touches the topic: NP. BT-8 = 432 without a clear note: NP (ruling 78). Otherwise not_applicable, and the report says the file cannot show this |
 | net_per_rate | § 14(4) no. 7 | BT-116 with BT-118/119 per rate or exemption | always | several rates and no breakdown: NE. One rate, also if only the lines state it: the invoice net total is the breakdown (ruling 88). BT-5 not found or unclear: NP, conflicting: NE (ruling 74). An unclear tax category: NP, a missing one beside a rate: pass (ruling 89). An unclear or conflicting BT-106, 107, 108, 109, 112, BT-131, 92 or 99: NP (ruling 90), but NE if a conflicting BT-109 is the only net amount |
@@ -36,10 +36,10 @@ General: any term used is missing or conflicting: NE; ambiguous or free_text_onl
 | rate_and_tax | § 14(4) no. 8 | BT-119, BT-117, BT-110 | taxed supplies | stated tax against net x rate: see ruling 12. BT-110 against the sum of BT-117: NE (ruling 56). BT-110 not found beside a complete breakdown: pass (ruling 89). BT-5 as for net_per_rate |
 | exemption_note | § 14(4) no. 8 | BT-120 or BT-121, or BT-22 | every part with rate 0, except categories AE and B | see "Free text". Category Z without a note: NP (ruling 42). A clear exemption text on a fully taxed invoice: a warning only (ruling 92) |
 | retention_note | § 14(4) no. 9 | BT-22 | cannot be seen from the file | not_applicable, said in the report |
-| self_billing | § 14(4) no. 10 | BT-3 = 389 (or 261), BT-22 | invoice type 389 or 261, or the word "Gutschrift" on another type | only a word (Gutschrift and its compounds, Selbstfakturierung, self-billed), no code: NP. "Gutschrift" is no such word on type 381, in an item name, or in a sentence about a refund (ruling 85) |
+| self_billing | § 14(4) no. 10 | BT-3 = 389 (or 261), BT-22 | invoice type 389 or 261, or the word "Gutschrift" on another type | only a word (Gutschrift and its compounds, Selbstfakturierung, self-billed), no code: NP. "Gutschrift" is no such word on type 381, in an item name, or in a sentence that names a return or a future credit and holds no unknown word (rulings 85, 102). The document name (BGM 1000) counts like a text |
 | reverse_charge | § 14a(1), (5) | BT-120/121 | category AE or B, or a reverse-charge text | neither text nor code: NE. A text on a taxed supply, or one that is not clear: NP |
 | intra_eu_supply | § 14a(3) | BT-120/121, BT-31, BT-48 | category K, or a text saying so, or an untaxed supply whose buyer or delivery country is another EU state while BT-48 is not found | the last case: NP whatever the texts say (ruling 52). Text not clear: a missing VAT ID is NP, else NE |
-| margin_travel | § 14a(6) | BT-22 | text present | not clear: NP |
+| margin_travel | § 14a(6) | BT-22 | text present | not clear, or the invoice shows tax: NP (ruling 96) |
 | triangular | § 14a(7) | BT-22, BT-31, BT-48 | text present | not clear, or it does not say that the last buyer owes the tax: NP |
 
 ## Term names read in K
@@ -71,14 +71,14 @@ Read in BT-20, BT-22, BT-127, BT-120 and BT-121. A text never switches a check o
 - Hint: a word of the topic occurs (`HINTS`). NP.
 - Neither: the text says nothing about the topic. A required note is then not found: NE.
 - A text in the coded place for the reason (BT-120, from FTX+AGM) needs no known statement, because the code says what it is.
-  It must hold a real word and be free of negations, conditions, doubts, tax rates and references to other documents, else
-  NP (ruling 81). BT-121 must be a VATEX code.
+  It must name an exemption, the law or a subject of § 4 UStG (`_EXEMPTION`), and be free of negations, conditions, doubts, tax rates and references to other documents, else
+  NP (rulings 81, 105). BT-121 must be a VATEX code.
 - One part of the invoice, one note. If the file has category AE, B, K or G, the reason of that category covers only its part.
   One header note for several other untaxed parts: NP, and so is one reason that the mapping copied to all parts.
   Notes in the lines count only if every line of the part has one.
 - All notes of one level (header, one line, one part of the breakdown) are read together (ruling 82). If one ends in the
-  middle of a sentence, negates or limits something, or takes a note back, no note of the level is clear: NP. Notes on an
-  everyday subject such as payment, returns or delivery times do not count as limiting (`_EVERYDAY`).
+  middle of a sentence, negates or limits something, takes a note back, or speaks about tax without being clear, no note of the
+  level is clear: NP. A clause on an everyday subject (`_EVERYDAY`) is no limit, unless it speaks about a note (ruling 103).
 
 ## Details that stand only in a text (rulings 53, 76, 84)
 Read for BT-1, BT-2, BT-72, BT-31, BT-32 and BT-48. The text must hold a value of the right kind for the right party. The

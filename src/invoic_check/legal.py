@@ -120,7 +120,8 @@ class Rate:
 class View:
     """The findings by path, with the questions the checks ask."""
 
-    def __init__(self, inv: MappedInvoice):
+    def __init__(self, inv: MappedInvoice, names: Iterable[str] = ()):
+        self.document_names = tuple(names)      # what the file calls the document, beside its type
         self.by_path: dict[str, Finding] = {}
         self.groups: dict[str, set[int]] = defaultdict(set)   # "BG-25" -> numbers of the filled ones
         for f in inv.findings:
@@ -427,7 +428,7 @@ def _net_per_rate(v: View) -> list[Need]:
             needs.append(
                 v.one_of("The rate or exemption a net amount belongs to", (r.rate_path, r.category_path))
             )
-        if v.unclear(r.category_path):      # ruling 89
+        if r.category_path.startswith("BG-23") and v.unclear(r.category_path):      # ruling 89
             needs.append(v.need("The tax category", r.category_path))
     # ruling 90: totals and line amounts are no VAT details, but an unclear one needs a person
     more = [f"BG-22/{term}" for term in ("BT-106", "BT-107", "BT-108", "BT-109", "BT-112")]
@@ -438,7 +439,9 @@ def _net_per_rate(v: View) -> list[Need]:
         needs.append(
             Need(
                 Status.MISSING,
-                "The lines have several tax rates, but the invoice does not split the net amount by rate.",
+                "The lines have several tax rates, but the invoice does not split the net amount by rate."
+                if len({r.rate for r in v.rates} - {None}) > 1 else
+                "Some lines state no tax rate, and the invoice does not split the net amount by rate.",
                 (),
             )
         )
@@ -651,10 +654,13 @@ def _exemption(v: View) -> list[Need] | str:
 def _self_billing(v: View) -> list[Need] | str:
     if v.codes("BT-3") & _SELF_BILLED:
         return [v.need("The invoice type (self-billed invoice)", "BT-3")]
-    if words := v.texts(
-            lambda text: names_self_billing(text, v.value("BT-3") == _CREDIT_NOTE), _NOTES):
-        return [_person("A text uses a word for self-billing (such as Gutschrift), but the invoice type does "
-                        "not say so. A person must check who issued the invoice.", "BT-3", *words)]
+    def matches(text: str) -> bool:
+        return names_self_billing(text, v.value("BT-3") == _CREDIT_NOTE)
+
+    words = v.texts(matches, _NOTES)
+    if words or any(map(matches, v.document_names)):
+        return [_person("The file uses a word for self-billing (such as Gutschrift), but the invoice type "
+                        "does not say so. A person must check who issued the invoice.", "BT-3", *words)]
     return "Looked for invoice type 389 or 261 and for words such as Gutschrift or self-billing; not found."
 
 
@@ -702,6 +708,10 @@ def _intra_eu(v: View) -> list[Need] | str:
 
 def _margin(v: View) -> list[Need] | str:
     need = _worded(v, MARGIN, "a note on the margin scheme or on travel services")
+    # ruling 96
+    if need and need.status in PASSING and (v.amount("BG-22/BT-110") or any(map(v.taxed, v.rates))):
+        need = _person("A text says that the margin scheme or the rule for travel services applies, but the "
+                       "invoice shows tax. A person must check.", *need.paths)
     return [need] if need else ("Looked for words such as Differenzbesteuerung or Sonderregelung für "
                                 "Reisebüros; not found.")
 
@@ -760,9 +770,9 @@ TITLES = {row.key: row.title for row in ROWS} | {
     "invoice_written": "EN 16931 invoice can be written", "file_complete": "File is complete"}
 
 
-def legal_checks(inv: MappedInvoice) -> list[LegalCheck]:
-    """One check per row of docs/LEGAL.md, in its order."""
-    view = View(inv)
+def legal_checks(inv: MappedInvoice, names: Iterable[str] = ()) -> list[LegalCheck]:
+    """One check per row of docs/LEGAL.md, in its order. names: what the file calls the document in words."""
+    view = View(inv, names)
     return [_check(row, row.check(view)) for row in ROWS]
 
 

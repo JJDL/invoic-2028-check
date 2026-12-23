@@ -53,7 +53,8 @@ def _check(message: Message) -> InvoiceResult:
     try:
         invoice = map_message(message)
         invoice.warnings = list(dict.fromkeys([*problems, *map(str, invoice.warnings)]))
-        checks = legal_checks(invoice)
+        names = [name for s in message.root.segs("BGM") for _, name in s.all("C002/1000")]
+        checks = legal_checks(invoice, names)
         invoice.warnings += [f"segment {s.segment} ({s.tag}): the text says that the supply is exempt, but "
                              "the invoice charges tax on all of it" for s in exempt_but_taxed(invoice)]
         _settle_absent(invoice, checks)

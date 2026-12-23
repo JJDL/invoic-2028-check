@@ -71,6 +71,9 @@ def test_codes():
     ("Steuernummer des Kunden: 12/345/67890", set()), ("Steuernummer folgt", set()),
     ("IBAN DE13 0000 0000 0000 0123 45", set()), ("Steuersatz 19", set()),
     ("Rechnungsnummer: RE-7", {"BT-1"}), ("Rechnungsnummer folgt", set()),
+    ("Lieferdatum: 12. Januar 2028. Zahlbar sofort.", {"BT-72"}),
+    ("Lieferdatum 12.01.2028, zahlbar bis 16.02.2028", {"BT-72"}),
+    ("Zahlbar 10 Tage nach Lieferung am 16.02.2028", set()), ("Lieferung bis 16.02.2028", set()),
     ("Rechnungsdatum: 17.01.2028", {"BT-2"}), ("Rechnungsdatum folgt", set()),
 ])
 def test_details_that_a_text_holds(text, terms):
@@ -82,13 +85,20 @@ def test_details_that_a_text_holds(text, terms):
     True),
     ("Bei Rückgabe erhalten Sie eine Gutschrift", False, False), ("Gutschrift folgt separat", False, False),
     ("Gutschrift folgt. Abrechnung im Gutschriftverfahren", True, True), ("Vielen Dank", False, False),
+    ("Gutschrift für Ihre Lieferung von 20 Paletten", True, False), ("Gutschrift Nr. 7", True, False),
+    ("Zahlung gilt mit Gutschrift auf unserem Konto als erfolgt", True, False),
+    ("Pfandgutschrift", False, False),
+    ("Erstellt durch den Leistungsempfänger", True, True), ("Abrechnung über Ihre Milch", True, True),
+    ("Rechnung im Namen und für Rechnung des Lieferanten", True, True), ("Credit note 7", True, False),
+    ("A credit note will be issued upon return of the goods", False, False),
 ])
 def test_the_word_gutschrift(text, invoice, credit_note):
     assert names_self_billing(text, False) is invoice and names_self_billing(text, True) is credit_note
 
 
 @pytest.mark.parametrize("text", ["-", "abc", "0", "xxx", "Hinweis", "7 % MwSt", "zzgl. Steuer",
-                                  "eventuell befreit",
+                                  "eventuell befreit", "Ware", "Laut Vereinbarung",
+                                  "Lieferung nach § 4 AGB",
                                   "Vermietung?", "steuerpflichtig"])
 def test_a_reason_that_is_none(text):
     assert not gives_reason(text) and gives_reason("Vermietung")
@@ -96,7 +106,11 @@ def test_a_reason_that_is_none(text):
 
 @pytest.mark.parametrize("text,expected", [
     ("Kein Fall von", True), ("nur Position 3", True), ("Hinweis ist ungültig", True), ("Vielen Dank", False),
-    ("Kein Skonto", False), ("Lieferung No. 5", False), ("Reklamationen nicht nach 8 Tagen", False)])
+    ("Kein Skonto", False), ("Lieferung No. 5", False), ("Reklamationen nicht nach 8 Tagen", False),
+    ("Obiger Vermerk stimmt nicht, Zahlung wie bisher", True),
+    ("Obiger Vermerk gilt nicht für Zahlungen", True),
+    ("Es wird Umsatzsteuer berechnet", True), ("Zuzüglich 19 %", True), ("2 % Skonto", False),
+    ("USt-IdNr. DE000012342", False), ("Steuerberater Müller", False)])
 def test_notes_that_change_another_note(text, expected):
     assert disturbs(text) is expected
 

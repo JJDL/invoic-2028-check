@@ -132,32 +132,69 @@ _DOUBT = _regex(
 _RATE = _regex(r"\b0*[1-9]\d?(?: \d+)? ?(?:%|prozent|percent|vom hundert)|\b(?:zzgl|zuzueglich|plus|inkl|"
                r"incl\w*|"
                r"enthalten\w*)\b")
-_PLACEHOLDER = frozenset("xxx nan none null leer test text dummy todo tba tbd angabe grund reason note info "
-                         "hinweis hinweistext freitext platzhalter placeholder unknown".split())
+# rulings 81 and 105: a coded reason in own words must name an exemption, the law or a subject of § 4 UStG
+_EXEMPTION = _regex(
+    r"steuerfrei|befrei|exempt|zero rat|tax free|nicht steuerbar|§ ?(?:4|19|25)\b.{0,60}ustg|"
+    r"\bart\w* 1[3-5]\d|"
+    r"kleinuntern|"
+    r"ausfuhr|\bexport|drittland|innergem|intra ?(?:eu|community)|differenzbest|margin scheme|second ?hand|"
+    r"vermiet|verpacht|\bmiete|\bpacht|wohnraum|grundstueck|grunderwerb|heilbehandl|heilberuf|arzt|aerzt|"
+    r"hebamm|"
+    r"physiother|krankenh|krankenpf|altenpf|pflegeleist|pflegedienst|medizinisch|medical|hospital|"
+    r"versicher|insurance|"
+    r"kredit|darlehen|\bzins|geldverkehr|zahlungsverkehr|wertpapier|finanzdienst|financial|\bloan|bauspar|"
+    r"unterricht|"
+    r"schulleist|schulgeld|bildung|education|training|museum|theater|orchester|konzert|jugendhilfe|wohlfahrt|"
+    r"betreuung|blutkonserv|briefmark|lotterie|sportwett|gluecksspiel|seeschiff|luftfahrt|anlagegold|"
+    r"ehrenamt|universaldienst|reiseleist|\brent(?:al)?\b|\blease")
 
 # ruling 82: a note that may change the meaning of another one, unless it is on an everyday subject
 _RESTRICTS = _regex(r"\b(?:nicht|nie|kein\w*|nein|nur|erst|lediglich|ausser|ausgenommen|sofern|soweit|"
-                    r"falls|not|only|"
-                    r"except|unless|"
-                    r"no(?! ?\d)|pos(?:ition\w*)? ?\d+)\b")
+                    r"falls|not|"
+                    r"only|except|unless|no(?! ?\d)|pos(?:ition\w*)? ?\d+)\b")
 _EVERYDAY = _regex(r"skonto|abzug|abzuege|rabatt|zahl|payment|ueberweis|konto|bank|reklam|umtausch|rueckga|"
-                   r"ruecksend|"
-                   r"retour|eigentum|haftung|gewaehr|garantie|liefertermin|lieferzeit|verpack|palett|porto|"
-                   r"unterschrift|storno|widerspruch|telefon|e ?mail|feiertag|geoeffnet")
+                   r"ruecksend|retour|eigentum|haftung|gewaehr|garantie|liefertermin|lieferzeit|verpack|"
+                   r"palett|"
+                   r"porto|unterschrift|storno|widerspruch|telefon|e ?mail|feiertag|geoeffnet")
+_ON_A_NOTE = _regex(r"hinweis|vermerk|\bobig|\bvorsteh|\bvorgenannt|\btext|\bsatz\b|zutreff|\bbefrei|§|"
+                    r"\babove\b|\bnote\b")
 _UNFINISHED = _regex(r"\b(?:ein\w{0,2}|kein\w{0,2}|d(?:er|ie|as|es|em|en)|von|vom|fuer|um|nach|gemaess|gem|"
                      r"und|oder|"
                      r"nicht|nur|mit|als|zu|zur|zum|bei|ohne|is|not|no|of|for|the|an?|under|by)$")
 
-# ruling 85: "Gutschrift" is also the everyday word for a refund
-_SELF_BILLING = _regex(r"selbst ?(?:faktur|abrechn)|eigenfaktur|self ?(?:bill|invoic)|"
-                       r"gutschrift\w* ?verfahren|"
-                       r"abrechnung\w* ?gutschrift|(?:per|mittels|durch|im wege der|als) gutschrift|"
-                       r"rechnung\w* durch (?:den )?(?:leistungsempfaenger|kunden)")
-_REFUND = _regex(r"gutschrift\w* (?:folgt|erfolgt|wird|erhalten|erteilen|bei|nach|fuer|ueber)|"
-                 r"(?:erhalten|erteilen|folgt|bekommen)\b.{0,60}gutschrift|"
-                 r"ruecksend|rueckgabe|ruecknahme|rueckliefer|konto|retour|leergut|pfand|palett|mehrweg|"
-                 r"reklam|"
-                 r"return")
+# rulings 85 and 102: open words for self-billing
+_SELF_BILLING = _regex(
+    r"im namen und (?:auf |fuer )?rechnung|on behalf of|"
+    r"(?:ausgestellt|erstellt|erteilt|issued) (?:durch|vom?|by) (?:den |dem |the )?(?:leistungsempfaenger|"
+    r"kunden?|"
+    r"kaeufer|abnehmer|customer|buyer|recipient)|"
+    r"selbst ?(?:faktur|abrechn)|eigen ?(?:faktur|rechnung|abrechn)|self ?(?:bill|invoic)|"
+    r"gutschrift\w* ?verfahren|"
+    r"abrechnung\w* ?gutschrift|(?:per|mittels|durch|im wege der|als) gutschrift|"
+    r"gutschrift.{0,20}\b14 abs\w* 2\b|"
+    r"(?:durch|vom?|by) (?:den |dem |the )?(?:leistungsempfaenger|empfaenger|kunden?|kaeufer|abnehmer|"
+    r"customer|buyer|"
+    r"recipient) (?:\w+ )?(?:ausgestellt|erstellt|erteilt|abgerechnet|issued)|"
+    r"(?:rechnung\w*|abrechnung\w*|issued) (?:durch|by) (?:den |the )?(?:leistungsempfaenger|kunden|"
+    r"customer|buyer)|"
+    r"abrechn\w* (?:ueber|fuer|von) ihre?\b|rechnen (?:wir )?ihre?\b.{0,40}\bab\b")
+_CREDIT = _regex(r"gutschrift|credit (?:note|memo|advice)")
+# a sentence with "Gutschrift" is harmless only if it names a return or a future credit and has no other words
+_REFUND = _regex(r"ruecksend|rueckgabe|ruecknahme|rueckliefer|retour|leergut|\w*pfand|mehrweg|\breturn|"
+                 r"(?:gutschrift|note) (?:\w+ )?(?:folgt|follows)\b|gutschrift erfolgt (?:bei|nach|separat|"
+                 r"gesondert)")
+_REFUND_WORDS = _regex(
+    r"(?:\w*(?:ruecksend|rueckgabe|ruecknahme|rueckliefer|retour|leergut|pfand|mehrweg|palett|gutschrift)\w*|"
+    r"credit|notes?|returns?|returned|follows?|issued|upon|will|be|is|for|after|the|a|of|your|you|receive|"
+    r"goods|"
+    r"der|die|das|des|dem|den|eine?[rsnm]?|fuer|ihre?[nrsm]?|sie|wir|ihnen|bei|nach|zur?|zum|von|vom|ueber|"
+    r"und|oder|"
+    r"wird|werden|erhalten|erteilen|erfolgt|folgt|separat|gesondert|automatisch|umgehend|binnen|innerhalb|"
+    r"tagen?|"
+    r"wochen|ware|leere?[nr]?|behaelter|kisten|flaschen|faesser|\d+| )+")
+_PAYMENT = _regex(r"zahl|payment|\bpaid|\bpay|faellig|\bdue\b|ueberweis|skonto|lastschrift|mahn|valuta")
+_PERCENT = _regex(r"[1-9]\d? ?(?:%|prozent|percent|vom hundert)")
+_TAX_WORD = _regex(r"(?:regel|normal)satz|steuer(?!berat|kanzlei)|\bust|\bmwst|\bvat\b|\btax")
 _WAREHOUSE = _regex(r"\b(?:eu|eg|ec) ?\w*(?:lager|warehouse|depot|hub|logisti)\w*")
 REDUCTION = _regex(
     r"skonto|rabatt|\bbon(?:us|i)\b|nachlass|minderung|rueckverguet|(?<!ohne )\babzug|abzueglich|discount|"
@@ -167,11 +204,13 @@ _DATE = (r"(?:\d{1,2} \d{1,2} (?:20)?\d\d|20\d\d \d{1,2} \d{1,2}|20\d{6}|(?:0?[1
          r"(?:\d{1,2} )?(?:jan|feb|maerz|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|"
          r"dec)\w* (?:\d{1,2} )?20\d\d|"
          r"(?:kw|kalenderwoche|quartal|q) ?\d+)\b")
-_FILLER = r"(?:(?!unbek|offen|unklar|bestell|auftrag|angebot|rechnung|nicht|unknown|order)\w+ ){0,3}"
+_FILLER = (r"(?:(?!unbek|offen|unklar|bestell|auftrag|angebot|rechnung|nicht|unknown|order|zahl|"
+           r"geplant|voraussicht|erwartet|expected|planned)\w+ ){0,3}")
 _SUPPLY_DATE = _regex(
     r"(?:(?:leistung|liefer|supply|deliver|service|performance)\w*|(?:date|period|time) of (?:supply|"
     r"delivery|"
-    rf"service|performance)|geliefert|erbracht|ausgefuehrt) {_FILLER}(?:{_DATE}|(?:im jahr |jahr )?20\d\d$|"
+    rf"service|performance)|geliefert|erbracht|ausgefuehrt) (?!bis |ab |until |by )"
+    rf"{_FILLER}(?:{_DATE}|(?:im jahr |jahr )?20\d\d$|"
     r"rechnungsdatum|datum der rechnung|invoice date|date of (?:the |this )?invoice)|"
     r"(?:rechnungsdatum|invoice date) (?:\w+ ){0,3}(?:liefer|leistung|supply|delivery)\w* ?dat|"
     rf"\b{_DATE} {_FILLER}(?:geliefert|erbracht|ausgefuehrt|delivered|supplied|performed)")
@@ -248,34 +287,57 @@ def read_code(code: str) -> Reading:
 
 
 def gives_reason(text: str) -> bool:
-    """Ruling 81: a coded reason needs a real word and may not reject, doubt or name a tax rate."""
+    """Rulings 81 and 105: a coded reason names an exemption, without a doubt or a tax rate."""
     text = normal(text)
-    words = {w for w in text.split() if len(w) > 3 and w.isalpha() and set(w) & set("aeiouy")}
-    return bool(words - _PLACEHOLDER) and not _DOUBT.search(text) and not _RATE.search(text)
+    return bool(_EXEMPTION.search(text)) and not _DOUBT.search(text) and not _RATE.search(text)
+
+
+def sentences(text: str) -> list[str]:
+    """Split at full stops, but not behind a number or a short word such as "Abs."."""
+    return [part for part in re.split(r"[;!?]\s|\n|(?<=[^\W\d]{4})\.\s|(?<=\d{4})\.\s", text) if part.strip()]
+
+
+def clauses(sentence: str) -> list[str]:
+    return [normal(part) for part in re.split(r",\s|:\s| - |\b(?:und|aber|and|"
+                                              r"but)\b", sentence) if part.strip()]
 
 
 def disturbs(text: str) -> bool:
-    """Ruling 82: the note may negate, limit or take back the note beside it."""
-    text = normal(text)
-    return bool(_UNFINISHED.search(text) or re.search(_TAKEN_BACK, text)
-                or _RESTRICTS.search(text) and not _EVERYDAY.search(text))
+    """Rulings 82 and 103: the note may negate, limit, take back or contradict the note beside it."""
+    whole = normal(text)
+    if _UNFINISHED.search(whole) or re.search(_TAKEN_BACK, whole):
+        return True
+    if _TAX_WORD.search(_TAX_NUMBER.sub(" ", whole)):     # speaks about tax, and is no clear statement
+        return True
+    return any((_RESTRICTS.search(c) or _PERCENT.search(c))
+               and (_ON_A_NOTE.search(c) or not _EVERYDAY.search(c))
+               for s in sentences(text) for c in clauses(s))
 
 
 def names_self_billing(text: str, credit_note: bool) -> bool:
-    """Ruling 85: an open word for self-billing, or "Gutschrift" where it does not mean a refund."""
-    for sentence in map(normal, re.split(r"[.;!?]\s|\n", text)):
-        if _SELF_BILLING.search(sentence):
-            return True
-        if "gutschrift" in sentence and not credit_note and not _REFUND.search(sentence):
+    """Rulings 85 and 102: an open word for self-billing, or "Gutschrift" that is not clearly a refund."""
+    if _SELF_BILLING.search(normal(text)):
+        return True
+    return not credit_note and any(
+        _CREDIT.search(s) and not (_REFUND.search(s) and _REFUND_WORDS.fullmatch(s))
+        for s in map(normal, sentences(text)))
+
+
+def _supply_date(text: str) -> bool:
+    """Ruling 105: a date in a sentence about payment is no supply date."""
+    for s in sentences(text):
+        parts = re.split(r",\s", s) if _PAYMENT.search(normal(s)) else [s]
+        if any(_SUPPLY_DATE.search(p) and not _PAYMENT.search(p) for p in map(normal, parts)):
             return True
     return False
 
 
 def named_details(text: str) -> set[str]:
     """Rulings 76 and 84: the terms for which the text holds a value of the right kind for the right party."""
+    found = {"BT-72"} if _supply_date(text) else set()
     text = normal(text)
-    values = {"BT-1": _INVOICE_NUMBER, "BT-2": _ISSUE_DATE, "BT-72": _SUPPLY_DATE}
-    found = {term for term, words in values.items() if words.search(text)}
+    values = {"BT-1": _INVOICE_NUMBER, "BT-2": _ISSUE_DATE}
+    found |= {term for term, words in values.items() if words.search(text)}
     end = 0
     for m in _TAX_NUMBER.finditer(text):
         before = re.search(r"[^\d]*$", text[max(end, m.start() - 40):m.start()])[0]

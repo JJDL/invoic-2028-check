@@ -1,0 +1,24 @@
+$ python -m pytest tests/acceptance/test_verdict_followups2.py   (before)
+Wed Dec 23 05:29:51 UTC 2026
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Gutschrift \xfcber Ihre Lieferungen]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Wir erteilen Ihnen Gutschrift \xfcber Ihre Lieferungen im Januar]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Gutschrift f\xfcr Ihre Leistungen im Januar 2028]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Sie erhalten folgende Gutschrift]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Diese Gutschrift wird vom Leistungsempf\xe4nger ausgestellt]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Gutschrift Milchgeld, Betrag wird auf Ihr Konto \xfcberwiesen]
+FAILED tests/acceptance/test_verdict_followups2.py::test_gutschrift_as_document_name_goes_to_a_person
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_second_note_against_the_exemption_goes_to_a_person[Obiger Hinweis ist nicht zutreffend, Kontoauszug folgt]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_second_note_against_the_exemption_goes_to_a_person[Bitte Steuerhinweis nicht beachten, Zahlung wie \xfcblich]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_second_note_against_the_exemption_goes_to_a_person[Die Leistung ist umsatzsteuerpflichtig]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_second_note_against_the_exemption_goes_to_a_person[Steuerpflichtiger Umsatz]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_second_note_against_the_exemption_goes_to_a_person[Die Umsatzsteuer von 19 % wird nachberechnet]
+FAILED tests/acceptance/test_verdict_followups2.py::test_tax_due_on_payment_counts_with_and_without_a_date[DTM+432:20280216:102'\n]
+FAILED tests/acceptance/test_verdict_followups2.py::test_an_unknown_currency_code_goes_to_a_person
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_payment_date_is_no_supply_date
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_coded_reason_that_gives_no_reason_goes_to_a_person[Ware]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_coded_reason_that_gives_no_reason_goes_to_a_person[Standard]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_coded_reason_that_gives_no_reason_goes_to_a_person[Laut Vereinbarung]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Gutschrift f\xfcr gelieferte Milch Januar 2028]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Gutschrift \xfcber Honorar]
+FAILED tests/acceptance/test_verdict_followups2.py::test_a_plain_self_billing_note_goes_to_a_person[Gutschrift nach \xa7 14 Abs. 2 UStG]
+21 failed, 7 passed in 3.79s

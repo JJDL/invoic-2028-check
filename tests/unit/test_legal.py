@@ -57,6 +57,7 @@ def zero(category, **notes):
 
 TRIANGLE = ("Innergemeinschaftliches Dreiecksgeschäft, "
             "Steuerschuldnerschaft des letzten Abnehmers (§ 25b UStG)")
+SECOND_HAND = "Gebrauchtgegenstände/Sonderregelung, § 25a UStG"
 RC = "Steuerschuldnerschaft des Leistungsempfaengers"
 NO_BUYER = {"BG-7/BT-44": None, "BG-7/BG-8/BT-50": None, "BG-7/BG-8/BT-52": None, "BG-7/BG-8/BT-53": None}
 CASH = {NOTE: "Versteuerung nach vereinnahmten Entgelten"}
@@ -210,7 +211,11 @@ ONE_RATE_CASES = [
     ("intra-EU", zero("K", code="VATEX-EU-IC", buyer="ATU12345678"), "intra_eu_supply", OK),
     ("intra-EU without buyer ID", zero("K", code="VATEX-EU-IC"), "intra_eu_supply", NE),
     ("intra-EU without note", zero("K", buyer="ATU12345678"), "intra_eu_supply", NE),
-    ("margin", {NOTE: "Gebrauchtgegenstände/Sonderregelung, § 25a UStG"}, "margin_travel", OK),
+    ("margin", zero("E", note=SECOND_HAND), "margin_travel", OK),
+    ("margin on a taxed supply", {NOTE: SECOND_HAND}, "margin_travel", NP),     # ruling 96
+    ("margin and tax only in the total", {**zero("E", note=SECOND_HAND), "BG-22/BT-110": "19.00"},
+     "margin_travel", NP),
+    ("margin, unclear", zero("E", note="Differenzbesteuerung entfällt"), "margin_travel", NP),
     ("triangular", zero("E", note=TRIANGLE, buyer="ATU12345678"), "triangular", OK),
     ("triangular on a taxed supply", {NOTE: TRIANGLE, "BG-7/BT-48": "ATU12345678"}, "triangular", NP),
     ("triangular is no margin scheme", {NOTE: "§ 25 b UStG"}, "margin_travel", None),
@@ -398,3 +403,28 @@ def test_a_party_given_only_by_a_number_needs_its_country_too():
     changes = {**NO_BUYER, "BG-7/BT-46": "4012345000009", "BG-7/BG-8/BT-55": None}
     check = run(invoice(changes))[0]["buyer_name_address"]
     assert check.result is NP and "BG-7/BG-8/BT-55" in check.findings
+
+
+def test_margin_goods_beside_taxed_goods_need_a_person():
+    """Ruling 96."""
+    second = {"BG-23[2]/BT-118": "E", "BG-23[2]/BT-119": "0", "BG-23[2]/BT-117": "0.00",
+              "BG-25[2]/BG-30/BT-151": "E", "BG-25[2]/BG-30/BT-152": "0", "BG-22/BT-110": "38.00",
+              "BG-22/BT-112": "338.00", "BG-23[2]/BT-120": SECOND_HAND}
+    checks, verdict = run(invoice(second))
+    assert checks["margin_travel"].result is NP and checks["exemption_note"].result is OK and verdict is NP
+
+
+def test_a_line_without_a_rate_is_not_called_a_second_rate():
+    """Ruling 104."""
+    both = {k: v for k, v in BASE.items() if not k.startswith("BG-23") and "BG-25[2]/BG-30" not in k}
+    check = run(invoice(base=both))[0]["net_per_rate"]
+    assert check.result is NE and "several" not in check.reason
+    assert "Some lines state no tax rate" in check.reason
+
+
+def test_gutschrift_as_the_name_of_the_document():
+    """Ruling 102."""
+    def result(name, **kw):
+        return {c.key: c for c in legal_checks(invoice(kw), [name])}["self_billing"]
+    assert result("Gutschrift").result is NP and not result("Rechnung").applies
+    assert not result("Gutschrift", **{"BT-3": "381"}).applies

@@ -1,6 +1,35 @@
 [
- {"id":"M0-1","requirement":"scripts/fetch_vendor.sh fetches the four sources at the pinned commits; rules.check_ubl runs the official UBL XSLT unmodified, passes the official good examples and rejects a file with a changed payable amount (BR-CO-16)","source":"brief M0; vendor/en16931/ubl","test":"pytest tests/acceptance/test_m0_rules.py","status":"in_progress","evidence":"evidence/M0-1.txt"},
- {"id":"M0-2","requirement":"Lexer, directory and tree parse all 11 D.14B samples; grouping equals the official ISO 20625 XML of samples 1-9","source":"vendor/en16931/edifact/examples/*.xml","test":"pytest tests/acceptance/test_m0_parser.py","status":"in_progress","evidence":"evidence/M0-2.txt"},
- {"id":"M0-3","requirement":"Map D.14B samples 1 and 4, write UBL that passes the official rules, and compare every value with the UBL twin; each difference explained with both exact values","source":"vendor/en16931/ubl/examples/ubl-tc434-example{1,4}.xml","test":"pytest tests/acceptance/test_m0_twins.py","status":"todo","evidence":"evidence/M0-3.txt"},
- {"id":"M0-4","requirement":"One invented D.01B invoice end to end: findings, UBL, official rules, verdict, JSON, HTML, CSV","source":"brief M0","test":"pytest tests/acceptance/test_m0_d01b.py","status":"todo","evidence":"evidence/M0-4.txt"}
+ {
+  "id": "M0-1",
+  "requirement": "scripts/fetch_vendor.sh fetches the four sources at the pinned commits; rules.check_ubl runs the official UBL XSLT unmodified, passes the official good examples and rejects a file with a changed payable amount (BR-CO-16)",
+  "source": "brief M0; vendor/en16931/ubl",
+  "test": "pytest tests/acceptance/test_m0_rules.py",
+  "status": "done",
+  "evidence": "evidence/M0-1.txt",
+  "review": "approved by Fable reviewer at 5819d55 (first round rejected: attachments over 10 MB)"
+ },
+ {
+  "id": "M0-2",
+  "requirement": "Lexer, directory and tree parse all 11 D.14B samples; grouping equals the official ISO 20625 XML of samples 1-9",
+  "source": "vendor/en16931/edifact/examples/*.xml",
+  "test": "pytest tests/acceptance/test_m0_parser.py",
+  "status": "in_progress",
+  "evidence": "evidence/M0-2.txt"
+ },
+ {
+  "id": "M0-3",
+  "requirement": "Map D.14B samples 1 and 4, write UBL that passes the official rules, and compare every value with the UBL twin; each difference explained with both exact values",
+  "source": "vendor/en16931/ubl/examples/ubl-tc434-example{1,4}.xml",
+  "test": "pytest tests/acceptance/test_m0_twins.py",
+  "status": "in_progress",
+  "evidence": "evidence/M0-3.txt"
+ },
+ {
+  "id": "M0-4",
+  "requirement": "One invented D.01B invoice end to end: findings, UBL, official rules, verdict, JSON, HTML, CSV",
+  "source": "brief M0",
+  "test": "pytest tests/acceptance/test_m0_d01b.py",
+  "status": "in_progress",
+  "evidence": "evidence/M0-4.txt"
+ }
 ]

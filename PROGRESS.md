@@ -1,6 +1,9 @@
 # Progress
-**Now:** M0 (gate). **Done:** contracts, agents, sources fetched.
-**In progress:** M0-1 rules runner, M0-2 parser. **Next three:** M0-3 twin comparison, M0-4 D.01B end to end, M1 backlog.
+**Now:** M0 (gate).
+**Done:** contracts and specs; M0-1 official rules (reviewed).
+**In progress:** M0-2 parser (several interchanges, then review), M0-3 mapping engine and UBL writer, M0-4 verdict, reports, CLI.
+**Next three:** M0-3 merge and review, M0-4 merge and review, M1 backlog.
+Worktree branches wt/* hold unmerged work and are local only.
 
 ## Run
     scripts/fetch_vendor.sh

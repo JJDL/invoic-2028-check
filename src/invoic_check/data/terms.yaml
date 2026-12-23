@@ -1,0 +1,207 @@
+# Every entry is checked against the file named in "source" by tests/unit/test_terms.py.
+# name: only where a file states it for this very identifier; otherwise null, and the id is listed under unconfirmed.
+# described_as (only with name: null): the element, or in [brackets] the placeholder text, that an official CII example
+# marks with this identifier (BG: the element after the comment). It shows the meaning, it is not the official name.
+# group and repeatable: path convention of unit M0-3a (project lead), not taken from a file.
+groups:
+  - {id: BG-1, name: "INVOICE NOTE", group: null, repeatable: true, source: "docs/LEGAL.md:58"}
+  - {id: BG-2, name: null, group: null, repeatable: false, described_as: null, source: null}
+  - {id: BG-3, name: "PRECEDING INVOICE REFERENCE", group: null, repeatable: true, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:38"}
+  - {id: BG-4, name: "Seller", group: null, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:171"}
+  - {id: BG-5, name: "Seller postal address", group: BG-4, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:190"}
+  - {id: BG-6, name: "SELLER CONTACT", group: BG-4, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:8"}
+  - {id: BG-7, name: "BUYER", group: null, repeatable: false, source: "docs/LEGAL.md:59"}
+  - {id: BG-8, name: "Buyer postal address", group: BG-7, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:69"}
+  - {id: BG-9, name: null, group: BG-7, repeatable: false, described_as: null, source: null}
+  - {id: BG-10, name: "Payee", group: null, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:171"}
+  - {id: BG-11, name: "SELLER TAX REPRESENTATIVE PARTY", group: null, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:24"}
+  - {id: BG-12, name: "Seller tax representative postal address", group: BG-11, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:194"}
+  - {id: BG-13, name: "DELIVERY INFORMATION", group: null, repeatable: false, source: "docs/LEGAL.md:60"}
+  - {id: BG-14, name: "Invoicing period", group: BG-13, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:93"}
+  - {id: BG-15, name: "DELIVER TO ADDRESS", group: BG-13, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:16"}
+  - {id: BG-16, name: "PAYMENT INSTRUCTIONS", group: null, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:7"}
+  - {id: BG-17, name: "CREDIT TRANSFER", group: BG-16, repeatable: true, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:32"}
+  - {id: BG-18, name: "PAYMENT CARD INFORMATION", group: BG-16, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:34"}
+  - {id: BG-19, name: "DIRECT DEBIT", group: BG-16, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:36"}
+  - {id: BG-20, name: "Document level allowance", group: null, repeatable: true, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:24"}
+  - {id: BG-21, name: "Document level charge", group: null, repeatable: true, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:33"}
+  - {id: BG-22, name: "DOCUMENT TOTALS", group: null, repeatable: false, source: "docs/LEGAL.md:61"}
+  - {id: BG-23, name: "VAT breakdown", group: null, repeatable: true, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:72"}
+  - {id: BG-24, name: "ADDITIONAL SUPPORTING DOCUMENTS", group: null, repeatable: true, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:31"}
+  - {id: BG-25, name: "Invoice line", group: null, repeatable: true, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:396"}
+  - {id: BG-26, name: "Invoice line period", group: BG-25, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:152"}
+  - {id: BG-27, name: "Invoice line allowance", group: BG-25, repeatable: true, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:135"}
+  - {id: BG-28, name: "Invoice line charge", group: BG-25, repeatable: true, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:143"}
+  - {id: BG-29, name: "PRICE DETAILS", group: BG-25, repeatable: false, source: "docs/LEGAL.md:62"}
+  - {id: BG-30, name: "LINE VAT INFORMATION", group: BG-25, repeatable: false, source: "xrechnung-schematron/CHANGELOG.md:206"}
+  - {id: BG-31, name: "ITEM INFORMATION", group: BG-25, repeatable: false, source: "docs/LEGAL.md:63"}
+  - {id: BG-32, name: "Item attribute", group: BG-31, repeatable: true, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:430"}
+terms:
+  - {id: BT-1, name: "Invoice number", group: null, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:62"}
+  - {id: BT-2, name: "Invoice issue date", group: null, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:63"}
+  - {id: BT-3, name: "Invoice type code", group: null, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:25"}
+  - {id: BT-4, name: null, group: null, repeatable: false, described_as: null, source: null}
+  - {id: BT-5, name: "Invoice currency code", group: null, repeatable: false, source: "xrechnung-schematron/CHANGELOG.md:225"}
+  - {id: BT-6, name: "VAT accounting currency code", group: null, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:71"}
+  - {id: BT-7, name: "Value added tax point date", group: null, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:76"}
+  - {id: BT-8, name: "Value added tax point date code", group: null, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:76"}
+  - {id: BT-9, name: "Payment due date", group: null, repeatable: false, source: "en16931/edifact/schematron/abstract/EN16931-EDIFACT-model.sch:138"}
+  - {id: BT-10, name: "Buyer reference", group: null, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:23"}
+  - {id: BT-11, name: null, group: null, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/SpecifiedProcuringProject", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:421"}
+  - {id: BT-12, name: "Contract reference", group: null, repeatable: false, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:389"}
+  - {id: BT-13, name: "Purchase order reference", group: null, repeatable: false, source: "xrechnung-schematron/CHANGELOG.md:32"}
+  - {id: BT-14, name: "Sales order reference", group: null, repeatable: false, source: "xrechnung-schematron/CHANGELOG.md:32"}
+  - {id: BT-15, name: null, group: null, repeatable: false, described_as: "ApplicableHeaderTradeDelivery/ReceivingAdviceReferencedDocument", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:460"}
+  - {id: BT-16, name: null, group: null, repeatable: false, described_as: "ApplicableHeaderTradeDelivery/DespatchAdviceReferencedDocument", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:456"}
+  - {id: BT-17, name: "Tender or lot reference", group: null, repeatable: false, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:384"}
+  - {id: BT-18, name: null, group: null, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/AdditionalReferencedDocument", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:416"}
+  - {id: BT-19, name: null, group: null, repeatable: false, described_as: "ApplicableHeaderTradeSettlement/ReceivableSpecifiedTradeAccountingAccount", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:684"}
+  - {id: BT-20, name: "Payment terms", group: null, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:26"}
+  - {id: BT-21, name: "Invoice note subject code", group: BG-1, repeatable: false, source: "xrechnung-testsuite/CHANGELOG.md:311"}
+  - {id: BT-22, name: "Invoice note", group: BG-1, repeatable: false, source: "xrechnung-testsuite/CHANGELOG.md:311"}
+  - {id: BT-23, name: null, group: BG-2, repeatable: false, described_as: "ExchangedDocumentContext/BusinessProcessSpecifiedDocumentContextParameter", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:7"}
+  - {id: BT-24, name: "Specification identifier", group: BG-2, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:30"}
+  - {id: BT-25, name: "Preceding Invoice reference", group: BG-3, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:181"}
+  - {id: BT-26, name: null, group: BG-3, repeatable: false, described_as: "ApplicableHeaderTradeSettlement/InvoiceReferencedDocument/FormattedIssueDateTime", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:679"}
+  - {id: BT-27, name: "Seller name", group: BG-4, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:66"}
+  - {id: BT-28, name: "Seller trading name", group: BG-4, repeatable: false, source: "docs/LEGAL.md:48"}
+  - {id: BT-29, name: "Seller identifier", group: BG-4, repeatable: true, source: "xrechnung-testsuite/src/test/business-cases/extension/04.05a-INVOICE_uncefact.xml:84"}
+  - {id: BT-30, name: "Seller legal registration identifier", group: BG-4, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:184"}
+  - {id: BT-31, name: "Seller VAT identifier", group: BG-4, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:24"}
+  - {id: BT-32, name: "Seller tax registration identifier", group: BG-4, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:24"}
+  - {id: BT-33, name: null, group: BG-4, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/SellerTradeParty/Description", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:254"}
+  - {id: BT-34, name: "Seller electronic address", group: BG-4, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:187"}
+  - {id: BT-35, name: "Seller address line 1", group: BG-5, repeatable: false, source: "docs/LEGAL.md:49"}
+  - {id: BT-36, name: "Seller address line 2", group: BG-5, repeatable: false, source: "docs/LEGAL.md:50"}
+  - {id: BT-37, name: "Seller city", group: BG-5, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:9"}
+  - {id: BT-38, name: "Seller post code", group: BG-5, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:10"}
+  - {id: BT-39, name: "Seller country subdivision", group: BG-5, repeatable: false, source: "docs/LEGAL.md:52"}
+  - {id: BT-40, name: "Seller country code", group: BG-5, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:190"}
+  - {id: BT-41, name: "Seller contact point", group: BG-6, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:11"}
+  - {id: BT-42, name: "Seller contact telephone number", group: BG-6, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:12"}
+  - {id: BT-43, name: "Seller contact email address", group: BG-6, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:13"}
+  - {id: BT-44, name: "Buyer name", group: BG-7, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:67"}
+  - {id: BT-45, name: "Buyer trading name", group: BG-7, repeatable: false, source: "docs/LEGAL.md:53"}
+  - {id: BT-46, name: "Buyer Identifier", group: BG-7, repeatable: false, source: "xrechnung-testsuite/src/test/business-cases/extension/04.05a-INVOICE_uncefact.xml:110"}
+  - {id: BT-47, name: "Buyer legal registration identifier", group: BG-7, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:73"}
+  - {id: BT-48, name: "Buyer VAT identifier", group: BG-7, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:73"}
+  - {id: BT-49, name: "Buyer electronic address", group: BG-7, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:12"}
+  - {id: BT-50, name: "Buyer address line 1", group: BG-8, repeatable: false, source: "docs/LEGAL.md:54"}
+  - {id: BT-51, name: "Buyer address line 2", group: BG-8, repeatable: false, source: "docs/LEGAL.md:55"}
+  - {id: BT-52, name: "Buyer city", group: BG-8, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:14"}
+  - {id: BT-53, name: "Buyer post code", group: BG-8, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:15"}
+  - {id: BT-54, name: "Buyer country subdivision", group: BG-8, repeatable: false, source: "docs/LEGAL.md:57"}
+  - {id: BT-55, name: "Buyer country code", group: BG-8, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:15"}
+  - {id: BT-56, name: null, group: BG-9, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/BuyerTradeParty/DefinedTradeContact/PersonName", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:315"}
+  - {id: BT-57, name: null, group: BG-9, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/BuyerTradeParty/DefinedTradeContact/TelephoneUniversalCommunication", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:317"}
+  - {id: BT-58, name: null, group: BG-9, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/BuyerTradeParty/DefinedTradeContact/EmailURIUniversalCommunication", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:321"}
+  - {id: BT-59, name: "Payee name", group: BG-10, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:171"}
+  - {id: BT-60, name: "Payee Identifier", group: BG-10, repeatable: false, source: "xrechnung-testsuite/src/test/business-cases/extension/04.05a-INVOICE_uncefact.xml:133"}
+  - {id: BT-61, name: null, group: BG-10, repeatable: false, described_as: "ApplicableHeaderTradeSettlement/PayeeTradeParty/SpecifiedLegalOrganization/ID", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:478"}
+  - {id: BT-62, name: "Seller tax representative name", group: BG-11, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:193"}
+  - {id: BT-63, name: "Seller tax representative VAT identifier", group: BG-11, repeatable: false, source: "en16931/edifact/schematron/abstract/EN16931-EDIFACT-model.sch:687"}
+  - {id: BT-64, name: null, group: BG-12, repeatable: false, described_as: "[Seller tax representative address line 1]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:357"}
+  - {id: BT-65, name: null, group: BG-12, repeatable: false, described_as: "[Seller tax representative address line 2]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:359"}
+  - {id: BT-66, name: null, group: BG-12, repeatable: false, described_as: "[Seller tax representative city]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:363"}
+  - {id: BT-67, name: null, group: BG-12, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/SellerTaxRepresentativeTradeParty/PostalTradeAddress/PostcodeCode", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:355"}
+  - {id: BT-68, name: null, group: BG-12, repeatable: false, described_as: "ApplicableHeaderTradeAgreement/SellerTaxRepresentativeTradeParty/PostalTradeAddress/CountrySubDivisionName", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:367"}
+  - {id: BT-69, name: "Tax representative country code", group: BG-12, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:198"}
+  - {id: BT-70, name: null, group: BG-13, repeatable: false, described_as: "[Deliver to party name]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:431"}
+  - {id: BT-71, name: null, group: BG-13, repeatable: false, described_as: "ApplicableHeaderTradeDelivery/ShipToTradeParty/ID", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:429"}
+  - {id: BT-72, name: "Actual delivery date", group: BG-13, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:93"}
+  - {id: BT-73, name: "Invoicing period start date", group: BG-14, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:155"}
+  - {id: BT-74, name: "Invoicing period end date", group: BG-14, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:155"}
+  - {id: BT-75, name: null, group: BG-15, repeatable: false, described_as: "[Deliver to street]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:436"}
+  - {id: BT-76, name: null, group: BG-15, repeatable: false, described_as: "ApplicableHeaderTradeDelivery/ShipToTradeParty/PostalTradeAddress/LineTwo", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:438"}
+  - {id: BT-77, name: "Deliver to city", group: BG-15, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:16"}
+  - {id: BT-78, name: "Deliver to post code", group: BG-15, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:17"}
+  - {id: BT-79, name: null, group: BG-15, repeatable: false, described_as: "ApplicableHeaderTradeDelivery/ShipToTradeParty/PostalTradeAddress/CountrySubDivisionName", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:446"}
+  - {id: BT-80, name: "Deliver to country code", group: BG-15, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:21"}
+  - {id: BT-81, name: "Payment means type code", group: BG-16, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:27"}
+  - {id: BT-82, name: "Payment means text", group: BG-16, repeatable: false, source: "en16931/cii/schematron/abstract/EN16931-CII-syntax.sch:572"}
+  - {id: BT-83, name: "Payment reference", group: BG-16, repeatable: false, source: "en16931/cii/schematron/abstract/EN16931-CII-syntax.sch:573"}
+  - {id: BT-84, name: "Payment account identifier", group: BG-17, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:27"}
+  - {id: BT-85, name: null, group: BG-17, repeatable: false, described_as: "[Payment account name]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:490"}
+  - {id: BT-86, name: "Payment service provider identifier", group: BG-17, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-syntax.sch:786"}
+  - {id: BT-87, name: "card primary account number", group: BG-18, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:18"}
+  - {id: BT-88, name: null, group: BG-18, repeatable: false, described_as: "[Name Cardholder]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.03_comprehensive_test_uncefact.xml:428"}
+  - {id: BT-89, name: "Mandate reference identifier", group: BG-19, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:43"}
+  - {id: BT-90, name: "Bank assigned creditor identifier", group: BG-19, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:45"}
+  - {id: BT-91, name: "Debited account identifier", group: BG-19, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:28"}
+  - {id: BT-92, name: "Document level allowance amount", group: BG-20, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:47"}
+  - {id: BT-93, name: "Document level allowance base amount", group: BG-20, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:30"}
+  - {id: BT-94, name: null, group: BG-20, repeatable: false, described_as: "ApplicableHeaderTradeSettlement/SpecifiedTradeAllowanceCharge/CalculationPercent", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:604"}
+  - {id: BT-95, name: "Document level allowance VAT category code", group: BG-20, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:25"}
+  - {id: BT-96, name: "Document level allowance VAT rate", group: BG-20, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:221"}
+  - {id: BT-97, name: "Document level allowance reason", group: BG-20, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:26"}
+  - {id: BT-98, name: "Document level allowance reason code", group: BG-20, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:27"}
+  - {id: BT-99, name: "Document level charge amount", group: BG-21, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:48"}
+  - {id: BT-100, name: "Document level charge base amount", group: BG-21, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:39"}
+  - {id: BT-101, name: null, group: BG-21, repeatable: false, described_as: "ApplicableHeaderTradeSettlement/SpecifiedTradeAllowanceCharge/CalculationPercent", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:558"}
+  - {id: BT-102, name: "Document level charge VAT category code", group: BG-21, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:34"}
+  - {id: BT-103, name: "Document level charge VAT rate", group: BG-21, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:224"}
+  - {id: BT-104, name: "Document level charge reason", group: BG-21, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:35"}
+  - {id: BT-105, name: "Document level charge reason code", group: BG-21, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:36"}
+  - {id: BT-106, name: "Sum of Invoice line net amount", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:46"}
+  - {id: BT-107, name: "Sum of allowances on document level", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:47"}
+  - {id: BT-108, name: "Sum of charges on document level", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:48"}
+  - {id: BT-109, name: "Invoice total amount without VAT", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:49"}
+  - {id: BT-110, name: "Invoice total VAT amount", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:77"}
+  - {id: BT-111, name: "Invoice total VAT amount in accounting currency", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:71"}
+  - {id: BT-112, name: "Invoice total amount with VAT", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:50"}
+  - {id: BT-113, name: "Paid amount", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:50"}
+  - {id: BT-114, name: "Rounding amount", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:50"}
+  - {id: BT-115, name: "Amount due for payment", group: BG-22, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:50"}
+  - {id: BT-116, name: "VAT category taxable amount", group: BG-23, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:208"}
+  - {id: BT-117, name: "VAT category tax amount", group: BG-23, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:201"}
+  - {id: BT-118, name: "VAT category code", group: BG-23, repeatable: false, source: "en16931/edifact/schematron/abstract/EN16931-EDIFACT-model.sch:313"}
+  - {id: BT-119, name: "VAT category rate", group: BG-23, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:208"}
+  - {id: BT-120, name: "VAT exemption reason text", group: BG-23, repeatable: false, source: "en16931/edifact/schematron/abstract/EN16931-EDIFACT-model.sch:322"}
+  - {id: BT-121, name: "VAT exemption reason code", group: BG-23, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:218"}
+  - {id: BT-122, name: "Supporting document reference", group: BG-24, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:9"}
+  - {id: BT-123, name: "Supporting document description", group: BG-24, repeatable: false, source: "xrechnung-schematron/src/validation/schematron/cii/XRechnung-CII-validation.sch:170"}
+  - {id: BT-124, name: "External document location", group: BG-24, repeatable: false, source: "xrechnung-schematron/src/tools/xr2nrs/xr-rules-list.xml:47"}
+  - {id: BT-125, name: "Attached document", group: BG-24, repeatable: false, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:268"}
+  - {id: BT-126, name: "Invoice line identifier", group: BG-25, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:123"}
+  - {id: BT-127, name: null, group: BG-25, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/AssociatedDocumentLineDocument/IncludedNote", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:43"}
+  - {id: BT-128, name: null, group: BG-25, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedLineTradeSettlement/AdditionalReferencedDocument", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:195"}
+  - {id: BT-129, name: "Invoiced quantity", group: BG-25, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:124"}
+  - {id: BT-130, name: "Invoiced quantity unit of measure code", group: BG-25, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:125"}
+  - {id: BT-131, name: "Invoice line net amount", group: BG-25, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:46"}
+  - {id: BT-132, name: null, group: BG-25, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedLineTradeAgreement/BuyerOrderReferencedDocument", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:85"}
+  - {id: BT-133, name: null, group: BG-25, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedLineTradeSettlement/ReceivableSpecifiedTradeAccountingAccount", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:202"}
+  - {id: BT-134, name: "Invoice line period start date", group: BG-26, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:151"}
+  - {id: BT-135, name: "Invoice line period end date", group: BG-26, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:151"}
+  - {id: BT-136, name: "Invoice line allowance amount", group: BG-27, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:135"}
+  - {id: BT-137, name: "Invoice line allowance base amount", group: BG-27, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:140"}
+  - {id: BT-138, name: null, group: BG-27, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedLineTradeSettlement/SpecifiedTradeAllowanceCharge/CalculationPercent", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:165"}
+  - {id: BT-139, name: "Invoice line allowance reason", group: BG-27, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:136"}
+  - {id: BT-140, name: "Invoice line allowance reason code", group: BG-27, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:137"}
+  - {id: BT-141, name: "Invoice line charge amount", group: BG-28, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:143"}
+  - {id: BT-142, name: "Invoice line charge base amount", group: BG-28, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:148"}
+  - {id: BT-143, name: null, group: BG-28, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedLineTradeSettlement/SpecifiedTradeAllowanceCharge/CalculationPercent", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:135"}
+  - {id: BT-144, name: "Invoice line charge reason", group: BG-28, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:145"}
+  - {id: BT-145, name: "Invoice line charge reason code", group: BG-28, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:145"}
+  - {id: BT-146, name: "Item net price", group: BG-29, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:128"}
+  - {id: BT-147, name: "Item price discount", group: BG-29, repeatable: false, source: "xrechnung-schematron/CHANGELOG.md:139"}
+  - {id: BT-148, name: "Item gross price", group: BG-29, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:130"}
+  - {id: BT-149, name: "Item price base quantity", group: BG-29, repeatable: false, source: "xrechnung-schematron/src/validation/schematron/cii/XRechnung-CII-validation.sch:285"}
+  - {id: BT-150, name: "Item price base quantity unit of measure code", group: BG-29, repeatable: false, source: "xrechnung-testsuite/CHANGELOG.md:102"}
+  - {id: BT-151, name: "Invoiced item VAT category code", group: BG-30, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:73"}
+  - {id: BT-152, name: "Invoiced item VAT rate", group: BG-30, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:227"}
+  - {id: BT-153, name: "Item name", group: BG-31, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:127"}
+  - {id: BT-154, name: null, group: BG-31, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/Description", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:57"}
+  - {id: BT-155, name: null, group: BG-31, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/SellerAssignedID", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:51"}
+  - {id: BT-156, name: null, group: BG-31, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/BuyerAssignedID", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:53"}
+  - {id: BT-157, name: "Item standard identifier", group: BG-31, repeatable: false, source: "en16931/ubl/schematron/abstract/EN16931-model.sch:165"}
+  - {id: BT-158, name: "Item classification identifier", group: BG-31, repeatable: true, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:396"}
+  - {id: BT-159, name: null, group: BG-31, repeatable: false, described_as: "IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/OriginTradeCountry", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:79"}
+  - {id: BT-160, name: "Item attribute name", group: BG-32, repeatable: false, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:396"}
+  - {id: BT-161, name: "Item attribute value", group: BG-32, repeatable: false, source: "xrechnung-schematron/src/validation/schematron/ubl/XRechnung-UBL-validation.sch:430"}
+  - {id: BT-162, name: "Seller address line 3", group: BG-5, repeatable: false, source: "docs/LEGAL.md:51"}
+  - {id: BT-163, name: "Buyer address line 3", group: BG-8, repeatable: false, source: "docs/LEGAL.md:56"}
+  - {id: BT-164, name: null, group: BG-12, repeatable: false, described_as: "[Seller tax representative address line 3]", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:361"}
+  - {id: BT-165, name: null, group: BG-15, repeatable: false, described_as: "ApplicableHeaderTradeDelivery/ShipToTradeParty/PostalTradeAddress/LineThree", source: "xrechnung-testsuite/src/test/technical-cases/cius/01.01_comprehensive_test_uncefact.xml:440"}
+unconfirmed: [BG-2, BG-9, BT-4, BT-11, BT-15, BT-16, BT-18, BT-19, BT-23, BT-26, BT-33, BT-56, BT-57, BT-58,
+  BT-61, BT-64, BT-65, BT-66, BT-67, BT-68, BT-70, BT-71, BT-75, BT-76, BT-79, BT-85, BT-88, BT-94, BT-101,
+  BT-127, BT-128, BT-132, BT-133, BT-138, BT-143, BT-154, BT-155, BT-156, BT-159, BT-164, BT-165]

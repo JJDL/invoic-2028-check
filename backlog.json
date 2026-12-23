@@ -83,7 +83,8 @@
   "source": "docs/TERMS_COVERAGE.csv rows BT-1 to BT-5, BT-25, BT-26, BG-3; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys issue_date, invoice_number, self_billing",
   "test": "pytest tests/acceptance/test_m1_d01b_document.py",
   "status": "in_review",
-  "evidence": "evidence/M1-01.txt"
+  "evidence": "evidence/M1-01.txt",
+  "review": "Fable reviewer: mapping APPROVED at d4d009e (rulings 93, 106 to 108 to be built); verdict part waits for M0-6"
  },
  {
   "id": "M1-02",
@@ -91,7 +92,8 @@
   "source": "docs/TERMS_COVERAGE.csv rows BT-27 to BT-29, BT-35 to BT-40, BT-162, BG-4, BG-5; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key seller_name_address",
   "test": "pytest tests/acceptance/test_m1_d01b_seller.py",
   "status": "in_review",
-  "evidence": "evidence/M1-02.txt"
+  "evidence": "evidence/M1-02.txt",
+  "review": "Fable reviewer: mapping APPROVED at d4d009e (rulings 93, 106 to 108 to be built); verdict part waits for M0-6"
  },
  {
   "id": "M1-03",
@@ -99,7 +101,8 @@
   "source": "docs/TERMS_COVERAGE.csv rows BT-44 to BT-46, BT-50 to BT-55, BT-163, BG-7, BG-8; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check key buyer_name_address",
   "test": "pytest tests/acceptance/test_m1_d01b_buyer.py",
   "status": "in_review",
-  "evidence": "evidence/M1-03.txt"
+  "evidence": "evidence/M1-03.txt",
+  "review": "Fable reviewer: mapping APPROVED at d4d009e (rulings 93, 106 to 108 to be built); verdict part waits for M0-6"
  },
  {
   "id": "M1-04",
@@ -107,7 +110,8 @@
   "source": "docs/TERMS_COVERAGE.csv rows BT-30 to BT-32, BT-47, BT-48, BT-62 to BT-69, BT-164, BG-11, BG-12; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys seller_tax_id, intra_eu_supply, triangular",
   "test": "pytest tests/acceptance/test_m1_d01b_tax_ids.py",
   "status": "in_review",
-  "evidence": "evidence/M1-04.txt"
+  "evidence": "evidence/M1-04.txt",
+  "review": "Fable reviewer: mapping APPROVED at d4d009e (rulings 93, 106 to 108 to be built); verdict part waits for M0-6"
  },
  {
   "id": "M1-05",
@@ -115,7 +119,8 @@
   "source": "docs/TERMS_COVERAGE.csv rows BT-7, BT-8, BT-72 to BT-74, BT-134, BT-135, BG-14, BG-26; vendor/edifact-mapping/src/Mapping/D01B/(messages/invoic.xml, segments.xml, codes.xml); docs/LEGAL.md check keys supply_date, receipt_date, cash_accounting",
   "test": "pytest tests/acceptance/test_m1_d01b_supply_date.py",
   "status": "in_review",
-  "evidence": "evidence/M1-05.txt"
+  "evidence": "evidence/M1-05.txt",
+  "review": "Fable reviewer: mapping APPROVED at d4d009e (rulings 93, 106 to 108 to be built); verdict part waits for M0-6"
  },
  {
   "id": "M1-06",

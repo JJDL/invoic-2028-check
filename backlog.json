@@ -22,9 +22,9 @@
   "requirement": "Map D.14B samples 1 to 7 and 9 (gate: 1 and 4), write UBL that breaks an official rule only where the sample lacks the detail, and compare every value with the UBL twin; each difference explained with both exact values",
   "source": "vendor/en16931/ubl/examples/ubl-tc434-example{1,4}.xml",
   "test": "pytest tests/acceptance/test_m0_twins.py",
-  "status": "in_progress",
+  "status": "done",
   "evidence": "evidence/M0-3.txt",
-  "review": "first round rejected (attachments, line breaks); second round running at 8611f1c"
+  "review": "approved by Fable reviewer at 8611f1c in the second round"
  },
  {
   "id": "M0-4",
@@ -50,6 +50,14 @@
   "test": "pytest tests/acceptance/test_m0_parser.py",
   "status": "open",
   "evidence": "evidence/M1-26.txt"
+ },
+ {
+  "id": "M1-27",
+  "requirement": "Follow-ups of the M0-3 review: warn if a line delivery date differs from the header date or lies outside its period; report a period that ends before it starts; a total after a second UNS; MOA 204 and 23 with different amounts in one charge are conflicting; payment terms text in PAT C110/4276 becomes BT-20 and the C112 time relation belongs to the evidence of coded discount terms; a tab makes a code or identifier ambiguous; no UBL note that holds only its code; the warning for a code of a newer directory says so",
+  "source": "second review of M0-3, follow-ups 1 to 9; rulings 45, 50, 51, 55, 58, 60",
+  "test": "pytest tests/acceptance/test_m1_followups.py",
+  "status": "open",
+  "evidence": "evidence/M1-27.txt"
  },
  {
   "id": "M1-01",

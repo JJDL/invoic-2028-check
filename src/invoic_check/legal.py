@@ -702,6 +702,10 @@ def _intra_eu(v: View) -> list[Need] | str:
 
 def _margin(v: View) -> list[Need] | str:
     need = _worded(v, MARGIN, "a note on the margin scheme or on travel services")
+    # ruling 96
+    if need and need.status in PASSING and (v.amount("BG-22/BT-110") or any(map(v.taxed, v.rates))):
+        need = _person("A text says that the margin scheme or the rule for travel services applies, but the "
+                       "invoice shows tax. A person must check.", *need.paths)
     return [need] if need else ("Looked for words such as Differenzbesteuerung or Sonderregelung für "
                                 "Reisebüros; not found.")
 

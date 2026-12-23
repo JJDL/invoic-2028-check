@@ -39,7 +39,7 @@ General: any term used is missing or conflicting: NE; ambiguous or free_text_onl
 | self_billing | § 14(4) no. 10 | BT-3 = 389 (or 261), BT-22 | invoice type 389 or 261, or the word "Gutschrift" on another type | only a word (Gutschrift and its compounds, Selbstfakturierung, self-billed), no code: NP. "Gutschrift" is no such word on type 381, in an item name, or in a sentence about a refund (ruling 85) |
 | reverse_charge | § 14a(1), (5) | BT-120/121 | category AE or B, or a reverse-charge text | neither text nor code: NE. A text on a taxed supply, or one that is not clear: NP |
 | intra_eu_supply | § 14a(3) | BT-120/121, BT-31, BT-48 | category K, or a text saying so, or an untaxed supply whose buyer or delivery country is another EU state while BT-48 is not found | the last case: NP whatever the texts say (ruling 52). Text not clear: a missing VAT ID is NP, else NE |
-| margin_travel | § 14a(6) | BT-22 | text present | not clear: NP |
+| margin_travel | § 14a(6) | BT-22 | text present | not clear, or the invoice shows tax: NP (ruling 96) |
 | triangular | § 14a(7) | BT-22, BT-31, BT-48 | text present | not clear, or it does not say that the last buyer owes the tax: NP |
 
 ## Term names read in K

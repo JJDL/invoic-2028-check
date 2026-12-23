@@ -412,3 +412,19 @@ def test_margin_goods_beside_taxed_goods_need_a_person():
               "BG-22/BT-112": "338.00", "BG-23[2]/BT-120": SECOND_HAND}
     checks, verdict = run(invoice(second))
     assert checks["margin_travel"].result is NP and checks["exemption_note"].result is OK and verdict is NP
+
+
+def test_a_line_without_a_rate_is_not_called_a_second_rate():
+    """Ruling 104."""
+    both = {k: v for k, v in BASE.items() if not k.startswith("BG-23") and "BG-25[2]/BG-30" not in k}
+    check = run(invoice(base=both))[0]["net_per_rate"]
+    assert check.result is NE and "several" not in check.reason
+    assert "Some lines state no tax rate" in check.reason
+
+
+def test_gutschrift_as_the_name_of_the_document():
+    """Ruling 102."""
+    def result(name, **kw):
+        return {c.key: c for c in legal_checks(invoice(kw), [name])}["self_billing"]
+    assert result("Gutschrift").result is NP and not result("Rechnung").applies
+    assert not result("Gutschrift", **{"BT-3": "381"}).applies

@@ -59,3 +59,9 @@ All checks passed!
 $ git merge d4d009e (mapping of M1-01 to M1-05), then python -m pytest -n 4 tests
 Wed Dec 23 05:22:10 UTC 2026
 1682 passed, 1 xfailed in 46.64s
+
+$ rulings 102, 103, 105 (review of M0-6): python -m pytest -n 2 tests   (before: 21 failed, 1693 passed, 1 xfailed)
+Wed Dec 23 05:35:11 UTC 2026
+FAILED tests/acceptance/test_verdict_followups2.py::test_tax_due_on_payment_counts_with_and_without_a_date[DTM+432:20280216:102'\n]
+FAILED tests/acceptance/test_verdict_followups2.py::test_an_unknown_currency_code_goes_to_a_person
+2 failed, 1737 passed, 1 xfailed in 31.67s

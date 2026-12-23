@@ -36,6 +36,15 @@
   "review": "first round rejected: three ways to a false extractable; being fixed"
  },
  {
+  "id": "M0-5",
+  "requirement": "mutmut on verdict.py, legal.py and wording.py: every surviving mutant is killed by a test or explained; the exact sentences of the legal checks are fixed by a hand-checked table",
+  "source": "brief, DONE MEANS",
+  "test": "mutmut run",
+  "status": "in_progress",
+  "evidence": "evidence/M0-5.txt",
+  "review": ""
+ },
+ {
   "id": "M1-00",
   "requirement": "Every BT and BG with its carrier in D.14B, D.01B and D.96A, marked fact, judgement or open, and one backlog unit per group of terms",
   "source": "brief M1; vendor/en16931, vendor/edifact-mapping",

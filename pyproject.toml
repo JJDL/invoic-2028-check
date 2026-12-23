@@ -32,3 +32,9 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.mutmut]
+source_paths = ["src/invoic_check"]
+only_mutate = ["src/invoic_check/verdict.py", "src/invoic_check/legal.py", "src/invoic_check/wording.py"]
+also_copy = ["src", "examples", "docs", "tests"]
+pytest_add_cli_args_test_selection = ["tests/unit/test_legal.py", "tests/unit/test_verdict.py", "tests/unit/test_wording.py", "tests/unit/test_pipeline_report.py", "tests/acceptance/test_verdict_unsafe.py", "tests/acceptance/test_m0_d01b.py"]

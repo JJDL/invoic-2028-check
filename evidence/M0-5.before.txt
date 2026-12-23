@@ -1,0 +1,3 @@
+$ mutmut run   (config in pyproject.toml; source at 438cd35)
+first run 23 Dec 2026: 1792 mutants, 1272 killed, 507 survived, 13 without a test
+survivors: 258 differ only inside a quoted text, 262 elsewhere (many of these blank a sentence)

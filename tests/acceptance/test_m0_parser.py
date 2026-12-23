@@ -572,7 +572,8 @@ def test_hostile_files_take_linear_time(kind):
 # --- third review
 FRAGMENTS = ["'", "''", "+", ":", "?", "\n", " ", "UNA:+.? '", "UNB+UNOC:3+A+B+280101:1200+I1'",
              "UNG+INVOIC+A+B'",
-             "UNH+1+INVOIC:D:01B:UN'", "UNH+2+ORDERS:D:96A:UN'", "BGM+380+N1+9'", "DTM+137:20280103:102'", "LIN+1'",
+             "UNH+1+INVOIC:D:01B:UN'", "UNH+2+ORDERS:D:96A:UN'", "BGM+380+N1+9'", "DTM+137:20280103:102'",
+             "LIN+1'",
              "MOA+203:1'", "TAX+7+VAT+++:::19+S'", "T4X+7'", "UNS+S'", "UNT+3+1'", "UNE+1+1'", "UNZ+1+I1'",
              "UNO+1+R+AA+3'", "abc", "UNP+3+1'", "\x00", "ü"]
 

@@ -1,6 +1,6 @@
 """Files that must not pass as "extractable", and harmless ones that must not fail (review of M0-4).
 
-All files are made from examples/d01b_good.edi. Expected verdicts: the verdict rules, docs/LEGAL.md and rulings
+All files are made from examples/d01b_good.edi. Expected verdicts: the verdict rules, docs/LEGAL.md, rulings
 47 to 58. Where a text is only loosely related, both needs_person and not_extractable are accepted.
 """
 

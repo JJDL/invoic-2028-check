@@ -1,5 +1,5 @@
-$ python -m pytest -n 4 tests
-Wed Dec 23 04:41:57 UTC 2026
-1049 passed, 1 xfailed in 13.29s
+$ python -m pytest -n 4 tests/acceptance/test_m0_parser.py tests/unit
+Wed Dec 23 04:48:50 UTC 2026
+771 passed in 14.05s
 $ ruff check src tests
 All checks passed!

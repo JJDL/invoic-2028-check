@@ -6,6 +6,7 @@ counted) and the plain data elements. It knows no directory and imports nothing 
 
 from __future__ import annotations
 
+import hashlib
 import re
 
 SERVICE = b"UNA:+.?*'"
@@ -60,12 +61,24 @@ def components(segment: list[list[str]]) -> set[str]:
     return {c for element in segment[1:] for c in element if c}
 
 
+def object_summary(segments: list[list[list[str]]], uno: int) -> str:
+    """Length and SHA-256 of the object that follows the UNO segment with this number."""
+    tag, content = segments[uno]  # index of the next segment; the object is plain base64 in the samples
+    if tag != ["(object)"] or len(content) != 1:
+        raise ValueError(f"no plain object after segment {uno}")
+    data = content[0].encode("utf-8")
+    return f"{len(data)} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}"
+
+
 def replace(data: bytes, number: int, old: str, new: str) -> bytes:
-    """The file with one data element of one segment changed. Not for files with a UNO object."""
+    """The file with the second component of a segment's first element changed; only before a UNO object."""
     parts = split(text(data)[len(SERVICE) :], "'")
     index = [i for i, part in enumerate(parts) if part.strip()][number - 1]
-    changed, count = re.subn(rf"(?<=[+:]){re.escape(old)}(?=[+:]|\Z)", lambda _: new, parts[index])
-    if count != 1:
-        raise ValueError(f"{old!r} occurs {count} times in segment {number}")
-    parts[index] = changed
+    elements = split(parts[index], "+")
+    values = split(elements[1], ":")
+    if values[1] != old:
+        raise ValueError(f"segment {number} has {values[1]!r}, not {old!r}")
+    values[1] = new
+    elements[1] = ":".join(values)
+    parts[index] = "+".join(elements)
     return SERVICE + "'".join(parts).encode("utf-8")

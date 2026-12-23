@@ -200,7 +200,7 @@ def test_status_target_and_note_fit_together(n):
         assert (f.target is not None) == (f.status in WITH_TARGET), f
         if f.target is not None and not f.added_by_tool:
             assert f.sources, f"value without a source: {f}"
-        assert not f.added_by_tool, f"both samples state everything themselves, also BT-24: {f}"
+        assert not f.added_by_tool, f"the samples state everything themselves, also BT-24: {f}"
 
 
 @pytest.mark.parametrize("n", SAMPLES_M0)
@@ -213,6 +213,10 @@ def test_every_source_stands_in_the_file(n):
     for path, s in sources:
         segment = segments[s.segment - 1]
         assert segment[0] == [s.tag], (path, s)
+        if s.element == "object":
+            assert s.raw == edifact_raw.object_summary(segments, s.segment), (path, s)
+            assert data[s.offset :].startswith(segments[s.segment][1][0].encode()), (path, s)
+            continue
         assert s.raw in edifact_raw.components(segment), (path, s)
         assert data[s.offset : s.offset + len(s.tag) + 1] == s.tag.encode() + b"+", (path, s)
 
@@ -220,13 +224,15 @@ def test_every_source_stands_in_the_file(n):
 @pytest.mark.parametrize("n", SAMPLES_M0)
 def test_listed_differences_come_from_the_listed_segment(n):
     """Catches a right value with a wrong origin."""
+    segments = edifact_raw.segments(edifact(n))
     for d in KEY[n]["differences"]:
         if d["edifact"]:
+            origin = (d["edifact"]["segment"], d["edifact"]["raw"])
+            if d["edifact"]["tag"] == "(object)":  # evidence names the UNO segment and the object's hash
+                origin = (origin[0] - 1, edifact_raw.object_summary(segments, origin[0] - 1))
             found = mapped(n).at(d["path"])
             assert found is not None, d["path"]
-            assert (d["edifact"]["segment"], d["edifact"]["raw"]) in {
-                (s.segment, s.raw) for s in found.sources
-            }, d
+            assert origin in {(s.segment, s.raw) for s in found.sources}, d
 
 
 @pytest.mark.parametrize("n", SAMPLES_M0)
@@ -234,7 +240,7 @@ def test_changed_digit_changes_exactly_one_finding(n):
     """Catches values that are computed, copied from elsewhere or hard-coded, not read from their segment."""
     data = edifact(n)
     base = {f.path: (f.status, f.target) for f in mapped(n).findings}
-    tried = 0
+    tried, recoded = 0, set()
     for number, segment in enumerate(edifact_raw.segments(data), 1):
         if segment[0][0] not in ("MOA", "PRI", "QTY"):
             continue
@@ -245,15 +251,25 @@ def test_changed_digit_changes_exactly_one_finding(n):
             for f in map_bytes(edifact_raw.replace(data, number, old, new)).findings
         }
         changed = {p for p in base.keys() | after.keys() if base.get(p) != after.get(p)}
+        element = {"MOA": "C516/5004", "PRI": "C509/5118", "QTY": "C186/6060"}[segment[0][0]]
         origin = {
-            f.path for f in mapped(n).findings if any(s.segment == number and s.raw == old for s in f.sources)
+            f.path
+            for f in mapped(n).findings
+            if any((s.segment, s.element.split("#")[0], s.raw) == (number, element, old) for s in f.sources)
         }
         assert len(origin) == 1, f"segment {number} {segment}: read by {origin}"
         assert changed == origin, f"segment {number} {segment} -> {new}: changed {changed}"
-        assert after[origin.pop()] == (Status.ONE_TO_ONE, new)
+        path = origin.pop()
+        assert after[path] == (base[path][0], new)
+        if base[path][0] is not Status.ONE_TO_ONE:
+            recoded.add((n, number, path))
         tried += 1
     # sample 1: 20 lines x (MOA, PRI, QTY) + 5 totals + 2 x 2 VAT amounts; sample 4: 3 lines x 3 + 5 + 4
-    assert tried == {1: 69, 4: 18}[n]
+    # all others: MOA, PRI and QTY segments counted with grep in the raw file
+    assert tried == {1: 69, 2: 36, 3: 12, 4: 18, 5: 32, 6: 18, 7: 12, 9: 10}[n]
+    # samples 2 and 5 code a line charge (ALC+C) with MOA 204, allowance amount; all others are one_to_one
+    charge = "BG-25[1]/BG-28[1]/BT-141"
+    assert recoded == {2: {(2, 70, charge)}, 5: {(5, 96, charge)}}.get(n, set())
 
 
 # --- our UBL
@@ -265,10 +281,36 @@ def test_written_ubl_reads_back_as_the_findings(n):
     assert read_ubl(to_ubl(mapped(n))) == targets(mapped(n), exact=True)
 
 
+# Defects of the official EDIFACT files themselves; the twins fill these gaps, we must not (ruling 36).
+SAMPLE_DEFECTS = {
+    2: ["BR-CO-09"] * 3,  # three VAT IDs without country prefix
+    5: ["BR-61", "UBL-DT-06", "UBL-DT-07"],  # credit transfer without account; object without type and name
+    6: ["BR-CO-09"],  # the seller's VAT ID without country prefix
+    7: ["BR-CO-14", "BR-CO-15"],  # no total VAT amount
+}
+
+
+def test_sample_defects_stand_in_the_raw_files():
+    """Catches a rule failure of our own blamed on the sample."""
+    raw = {n: edifact_raw.segments(edifact(n)) for n in SAMPLE_DEFECTS}
+
+    def of(n, tag, *start):
+        return [s for s in raw[n] if s[0] == [tag] and s[1][: len(start)] == list(start)]
+
+    for n, count in ((2, 3), (6, 1)):
+        ids = [s[1][1] for s in of(n, "RFF", "VA")]
+        assert len(ids) == count and all(i[:2].isdigit() for i in ids)
+    assert [s[1] for s in of(5, "PAI")] == [["", "", "58"]]
+    assert [s[1] for s in raw[5] if s[0] == ["FII"]] == [["BI"]]  # only the buyer's account
+    assert [s[1:4] for s in of(5, "UNO")] == [[["P1"], ["1", "sales slip"], ["13", ""]]]
+    assert of(7, "MOA", "9") and not of(7, "MOA", "176")
+
+
 @pytest.mark.parametrize("n", SAMPLES_M0)
-def test_written_ubl_passes_the_official_rules(n):
-    """Catches UBL that is not a valid EN 16931 invoice (check_ubl runs the unmodified official rules)."""
+def test_written_ubl_fails_only_rules_the_sample_itself_breaks(n):
+    """Catches invalid UBL, and a gap of the file silently filled (unmodified official rules)."""
     from invoic_check.rules import check_ubl
     from invoic_check.ubl import to_ubl
 
-    assert [h for h in check_ubl(to_ubl(mapped(n))) if h.severity == "fatal"] == []
+    fatal = [h.rule for h in check_ubl(to_ubl(mapped(n))) if h.severity == "fatal"]
+    assert sorted(fatal) == SAMPLE_DEFECTS.get(n, [])

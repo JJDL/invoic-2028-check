@@ -496,7 +496,7 @@ def test_a_false_object_length_does_not_swallow_an_invoice():
 
 
 def test_segments_after_a_misplaced_one_are_flagged():
-    """QTY after the tax group is out of order; MOA 203 then lands in the tax group and must not look sound."""
+    """QTY after the tax group is out of order; MOA 203 lands in the tax group and must not look sound."""
     m, = parse(_file(*_message("1", "LIN+1", "TAX+7+VAT+++:::19+S", "MOA+124:3.80", "QTY+47:2:H87",
                                "MOA+203:20"), "UNZ+1+I1"))
     assert _segment(m, "QTY", "C186/6063", "47").problem

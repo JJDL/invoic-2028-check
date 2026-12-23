@@ -5,15 +5,22 @@ import re
 from collections.abc import Callable
 from datetime import datetime
 
+from .roles import COUNTRIES
+
 Converted = tuple[str | None, str]
 Convert = Callable[[str], Converted]
 
 _PLAIN = re.compile(r"-?([0-9]*)(?:([.,])([0-9]+))?")
-# UNTDID 2379: name, pattern, digits, what the target leaves out
-_TIME, _CENTURY = "time of day left out", "century taken as 20"
-_DATES = {"102": ("CCYYMMDD", "%Y%m%d", 8, ""), "203": ("CCYYMMDDHHMM", "%Y%m%d%H%M", 12, _TIME),
-          "204": ("CCYYMMDDHHMMSS", "%Y%m%d%H%M%S", 14, _TIME),
-          "101": ("YYMMDD", "%Y%m%d", 6, _CENTURY), "2": ("DDMMYY", "%d%m%Y", 6, _CENTURY)}
+# UNTDID 2379, every format that names one day (ruling 75). 103 (year, week, day) is not among them, since no
+# source defines how its weeks are counted.
+_DATES = {"2": "DDMMYY", "3": "MMDDYY", "4": "DDMMCCYY", "5": "DDMMCCYYHHMM", "101": "YYMMDD",
+          "102": "CCYYMMDD", "105": "YYDDD", "201": "YYMMDDHHMM", "202": "YYMMDDHHMMSS",
+          "203": "CCYYMMDDHHMM", "204": "CCYYMMDDHHMMSS", "205": "CCYYMMDDHHMMZHHMM",
+          "301": "YYMMDDHHMMZZZ", "302": "YYMMDDHHMMSSZZZ", "303": "CCYYMMDDHHMMZZZ",
+          "304": "CCYYMMDDHHMMSSZZZ"}
+_ZONES = {"ZHHMM": "[+-][0-9]{4}", "ZZZ": "[A-Za-z]{3}"}
+_PARTS = (("CCYY", "%Y"), ("YY", "%Y"), ("DDD", "%j"), ("DD", "%d"), ("HHMM", "%H%M"), ("SS", "%S"),
+          ("MM", "%m"))
 
 
 def text(raw: str) -> Converted:
@@ -45,17 +52,30 @@ def date(raw: str, form: str | None) -> Converted:
     if form not in _DATES:
         return None, f"{raw!r} has " + (f"the date format {form!r}, which is not supported" if form
                                         else "no date format, so day, month and year are not certain")
-    name, pattern, size, lost = _DATES[form]
-    digits = raw
-    if size == 6:
-        digits = "20" + raw if form == "101" else raw[:4] + "20" + raw[4:]
+    name = _DATES[form]
+    zone = next((z for z in _ZONES if name.endswith(z)), "")
+    pattern = name.removesuffix(zone)
+    size, year = len(pattern), pattern.index("YY")
+    digits, short = raw[:size], "CC" not in pattern
+    if short:
+        digits = digits[:year] + "20" + digits[year:]  # ruling 34
+    for part, directive in _PARTS:
+        pattern = pattern.replace(part, directive)
     try:
-        if not re.fullmatch(f"[0-9]{{{size}}}", raw):
+        if not re.fullmatch(f"[0-9]{{{size}}}{_ZONES.get(zone, '')}", raw):
             raise ValueError
-        day = datetime.strptime(digits, pattern).date()
+        day = datetime.strptime(digits, pattern)
+        if day.strftime(pattern) != digits:  # strptime takes day 366 of a common year for the next 1 January
+            raise ValueError
     except ValueError:
         return None, f"{raw!r} is not an existing date in the format {name}"
-    return day.isoformat(), f"date written as YYYY-MM-DD instead of {name}" + (f"; {lost}" if lost else "")
+    lost = ("; time of day" + (" and time zone" if zone else "") + " left out") if "HH" in name else ""
+    return day.date().isoformat(), (f"date written as YYYY-MM-DD instead of {name}{lost}"
+                             + ("; century taken as 20" if short else ""))
+
+
+def country(raw: str) -> Converted:
+    return (raw, "") if raw in COUNTRIES else (None, f"{raw!r} is not a country code of ISO 3166-1")
 
 
 def period(raw: str, form: str | None) -> tuple[Converted, Converted]:

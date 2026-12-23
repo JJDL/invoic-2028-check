@@ -1,0 +1,23 @@
+$ pytest -n 4 --tb=short tests/acceptance/test_m1_d01b_supply_date.py   (mapping part built; src on top of 4849d82)
+Wed Dec 23 05:20:06 UTC 2026
+Red cases left need legal.py or pipeline.py.
+______________________ test_line_period[no end on line 3] ______________________
+E   AssertionError: 
+E   BG-25[3]/BG-26/BT-135: not_applicable, expected missing
+___________________________ test_tax_point_code[432] ___________________________
+E   AssertionError: 
+E   check cash_accounting: applies False
+E   check cash_accounting: extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (Needed from 1 January 2028 if the supplier pays VAT on receipts (cash accounting). The file cannot show whether that is so; ask the supplier.)
+E   verdict extractable, expected needs_person; checks []
+__________________ test_taxation_on_receipts[432 on 20280101] __________________
+E   AssertionError: 
+E   check cash_accounting: applies False
+E   check cash_accounting: extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (Needed from 1 January 2028 if the supplier pays VAT on receipts (cash accounting). The file cannot show whether that is so; ask the supplier.)
+E   verdict extractable, expected needs_person; checks []
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_line_period[no end on line 3]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code[432]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_taxation_on_receipts[432 on 20280101]
+3 failed, 61 passed in 2.63s
+
+$ pytest -n 4 tests/unit/test_mapping_header.py tests/unit/test_values.py   (with src of 4849d82: 30 of the 50 new cases failed)
+83 passed in 2.29s

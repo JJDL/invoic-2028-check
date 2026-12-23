@@ -5,7 +5,6 @@ import base64
 import hashlib
 import re
 
-from ..edifact.directory import load_directory
 from ..edifact.lexer import BinaryObject, part
 from ..edifact.tree import Message
 from ..model import MappedInvoice, Source, Status
@@ -56,19 +55,21 @@ def _document(r: Reader) -> str | None:
     root = [r.msg.root]
     bgm = r.find(root, "BGM")
     r.put("BT-1", r.each(bgm, "C106/1004", "1004"), "BGM 1004")
-    r.put("BT-2", r.dates(root, "137"), "DTM+137")
+    issued = r.dates(root, "137")
+    if not r.find(root, "DTM", C507_2005="137"):  # ruling 77
+        issued = unclear(r.dates(root, "3"), "DTM+3 is only a possible issue date; DTM+137 is missing")
+    r.put("BT-2", issued, "DTM+137")
     found = r.each(bgm, "C002/1001")
     unlisted = [c for c in found if c.target and not r.directory.code("1001", c.target)]
     if unlisted:
-        note = f"document type {unlisted[0].raw!r} is not in the code list of {r.msg.directory}"
-        r.warn(f"segment {unlisted[0].sources[0].segment}: {note}")
-        newer = load_directory("D14B").code("1001", unlisted[0].target)
-        found = inexact(found, note + ", only of a newer one") if newer else unclear(found, note)  # 60, 58
+        note, newer = r.unlisted("1001", unlisted[0].raw)
+        r.warn(f"segment {unlisted[0].sources[0].segment}: document type: {note}")
+        found = (inexact if newer else unclear)(found, f"document type: {note}")  # rulings 60, 58
     kind = r.put("BT-3", found, "BGM C002/1001")
     r.put("BT-7", r.dates(root, "131"))
     # DTM 3, 35 or 432 without a date is a code for when the tax falls due
     codes = [s for s in r.find(root, "DTM", C507_2005=("3", "35", "432")) if not s.get("C507/2380")]
-    r.put("BT-8", r.each(codes, "C507/2005"))
+    r.put("BT-8", r.as_in_d14b(r.each(codes, "C507/2005"), "a DTM without a date as the tax point code"))
     return kind
 
 
@@ -116,20 +117,47 @@ def _references(r: Reader, kind: str | None) -> None:
             r.put(f"BG-3[{count}]/BT-26", r.dates([group], "384", "171"))
 
 
+# rulings 62 and 77: what these dates mean is near the supply, but not the same
+POSSIBLE_SUPPLY = {"1": "date a service was completed", "11": "despatch date",
+                   "17": "estimated delivery date", "50": "goods receipt date"}
+
+
+def _possible_supply(r: Reader) -> list[Candidate]:
+    said = "is given; whether the supply was made on that day is not certain"
+    found = [c for code, what in POSSIBLE_SUPPLY.items()
+             for c in unclear(r.dates([r.msg.root], code), f"only a {what} (DTM+{code}) {said}")]
+    for code, what in (("DQ", "delivery note"), ("AAK", "despatch advice")):
+        groups = [g for g in r.groups("reference") if g.segments[0].get("C506/1153") == code]
+        found += unclear(r.dates(groups, "171"), f"only the date of a {what} (RFF+{code}) {said}")
+    return sorted(found, key=lambda c: c.sources[0].segment)
+
+
+def _compare_lines(r: Reader, day: list[Candidate], starts: list[Candidate], ends: list[Candidate]) -> None:
+    """Warn if the delivery date of a line does not fit the delivery date or period in the header."""
+    targets = [c.target for c in (*day, *starts, *ends)]
+    if None in targets or not (day or starts and ends):
+        return
+    first, last = min(c.target for c in day or starts), max(c.target for c in day or ends)
+    for line in r.groups("line"):
+        for c in r.dates([line], "35"):
+            if c.target and not first <= c.target <= last:
+                says = first if first == last else f"{first} to {last}"
+                r.warn(f"segment {c.sources[0].segment} (DTM+35): the delivery date of the line {c.target} "
+                       f"does not fit the header, which says {says}")
+
+
 def _supply(r: Reader, needed: bool) -> None:
-    """BT-72 to BT-74. A despatch date is not a delivery date, so on its own it stays ambiguous."""
+    """BT-72 to BT-74."""
     root = [r.msg.root]
     delivered = r.dates(root, "35")
     starts, ends = r.periods(root)
+    _compare_lines(r, delivered, starts, ends)
     if needed and not delivered and not (starts and ends):
-        sent = unclear(r.dates(root, "11"), "only a despatch date (DTM+11) is given; whether the supply was "
-                                            "made on that day is not certain")
-        r.put("BG-13/BT-72", sent, "DTM+35, a period in DTM+167/168, 194/206 or 263, "
-                                   "and a period in every line")
+        r.put("BG-13/BT-72", _possible_supply(r), "DTM+35, a period in DTM+167/168, 194/206 or 263, "
+                                                  "and a period in every line")
     else:
         r.put("BG-13/BT-72", delivered)
-    r.put("BG-13/BG-14/BT-73", starts)
-    r.put("BG-13/BG-14/BT-74", ends)
+    r.put_period("BG-13/BG-14/BT-73", "BG-13/BG-14/BT-74", starts, ends)
 
 
 def _attachments(r: Reader) -> None:

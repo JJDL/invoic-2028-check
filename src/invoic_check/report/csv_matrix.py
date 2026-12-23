@@ -30,10 +30,18 @@ def _rows(r: InvoiceResult):
         yield {"invoice": name, "note": f"not checked: {r.error}"}
     for f in in_order(r.invoice.findings):
         for source in f.sources or [None]:
-            yield {"invoice": name, "term": f.term, "name": term_name(f.term), "path": f.path, **_place(source),
-                   "target": f.target or "", "status": f.status.value, "note": f.note,
-                   "required_by_law": "yes" if f.path in required else "no",
-                   "added_by_tool": "yes" if f.added_by_tool else "no"}
+            yield {
+                "invoice": name,
+                "term": f.term,
+                "name": term_name(f.term),
+                "path": f.path,
+                **_place(source),
+                "target": f.target or "",
+                "status": f.status.value,
+                "note": f.note,
+                "required_by_law": "yes" if f.path in required else "no",
+                "added_by_tool": "yes" if f.added_by_tool else "no",
+            }
 
 
 def _place(source: Source | None) -> dict[str, str]:
@@ -44,5 +52,8 @@ def _place(source: Source | None) -> dict[str, str]:
 
 def _safe(text: str) -> str:
     """A spreadsheet runs a cell that starts like a formula; an apostrophe makes it text."""
-    return f"'{text}" if text.startswith(("=", "+", "-", "@", "\t", "\r")) and not _PLAIN_NEGATIVE.fullmatch(text) \
+    return (
+        f"'{text}"
+        if text.startswith(("=", "+", "-", "@", "\t", "\r")) and not _PLAIN_NEGATIVE.fullmatch(text)
         else text
+    )

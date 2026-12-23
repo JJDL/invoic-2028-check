@@ -26,5 +26,12 @@ def html_report(results: list[InvoiceResult], name: str = "") -> str:
             "unclear": [f for f in findings if f.status not in PASSING and f.path not in required],
         })
     return _ENV.get_template("report.html").render(
-        file=name, invoices=invoices, titles=TITLES, results=_RESULTS, term_name=common.term_name, sources=SOURCES,
-        disclaimer=common.DISCLAIMER, rules_note=common.RULES_NOTE)
+        file=name,
+        invoices=invoices,
+        titles=TITLES,
+        results=_RESULTS,
+        term_name=common.term_name,
+        sources=SOURCES,
+        disclaimer=common.DISCLAIMER,
+        rules_note=common.RULES_NOTE,
+    )

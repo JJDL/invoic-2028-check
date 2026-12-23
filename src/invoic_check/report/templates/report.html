@@ -52,7 +52,7 @@ li { margin: .35rem 0; }
 </header>
 {% for i in invoices %}
 {% set r = i.r %}
-<article>
+<article data-verdict="{{ r.verdict.value if r.verdict else "not_checked" }}">
 <h2>Invoice {{ i.name }}</h2>
 <section class="verdict {{ r.verdict.value if r.verdict else "needs_person" }}">
 <strong>Verdict: {{ i.verdict }}</strong>

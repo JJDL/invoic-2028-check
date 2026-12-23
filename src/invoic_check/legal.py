@@ -1,7 +1,7 @@
 """Which VAT details does this invoice need, and did they survive? The table of docs/LEGAL.md as code.
 
-ROWS is the table. Each row has one function that returns either a sentence (the detail does not apply, and why)
-or a list of Need. The worst Need decides the row.
+ROWS is the table. Each row has one function that returns either a sentence (the detail does not apply, and
+why) or a list of Need. The worst Need decides the row.
 """
 from __future__ import annotations
 
@@ -20,19 +20,29 @@ OFFICIAL_TAX_LIMIT = Decimal("1")    # BR-CO-17 and BR-S-09 accept a tax differe
 CASH_ACCOUNTING_FROM = "2028-01-01"  # § 14 Abs. 4 Satz 1 Nr. 6a UStG
 
 SOURCES = (
-    "UStG § 14 Abs. 4 and § 14a: read as quoted by KoSIT/FeRD (below) and at dejure.org, state of 1 January 2025.",
+    (
+        "UStG § 14 Abs. 4 and § 14a: read as quoted by KoSIT/FeRD (below) and at dejure.org, state of 1"
+        " January 2025."
+    ),
     "UStDV §§ 31, 33, 34, 34a: gesetze-im-internet.de.",
-    "German finance ministry (BMF), letter of 15 October 2024, III C 2 - S 7287-a/23/10001 :007, BStBl I p. 1320, "
-    "paras 33, 34, 35 and 65: EDI formats, information loss, structured part, end of the transition period.",
-    "BMF, letter of 15 October 2026, III C 5 - S 7287-a/00019/021/017, paras 8, 17, 22 and 23: rule failures "
-    "matter for VAT only where they concern a mandatory detail.",
-    "KoSIT/FeRD, Empfehlungen zu Pflichtangaben in einer E-Rechnung, Teil I, 25 July 2025: business terms "
-    "assigned to each legal detail.",
+    (
+        "German finance ministry (BMF), letter of 15 October 2024, III C 2 - S 7287-a/23/10001 :007, BStBl I"
+        " p. 1320, paras 33, 34, 35 and 65: EDI formats, information loss, structured part, end of the"
+        " transition period."
+    ),
+    (
+        "BMF, letter of 15 October 2026, III C 5 - S 7287-a/00019/021/017, paras 8, 17, 22 and 23: rule"
+        " failures matter for VAT only where they concern a mandatory detail."
+    ),
+    (
+        "KoSIT/FeRD, Empfehlungen zu Pflichtangaben in einer E-Rechnung, Teil I, 25 July 2025: business terms"
+        " assigned to each legal detail."
+    ),
 )
 
 _NUMBER = re.compile(r"-?\d+(\.\d+)?")
-_AMOUNTS = frozenset("BT-92 BT-96 BT-99 BT-103 BT-107 BT-108 BT-109 BT-110 BT-116 BT-117 BT-119 BT-129 BT-131 "
-                     "BT-136 BT-152".split())
+_AMOUNTS = frozenset("BT-92 BT-96 BT-99 BT-103 BT-107 BT-108 BT-109 BT-110 BT-116 BT-117 BT-119 BT-129 "
+                     "BT-131 BT-136 BT-152".split())
 _DATES = frozenset("BT-2 BT-7 BT-72 BT-73 BT-74 BT-134 BT-135".split())
 _TEXTS = frozenset("BT-20 BT-22 BT-120 BT-121 BT-127".split())
 _NOT_TAXED = frozenset("E AE K G O Z".split())
@@ -241,12 +251,19 @@ def _party(v: View, who: str, group: str, name: str, number: str, address: str, 
     needs += [v.need(f"The {who}'s city", city), v.need(f"The {who}'s post code", code)]
     numbers = [f.path for f in v.by_path.values() if f.term == number and v.value(f.path)]
     if numbers and all(n.status is Status.MISSING for n in needs):
-        return [Need(Status.AMBIGUOUS, f"The {who} is given only by a number (such as a GLN). Name and address are "
-                     "not in the file; a person must check whether the number identifies them.",
-                     (*numbers, *(p for n in needs for p in n.paths)))]
+        return [
+            Need(
+                Status.AMBIGUOUS,
+                f"The {who} is given only by a number (such as a GLN). Name and address are "
+                "not in the file; a person must check whether the number identifies them.",
+                (*numbers, *(p for n in needs for p in n.paths)),
+            )
+        ]
     land = v.need(f"The {who}'s country", country)
     if land.status is Status.MISSING:
-        land = Need(Status.AMBIGUOUS, f"The {who}'s country is not stated; a person must confirm it.", land.paths)
+        land = Need(
+            Status.AMBIGUOUS, f"The {who}'s country is not stated; a person must confirm it.", land.paths
+        )
     return [*needs, land]
 
 
@@ -275,8 +292,11 @@ def _quantity(v: View) -> list[Need]:
         where = f"Line {g[6:-1]}: the"
         quantity, unit = v.need(f"{where} quantity", f"{g}/BT-129"), v.need(f"{where} unit", f"{g}/BT-130")
         if unit.status is Status.MISSING:
-            unit = Need(Status.AMBIGUOUS, f"{where} quantity has no unit, so it is not clear what is counted.",
-                        unit.paths)
+            unit = Need(
+                Status.AMBIGUOUS,
+                f"{where} quantity has no unit, so it is not clear what is counted.",
+                unit.paths,
+            )
         item = v.need(f"{where} description", f"{g}/BG-31/BT-153")
         numbers = [p for p in (f"{g}/BG-31/BT-155", f"{g}/BG-31/BT-156", f"{g}/BG-31/BT-157") if v.value(p)]
         name = v.value(item.paths[0])
@@ -310,8 +330,10 @@ def _receipt_date(v: View) -> list[Need] | str:
     if v.value("BT-3") != _PREPAYMENT:
         return "Only for prepayment invoices (type 386)."
     if v.state("BT-7") is Status.MISSING:
-        return ("The file states no date of receipt for the prepayment. The law asks for it only if the date is "
-                "already known; the file cannot show that.")
+        return (
+            "The file states no date of receipt for the prepayment. The law asks for it only if the date is "
+            "already known; the file cannot show that."
+        )
     return [v.need("The date on which the prepayment was received", "BT-7")]
 
 
@@ -319,8 +341,10 @@ def _cash_accounting(v: View) -> list[Need] | str:
     found, issued = v.texts(_CASH_TEXT), v.value("BT-2")
     if found and issued and issued >= CASH_ACCOUNTING_FROM:
         return _text_needs(v, "The cash accounting note", found)
-    return ("Needed from 1 January 2028 if the supplier pays VAT on receipts (cash accounting). The file cannot "
-            "show whether that is so; ask the supplier.")
+    return (
+        "Needed from 1 January 2028 if the supplier pays VAT on receipts (cash accounting). The file cannot "
+        "show whether that is so; ask the supplier."
+    )
 
 
 def _net_per_rate(v: View) -> list[Need]:
@@ -328,50 +352,88 @@ def _net_per_rate(v: View) -> list[Need]:
     for r in v.rates:
         needs.append(v.need(f"The net amount for {r.name}", r.net_path))
         if v.each("BG-23"):
-            needs.append(v.one_of("The rate or exemption a net amount belongs to", (r.rate_path, r.category_path)))
+            needs.append(
+                v.one_of("The rate or exemption a net amount belongs to", (r.rate_path, r.category_path))
+            )
     if not v.each("BG-23") and len(v.rates) > 1:
-        needs.append(Need(Status.MISSING, "The lines have several tax rates, but the invoice does not split the net "
-                          "amount by rate.", ()))
+        needs.append(
+            Need(
+                Status.MISSING,
+                "The lines have several tax rates, but the invoice does not split the net amount by rate.",
+                (),
+            )
+        )
     return needs + _net_sums(v)
 
 
 def _net_sums(v: View) -> list[Need]:
-    """Lines minus allowances plus charges against the net per rate, and that against the net total."""
-    nets = [v.amount(r.net_path) for r in v.rates]
-    total = v.amount("BG-22/BT-109")
-    paths = tuple(r.net_path for r in v.rates)
-    if None in nets:
-        return []
+    """Ruling 25: the net of a rate against its lines, allowances and charges (a contradiction decides), and
+    the invoice totals against figures that otherwise agree (a person must look)."""
     out = []
 
-    def compare(expected: Decimal, stated: Decimal, text: str, used: tuple[str, ...]) -> None:
-        if abs(expected - stated) > TOLERANCE:
-            out.append(Need(Status.CONFLICTING, text.format(expected, stated), used))
+    def compare(status: Status, expected: Decimal, stated: Decimal, text: str, *paths: str) -> bool:
+        if abs(expected - stated) <= TOLERANCE:
+            return True
+        out.append(Need(status, f"{text.format(expected)} is {stated}.", paths))
+        return False
 
-    if total is not None:
-        compare(sum(nets), total, "The net amounts per rate add up to {}, but the net total is {}.",
-                (*paths, "BG-22/BT-109"))
-    amounts = [(sign, v.amount(path), rate) for sign, path, rate, *_ in v.rated_amounts]
-    if not v.each("BG-25") or any(a is None for _, a, _ in amounts):
-        return out      # an amount per line is no VAT detail, so its absence decides nothing here
-    lines, minus, plus = (sum((v.amount(f"{g}/{term}") for g in v.each(group)), Decimal(0))
+    def total(expected: Decimal, term: str, text: str) -> None:
+        if (stated := v.amount(f"BG-22/{term}")) is not None:
+            compare(Status.AMBIGUOUS, expected, stated, text, f"BG-22/{term}")
+
+    net, tax = v.amount("BG-22/BT-109"), v.amount("BG-22/BT-110")
+    if net is not None and tax is not None:
+        total(net + tax, "BT-112", "Net total and tax add up to {}, but the gross total")
+    nets = [v.amount(r.net_path) for r in v.rates]
+    if None not in nets:
+        total(sum(nets), "BT-109", "The net amounts per rate add up to {}, but the net total")
+    lines, minus, plus = (_sum(v.amount(f"{g}/{term}") for g in v.each(group))
                           for group, term in (("BG-25", "BT-131"), ("BG-20", "BT-92"), ("BG-21", "BT-99")))
-    allowances, charges = v.amount("BG-22/BT-107"), v.amount("BG-22/BT-108")
-    itemised = allowances in (None, minus) and charges in (None, plus)
-    if itemised and all(rate is not None for *_, rate in amounts) and None not in [r.rate for r in v.rates]:
-        expected, stated = defaultdict(Decimal), defaultdict(Decimal)
-        for sign, amount, rate in amounts:
-            expected[rate] += sign * amount
-        for r, net in zip(v.rates, nets, strict=True):
-            stated[r.rate] += net
-        for rate in sorted(expected.keys() | stated.keys()):
-            compare(expected[rate], stated[rate], f"At {rate.normalize():f} % the lines, allowances and charges add "
-                    "up to {}, but the net amount stated is {}.", paths)
+    if lines is None or minus is None or plus is None or not v.each("BG-25"):
+        return out      # an amount per line is no VAT detail, so its absence decides nothing here
+    total(lines, "BT-106", "The lines add up to {}, but the total of the lines")
+    if None in nets:
         return out
-    minus, plus = minus if allowances is None else allowances, plus if charges is None else charges
-    compare(lines - minus + plus, sum(nets), "Lines, allowances and charges add up to {}, but the net "
-            "amount stated is {}.", paths)
+    paths = tuple(r.net_path for r in v.rates)
+    stated_minus, stated_plus = v.amount("BG-22/BT-107"), v.amount("BG-22/BT-108")
+    itemised = stated_minus in (None, minus) and stated_plus in (None, plus)
+    amounts = [(sign * v.amount(path), rate) for sign, path, rate, *_ in v.rated_amounts]
+    if all(rate is not None for _, rate in amounts) and None not in [r.rate for r in v.rates]:
+        expected, stated = defaultdict(Decimal), defaultdict(Decimal)
+        for amount, rate in amounts:
+            expected[rate] += amount
+        for r, amount in zip(v.rates, nets, strict=True):
+            stated[r.rate] += amount
+        differ = [rate for rate in sorted(expected.keys() | stated.keys())
+                  if abs(expected[rate] - stated[rate]) > TOLERANCE]
+        if itemised or not differ:
+            for rate in differ:
+                compare(
+                    Status.CONFLICTING,
+                    expected[rate],
+                    stated[rate],
+                    f"At {rate.normalize():f} % the lines, "
+                    "allowances and charges add up to {}, but the net amount",
+                    *paths,
+                )
+            total(minus, "BT-107", "The allowances add up to {}, but their total")
+            total(plus, "BT-108", "The charges add up to {}, but their total")
+            return out
+    expected = lines - (minus if stated_minus is None else stated_minus) + (plus if stated_plus is None
+                                                                          else stated_plus)
+    compare(
+        Status.CONFLICTING,
+        expected,
+        sum(nets),
+        "Lines, allowances and charges add up to {}, but the net amount",
+        *paths,
+    )
     return out
+
+
+def _sum(amounts: Iterable[Decimal | None]) -> Decimal | None:
+    amounts = list(amounts)
+    return None if None in amounts else sum(amounts, Decimal(0))
 
 
 def _reductions(v: View) -> list[Need] | str:
@@ -402,11 +464,18 @@ def _rate_and_tax(v: View) -> list[Need] | str:
         needs.append(v.need(f"The tax amount for {r.name}", path))
         needs += _tax_sum(r, v.amount(r.net_path), v.amount(path), (r.net_path, r.rate_path, path))
     if v.each("BG-23") and total is not None:
-        known = [v.amount(r.tax_path) if v.state(r.tax_path) is not Status.MISSING or v.taxed(r) else Decimal(0)
-                 for r in v.rates]
+        known = [
+            v.amount(r.tax_path) if v.state(r.tax_path) is not Status.MISSING or v.taxed(r) else Decimal(0)
+            for r in v.rates
+        ]
         if None not in known and abs(sum(known) - total) > TOLERANCE:
-            needs.append(Need(Status.CONFLICTING, f"The tax amounts per rate add up to {sum(known)}, but the total "
-                              f"tax is {total}.", (*(r.tax_path for r in v.rates), "BG-22/BT-110")))
+            needs.append(
+                Need(
+                    Status.AMBIGUOUS,
+                    f"The tax amounts per rate add up to {sum(known)}, but the total tax is {total}.",
+                    (*(r.tax_path for r in v.rates), "BG-22/BT-110"),
+                )
+            )
     return needs
 
 
@@ -420,7 +489,13 @@ def _tax_sum(r: Rate, net: Decimal | None, tax: Decimal | None, paths: tuple[str
         return []
     text = f"{net} at {r.rate.normalize():f} % gives {expected} tax, but the file states {tax}"
     if difference < OFFICIAL_TAX_LIMIT:
-        return [Need(Status.AMBIGUOUS, f"{text}. The difference may be rounding per line; a person must check.", paths)]
+        return [
+            Need(
+                Status.AMBIGUOUS,
+                f"{text}. The difference may be rounding per line; a person must check.",
+                paths,
+            )
+        ]
     return [Need(Status.CONFLICTING, f"{text}.", paths)]
 
 
@@ -436,8 +511,12 @@ def _exemption(v: View) -> list[Need] | str:
         need = _choose("The note explaining why no tax is charged", [v.need("The exemption note", p)
                                                                       for p in r.note_paths] + notes)
         if need.status is Status.MISSING and r.category == "Z":
-            need = Need(Status.AMBIGUOUS, "The file uses the 0 % rate (category Z) without a note. That is right for a "
-                        "supply taxed at 0 % (§ 12 Abs. 3 UStG), but an exempt supply needs a note.", need.paths)
+            need = Need(
+                Status.AMBIGUOUS,
+                "The file uses the 0 % rate (category Z) without a note. That is right for a "
+                "supply taxed at 0 % (§ 12 Abs. 3 UStG), but an exempt supply needs a note.",
+                need.paths,
+            )
         needs.append(need)
     return needs
 
@@ -450,9 +529,14 @@ def _self_billing(v: View) -> list[Need] | str:
         return [v.need("The invoice type (self-billed invoice)", "BT-3")]
     words = v.texts(_SELF_BILLING_TEXT)
     if words:
-        return [Need(Status.AMBIGUOUS, "The text mentions a self-billed invoice (Gutschrift), but the invoice type "
-                     "does not say so. A person must check who issued the invoice.",
-                     ("BT-3", *(f.path for f in words)))]
+        return [
+            Need(
+                Status.AMBIGUOUS,
+                "The text mentions a self-billed invoice (Gutschrift), but the invoice type "
+                "does not say so. A person must check who issued the invoice.",
+                ("BT-3", *(f.path for f in words)),
+            )
+        ]
     return "The invoice type is not self-billing (389 or 261) and no text says Gutschrift."
 
 
@@ -465,8 +549,13 @@ def _reverse_charge(v: View) -> list[Need] | str:
     notes = [f.path for f in v.reverse_texts]
     other = [p for r in coded for p in r.note_paths if v.state(p) is not Status.MISSING and p not in notes]
     if not notes and any(v.value(p) for p in other):
-        return [Need(Status.AMBIGUOUS, "The reason for charging no tax does not clearly say that the customer owes "
-                     "the tax.", tuple(other))]
+        return [
+            Need(
+                Status.AMBIGUOUS,
+                "The reason for charging no tax does not clearly say that the customer owes the tax.",
+                tuple(other),
+            )
+        ]
     return [v.one_of(label, notes + other or ["BG-23[1]/BT-120", "BG-23[1]/BT-121"])]
 
 
@@ -521,8 +610,14 @@ ROWS = (
     Row("agreed_reductions", _nr("7"), "Agreed reductions", _reductions),
     Row("rate_and_tax", _nr("8"), "Tax rate and tax amount", _rate_and_tax),
     Row("exemption_note", _nr("8"), "Exemption note", _exemption),
-    Row("retention_note", _nr("9"), "Note on the duty to keep the invoice",
-        lambda v: "Only for work on real estate for private customers. The file cannot show whether this applies."),
+    Row(
+        "retention_note",
+        _nr("9"),
+        "Note on the duty to keep the invoice",
+        lambda v: (
+            "Only for work on real estate for private customers. The file cannot show whether this applies."
+        ),
+    ),
     Row("self_billing", _nr("10"), "Self-billed invoice (Gutschrift)", _self_billing),
     Row("reverse_charge", "§ 14a Abs. 1 und 5 UStG", "Reverse charge note", _reverse_charge),
     Row("intra_eu_supply", "§ 14a Abs. 3 UStG", "Intra-Community supply", _intra_eu),

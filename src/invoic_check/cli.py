@@ -12,8 +12,13 @@ from .report.common import VERDICTS, invoice_name
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="invoic-check", description="Can every VAT detail of an EDIFACT INVOIC "
-                                     "be extracted into EN 16931? Technical evidence, not tax advice.")
+    parser = argparse.ArgumentParser(
+        prog="invoic-check",
+        description=(
+            "Can every VAT detail of an EDIFACT INVOIC "
+            "be extracted into EN 16931? Technical evidence, not tax advice."
+        ),
+    )
     parser.add_argument("files", nargs="+", type=Path, metavar="FILE")
     parser.add_argument("--out", required=True, type=Path, metavar="DIR", help="folder for the reports")
     args = parser.parse_args(argv)
@@ -21,21 +26,23 @@ def main(argv: list[str] | None = None) -> int:
         args.out.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         parser.error(f"cannot use {args.out}: {exc.strerror}")
-    unread = False
+    incomplete = False
     for file, name in zip(args.files, _report_names(args.files), strict=True):
         try:
             results = check_file(file)
         except (OSError, EdifactError) as exc:
             print(f"{_line(file)}: could not be read: {_line(exc)}", file=sys.stderr)
-            unread = True
+            incomplete = True
             continue
         reports = {"json": json_report(results, file.name), "html": html_report(results, file.name),
                    "csv": csv_matrix(results)}
         for ending, text in reports.items():
             (args.out / f"{name}.{ending}").write_text(text, encoding="utf-8", errors="replace", newline="")
+        if all(r.verdict is None for r in results):   # ruling 31: no invoice we can check
+            incomplete = True
         for r in results:
             print(f"{_line(file)}: {_line(invoice_name(r))}: {VERDICTS[r.verdict]}. {_line(summary(r))}")
-    return 2 if unread else 0
+    return 2 if incomplete else 0
 
 
 def _report_names(files: list[Path]) -> list[str]:

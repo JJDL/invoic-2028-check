@@ -1,4 +1,4 @@
-"""Three views of the same results. Each function takes the results of one file and its name, and returns text."""
+"""Three views of the same results. Each function takes the results of one file and its name."""
 from .common import summary
 from .csv_matrix import csv_matrix
 from .html_report import html_report

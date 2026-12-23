@@ -6,22 +6,22 @@ import re
 from ..legal import TITLES
 from ..model import Finding, LegalCheck, Verdict
 from ..pipeline import InvoiceResult
+from ..terms import TERMS
 
-DISCLAIMER = ("This report is technical evidence, not tax advice. It shows what can be extracted from the file into "
-              "EN 16931. It does not judge whether the supply was taxed correctly.")
-RULES_NOTE = ("The official EN 16931 rules check the form of the converted invoice. Their results do not decide the "
-              "verdict above.")
+DISCLAIMER = (
+    "This report is technical evidence, not tax advice. It shows what can be extracted from the file into "
+    "EN 16931. It does not judge whether the supply was taxed correctly."
+)
+RULES_NOTE = (
+    "The official EN 16931 rules check the form of the converted invoice. Their results do not decide the "
+    "verdict above."
+)
 VERDICTS = {Verdict.EXTRACTABLE: "extractable", Verdict.NOT_EXTRACTABLE: "not extractable",
             Verdict.NEEDS_PERSON: "needs a person", None: "not checked"}
 
 
 def term_name(term: str) -> str:
-    try:
-        from ..terms import TERMS
-    except ImportError:
-        return term
-    found = TERMS.get(term)
-    return (found and (found.name or getattr(found, "described_as", None))) or term
+    return TERMS[term].label if term in TERMS else term
 
 
 def open_checks(result: InvoiceResult) -> list[LegalCheck]:
@@ -37,9 +37,17 @@ def summary(result: InvoiceResult) -> str:
     needed = sum(c.applies for c in result.checks)
     if result.verdict is Verdict.EXTRACTABLE:
         return f"All {needed} VAT details needed for this invoice can be extracted."
-    names = {v: ", ".join(TITLES.get(c.key, c.key) for c in open_checks(result) if c.result is v) for v in Verdict}
-    parts = [f"{text}: {names[v]}" for v, text in ((Verdict.NOT_EXTRACTABLE, "missing or contradictory"),
-                                                   (Verdict.NEEDS_PERSON, "to be checked by a person")) if names[v]]
+    names = {
+        v: ", ".join(TITLES.get(c.key, c.key) for c in open_checks(result) if c.result is v) for v in Verdict
+    }
+    parts = [
+        f"{text}: {names[v]}"
+        for v, text in (
+            (Verdict.NOT_EXTRACTABLE, "missing or contradictory"),
+            (Verdict.NEEDS_PERSON, "to be checked by a person"),
+        )
+        if names[v]
+    ]
     return f"Of {needed} VAT details needed for this invoice, {'; '.join(parts)}."
 
 

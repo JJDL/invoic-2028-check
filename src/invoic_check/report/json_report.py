@@ -26,8 +26,9 @@ def _invoice(r: InvoiceResult) -> dict:
         "checks": [{**asdict(c), "title": TITLES.get(c.key, c.key)} for c in r.checks],
         "findings": [{**asdict(f), "name": term_name(f.term), "required_by_law": f.path in required}
                      for f in in_order(r.invoice.findings)],
-        "rules": {"note": RULES_NOTE, "ran": r.ubl is not None and r.rules_error is None, "error": r.rules_error,
-                  "hits": [asdict(h) for h in r.rule_hits]},
+        "rules_note": RULES_NOTE,
+        "rules_error": r.rules_error,
+        "rule_hits": [asdict(h) for h in r.rule_hits],
         "warnings": r.invoice.warnings,
         "ubl": r.ubl.decode("utf-8") if r.ubl is not None else None,
     }

@@ -1,4 +1,4 @@
-"""One file in, one result per message out: parse, map, legal checks, verdict, then UBL and the official rules.
+"""One file in, one result per message out: parse, map, legal checks, verdict, UBL, official rules.
 
 The verdict is settled before the official rules run. A failure there is reported, and changes nothing else.
 """
@@ -11,9 +11,12 @@ from .edifact.tree import Message, parse
 from .legal import TITLES, legal_checks
 from .model import Finding, LegalCheck, MappedInvoice, RuleHit, Status, Verdict
 from .rules import RulesError, check_ubl
+from .terms import TERMS, path_pattern
+from .ubl import to_ubl
 from .verdict import decide
 
 SPECIFICATION = "urn:cen.eu:en16931:2017"  # BT-24: says which standard the output follows
+OPTIONAL_NOTE = "not in the file; not required for this invoice"
 
 
 @dataclass
@@ -35,25 +38,25 @@ def check_file(source: str | Path | bytes) -> list[InvoiceResult]:
 
 def _check(message: Message) -> InvoiceResult:
     problems = [str(p) for p in message.problems]
-    empty = MappedInvoice(message.ref, message.directory, warnings=problems)
     if message.type != "INVOIC":
-        return InvoiceResult(None, [], empty, error=f"This message is of type {message.type or '(none)'}, not INVOIC.")
+        return _unchecked(message, f"This message is of type {message.type or '(none)'}, not INVOIC.")
+    invoice = None
     try:
         from .mapping.engine import map_message
         invoice = map_message(message)
         invoice.warnings = list(dict.fromkeys([*problems, *map(str, invoice.warnings)]))
         checks = legal_checks(invoice)
         verdict = decide(checks)
-        _add_missing(invoice, checks)
+        _settle_absent(invoice, checks)
         _add_specification(invoice)
-    except LookupError as exc:
-        text = f"The tool cannot map directory {message.directory or '(none)'} ({_say(exc)})."
-        return InvoiceResult(None, [], empty, error=text)
     except Exception as exc:  # one broken message must not hide the other invoices of the file
-        return InvoiceResult(None, [], empty, error=f"The message could not be checked: {_say(exc)}")
+        if invoice is None and isinstance(exc, LookupError):
+            return _unchecked(
+                message, f"The tool cannot map directory {message.directory or '(none)'} ({_say(exc)})."
+            )
+        return _unchecked(message, f"The message could not be checked: {_say(exc)}")
     result = InvoiceResult(verdict, checks, invoice)
     try:
-        from .ubl import to_ubl
         result.ubl = to_ubl(invoice)
         result.rule_hits = check_ubl(result.ubl)
     except RulesError as exc:
@@ -64,26 +67,55 @@ def _check(message: Message) -> InvoiceResult:
     return result
 
 
+def _unchecked(message: Message, error: str) -> InvoiceResult:
+    invoice = MappedInvoice(message.ref, message.directory, warnings=[str(p) for p in message.problems])
+    return InvoiceResult(
+        None, [], invoice, rules_error="not run, because the message was not checked", error=error
+    )
+
+
 def _say(exc: Exception) -> str:
     return f"{type(exc).__name__}: {exc}"
 
 
-def _add_missing(invoice: MappedInvoice, checks: list[LegalCheck]) -> None:
-    """A detail that a check looked for and did not find gets its own line in the reports."""
-    known = {f.path for f in invoice.findings}
-    for check in checks:
-        for path in check.findings:
-            if path not in known:
-                known.add(path)
-                invoice.findings.append(Finding(path.rsplit("/", 1)[-1].split("[")[0], path, Status.MISSING,
-                                                note=f"Not found in the file. Looked for: {TITLES[check.key]}."))
+def _settle_absent(invoice: MappedInvoice, checks: list[LegalCheck]) -> None:
+    """Ruling 30: "missing" is for details the law requires here, "not_applicable" for other absent terms."""
+    wanted = {
+        path: TITLES[check.key] for check in reversed(checks) if check.applies for path in check.findings
+    }
+    for f in invoice.findings:
+        title = wanted.pop(f.path, None)
+        if f.target is None and not f.sources and f.status in (Status.MISSING, Status.NOT_APPLICABLE):
+            _absent(f, title)
+    known = {f.term for f in invoice.findings}
+    paths = [path_pattern(term).replace("[]", "[1]") for term in TERMS if term not in known]
+    for path in [*wanted, *(p for p in paths if _term(p) not in {_term(w) for w in wanted})]:
+        invoice.findings.append(_absent(Finding(_term(path), path, Status.MISSING), wanted.get(path)))
+
+
+def _absent(finding: Finding, title: str | None) -> Finding:
+    finding.status = Status.MISSING if title else Status.NOT_APPLICABLE
+    finding.note = f"not in the file; needed for: {title}" if title else OPTIONAL_NOTE
+    return finding
+
+
+def _term(path: str) -> str:
+    return path.rsplit("/", 1)[-1].split("[")[0]
 
 
 def _add_specification(invoice: MappedInvoice) -> None:
     old = invoice.at("BG-2/BT-24")
-    if old and old.status not in (Status.MISSING, Status.NOT_APPLICABLE):
+    if old and old.status not in (Status.MISSING, Status.NOT_APPLICABLE) and not old.added_by_tool:
         return
     if old:
         invoice.findings.remove(old)
-    invoice.findings.append(Finding("BT-24", "BG-2/BT-24", Status.DIFFERENT_FORM, SPECIFICATION, added_by_tool=True,
-                                    note="added by tool: technical constant, not taken from the file"))
+    invoice.findings.append(
+        Finding(
+            "BT-24",
+            "BG-2/BT-24",
+            Status.NOT_APPLICABLE,
+            SPECIFICATION,
+            added_by_tool=True,
+            note="added by tool: technical constant, not taken from the file",
+        )
+    )

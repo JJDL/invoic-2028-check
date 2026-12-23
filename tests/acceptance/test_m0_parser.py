@@ -452,7 +452,8 @@ def test_every_interchange_in_a_file_is_read():
     """Catches invoices that vanish because reading stops at the first UNZ."""
     def one(ref, una="", sep="+", end="'"):
         body = ["UNB+UNOC:3+A+B+280101:1200+I" + ref, f"UNH+{ref}+INVOIC:D:01B:UN", f"BGM+380+N{ref}+9",
-                "UNS+S", "UNT+4+" + ref, "UNZ+1+I" + ref]
+                "DTM+137:20280103:102",
+                "UNS+S", "MOA+9:1", "UNT+6+" + ref, "UNZ+1+I" + ref]
         return (una + "".join(s.replace("+", sep) + end for s in body)).encode()
     first, second = one("1"), one("2", una="UNA:|.? ~", sep="|", end="~")
     for gap in (b"", b"\r\n"):
@@ -463,5 +464,5 @@ def test_every_interchange_in_a_file_is_read():
         assert [s.get("C106/1004") for s in numbers] == ["N1", "N2"]
         for s in numbers:  # positions refer to the whole file
             assert data[s.offset:s.offset + 3] == b"BGM"
-        assert [s.index for s in numbers] == [3, 9]
+        assert [s.index for s in numbers] == [3, 11]
         assert not [p for m in messages for p in m.problems]

@@ -759,7 +759,10 @@ def test_csv_formulas_are_neutralised(tmp_path, value):
     assert [
         r
         for r in rows
-        if r["path"] == "BG-7/BT-44" and value.strip() in r["raw"] and value.strip() in r["target"]
+        if r["path"] == "BG-7/BT-44"
+        and value.strip() in r["raw"]
+        # a line break in a name makes it ambiguous: no target (rulings 33 and 38)
+        and (r["target"] == "" if "\r" in value else value.strip() in r["target"])
     ]
     number = re.compile(r"-\d+([.,]\d+)?")
     assert [c for c in cells if c[0] in "=+-@\t\r" and not number.fullmatch(c)] == []

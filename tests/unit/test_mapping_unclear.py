@@ -8,23 +8,19 @@ from test_mapping import LINE, SELLER, TOTALS, build, status
 from test_tree import message
 
 from invoic_check.edifact.directory import load_directory
+from invoic_check.edifact.lexer import Problem
 from invoic_check.edifact.tree import Segment, parse
 from invoic_check.mapping.engine import map_message
 from invoic_check.mapping.values import number
 from invoic_check.model import Status
 
 
-class Misplaced(Segment):
-    """A segment as the parser marks it when it is out of order."""
-    __slots__ = ()
-    problem = "DTM is out of order in the message"
-
-
 def misplace(msg, index):
     """The message with segment `index` marked as misplaced."""
     def visit(group):
-        group.segments = [Misplaced(s._raw, load_directory(msg.directory), s.group) if s.index == index else s
-                          for s in group.segments]
+        problem = Problem("out_of_order", "DTM is out of order", index, 0)
+        group.segments = [Segment(s._raw, load_directory(msg.directory), s.group, problem) if s.index == index
+                          else s for s in group.segments]
         for sub in group.groups:
             visit(sub)
     visit(msg.root)
@@ -78,7 +74,7 @@ def test_a_line_break_in_free_text_is_kept():
     assert inv.value("BG-20[1]/BT-97") == "Treue\nrabatt"
 
 
-NOT_NUMBERS = ["1,50", "1,234", "1.2.3", "1E5", "NaN", "Infinity", "٣", "", " ",
+NOT_NUMBERS = ["1,50", "1,234", "1.2.3", "1E5", "NaN", "Infinity", "٣",
                "1 000", "1.234,5", "abc", "-", "5."]
 
 
@@ -102,8 +98,14 @@ def test_the_note_explains_a_comma_without_una():
 @pytest.mark.parametrize("old, new, path", [
     ("QTY+47:2:PCE", "QTY+47::PCE", "BG-25[1]/BT-129"), ("PRI+AAA:10", "PRI+AAA", "BG-25[1]/BG-29/BT-146"),
     ("MOA+203:20.00", "MOA+203", "BG-25[1]/BT-131")])
-def test_a_qualifier_without_its_number_is_ambiguous(old, new, path):
-    assert status(build(lines=LINE.replace(old, new)), path) == Status.AMBIGUOUS
+def test_a_qualifier_without_its_number_gives_no_value(old, new, path):
+    inv = build(lines=LINE.replace(old, new))
+    assert status(inv, path) in (None, Status.MISSING)  # ruling 44
+    assert any(new[:3] in w and "does not give it" in w for w in inv.warnings)
+
+
+def test_a_required_quantity_left_empty_is_missing():
+    assert status(build(lines=LINE.replace("QTY+47:2", "QTY+47:")), "BG-25[1]/BT-129") == Status.MISSING
 
 
 def test_a_rate_that_is_not_given_is_not_ambiguous():

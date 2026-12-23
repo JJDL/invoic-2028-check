@@ -251,6 +251,8 @@ def test_unplaced_segments_are_reported_and_never_used():
 
 
 def test_a_second_bgm_is_a_conflict():
+    second = map_message(message("BGM+380+R1'BGM+380+R2'DTM+137:20240105:102'"))
+    assert status(second, "BT-1") == Status.CONFLICTING  # one too many, but in its place (ruling 45)
     assert status(build(lines=LINE + "BGM+380+R2'"), "BT-1") == Status.CONFLICTING
 
 

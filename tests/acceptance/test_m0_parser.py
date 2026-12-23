@@ -495,6 +495,37 @@ def test_a_false_object_length_does_not_swallow_an_invoice():
     assert any("UNP" in p for m in messages for p in m.problems)  # 3 against the declared length
 
 
+def _with_object(length, trailer):
+    """Invoice 1, an object of 'abc' plus the whole invoice 2, then the UNP segment."""
+    first, second = ("'".join(_message(ref)) + "'" for ref in "12")
+    n = len("abc" + second) if length is None else length
+    return (f"UNB+UNOC:4+A+B+20280101:1200+I1'{first}UNO+1+R+AA+{n}'abc{second}"
+            f"UNP+{trailer or n}+1'UNZ+2+I1'").encode()
+
+
+def test_an_invoice_before_the_first_unp_is_read_if_the_length_is_wrong():
+    """UNO says 7, UNP says 1: nothing confirms that invoice 2 belongs to the object."""
+    messages = parse(_with_object(7, 1))
+    assert [m.ref for m in messages] == ["1", "2"]
+    assert any(p.code == "object_length" for m in messages for p in m.problems)
+
+
+def test_an_invoice_inside_a_confirmed_object_is_reported():
+    """UNO and UNP agree, so the object stays closed, but the user learns that a message sits in it."""
+    m, = parse(_with_object(None, None))
+    found = [p for p in m.problems if p.code == "message_in_object"]
+    assert len(found) == 1 and "UNH" in found[0]
+
+
+def test_trailer_problems_reach_every_message():
+    """25 stray segments must not push the wrong UNZ count out of the first messages."""
+    stray = ["FTX+AAI"] * 25
+    messages = parse(_file(*_message("1"), *stray, *_message("2"), *_message("3"), "UNZ+9+I1"))
+    assert [m.ref for m in messages] == ["1", "2", "3"]
+    for m in messages:
+        assert any("UNZ" in p for p in m.problems), m.ref
+
+
 def test_segments_after_a_misplaced_one_are_flagged():
     """QTY after the tax group is out of order; MOA 203 lands in the tax group and must not look sound."""
     m, = parse(_file(*_message("1", "LIN+1", "TAX+7+VAT+++:::19+S", "MOA+124:3.80", "QTY+47:2:H87",

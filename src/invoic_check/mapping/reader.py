@@ -93,15 +93,15 @@ class Reader:
                           exact=not notes)]
 
     def numbers(self, segs: Iterable[Segment], path: str, **attrs: str) -> list[Candidate]:
-        """The number that the qualifier of these segments announces. If it is empty, that is ambiguous."""
+        """The number that the qualifier of these segments announces. An empty one gives none, but a warning."""
         found = []
         for seg in segs:
             one = self.one(seg, path, convert=self.number, **attrs)
             if one is None:
-                self.use(seg, path)
-                one = Candidate(None, (seg.source(path),), f"segment {seg.index} ({seg.tag}) names a number "
-                                                           "but does not give it")
-            found.append(one)
+                self.use(seg)
+                self.warn(f"segment {seg.index} ({seg.tag}) names a number but does not give it")
+            else:
+                found.append(one)
         return found
 
     def number(self, raw: str) -> values.Converted:
@@ -176,7 +176,9 @@ class Reader:
     def _broken(self, seg: Segment, source: Source, free: bool) -> str:
         """Why the raw text has no certain meaning, whatever it says; "" if nothing is wrong."""
         why = []
-        if problem := getattr(seg, "problem", None):  # set by the parser for a misplaced segment (ruling 33)
+        problem = seg.problem  # set by the parser for a misplaced segment (ruling 33)
+        surplus = problem and problem.code == "too_many" and problem.segment == seg.index  # ruling 45
+        if problem and not surplus:
             why.append(f"segment {seg.index} ({seg.tag}) stands in the wrong place, so what {source.raw!r} "
                        f"refers to is not certain: {problem}")
         if not free and _LINE_BREAK.search(source.raw):  # ruling 38

@@ -1,0 +1,34 @@
+[project]
+name = "invoic-check"
+version = "0.1.0"
+description = "Evidence tool: can every VAT detail of an EDIFACT INVOIC be extracted into EN 16931?"
+requires-python = ">=3.11"
+dependencies = ["lxml", "saxonche", "pyyaml", "jinja2", "fastapi", "uvicorn", "python-multipart"]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis", "mutmut", "ruff", "httpx", "pydifact"]
+
+[project.scripts]
+invoic-check = "invoic_check.cli:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+invoic_check = ["data/*", "report/templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

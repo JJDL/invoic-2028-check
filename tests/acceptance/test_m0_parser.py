@@ -12,7 +12,7 @@ from functools import cache
 from pathlib import Path
 
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
@@ -567,3 +567,44 @@ def test_hostile_files_take_linear_time(kind):
         return time.perf_counter() - start
     small, large = seconds(8_000), seconds(32_000)
     assert large < 3 and large < max(small, 0.02) * 9, (small, large)
+
+
+# --- third review
+FRAGMENTS = ["'", "''", "+", ":", "?", "\n", " ", "UNA:+.? '", "UNB+UNOC:3+A+B+280101:1200+I1'",
+             "UNG+INVOIC+A+B'",
+             "UNH+1+INVOIC:D:01B:UN'", "UNH+2+ORDERS:D:96A:UN'", "BGM+380+N1+9'", "DTM+137:20280103:102'", "LIN+1'",
+             "MOA+203:1'", "TAX+7+VAT+++:::19+S'", "T4X+7'", "UNS+S'", "UNT+3+1'", "UNE+1+1'", "UNZ+1+I1'",
+             "UNO+1+R+AA+3'", "abc", "UNP+3+1'", "\x00", "ü"]
+
+
+SOME = st.lists(st.sampled_from(FRAGMENTS), max_size=6).map("".join)
+
+
+@settings(max_examples=400, deadline=None)
+@given(st.sampled_from(["", "UNB+UNOC:3+A+B+280101:1200+I1'"]), SOME, SOME, SOME, SOME, st.integers(0, 6))
+def test_a_damaged_message_is_read_or_refused(head, before, inside, after, end, cut):
+    """Every message read has its problems listed; nothing but EdifactError may come out."""
+    from invoic_check.edifact.lexer import EdifactError
+
+    whole = [s + "'" for s in _message("1", "LIN+1", "MOA+203:1")]
+    text = head + before + "".join(whole[:cut]) + inside + "".join(whole[cut:]) + after + end
+    try:
+        messages = parse(text.encode("latin-1"))
+    except EdifactError:
+        return
+    assert all(isinstance(p, str) for m in messages for p in m.problems)
+
+
+def test_a_doubled_terminator_at_the_end_is_reported():
+    m, = parse("".join(s + "'" for s in _message("1")).encode() + b"'")
+    assert m.ref == "1" and any(p.code == "empty_segment" for p in m.problems)
+
+
+def test_a_surplus_segment_after_a_lost_one_stays_in_doubt():
+    """Nine MOA fill the 19 % group, the trigger of the 7 % group is broken: MOA 124 may belong to either."""
+    m, = parse(_file(*_message("1", "LIN+1", summary=("UNS+S", "MOA+77:1", "TAX+7+VAT+++:::19+S",
+                                                    *["MOA+125:949.62"] * 9, "T4X+7+VAT+++:::7+S",
+                                                    "MOA+124:25.55")), "UNZ+1+I1"))
+    doubtful = _segment(m, "MOA", "C516/5025", "124")
+    assert doubtful.problem and doubtful.problem.segment != doubtful.index
+    assert any(p.segment == doubtful.index and p.code == "too_many" for p in m.problems)

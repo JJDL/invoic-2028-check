@@ -1,17 +1,20 @@
-$ pytest -n 4 tests/acceptance/test_m1_d01b_seller.py   (tests written before the unit is built; code of 3f3cd2c)
-Wed Dec 23 05:07:05 UTC 2026
+$ pytest -n 4 tests/acceptance/test_m1_d01b_seller.py   (before the unit is built; src of merge bbf7ebc)
+Wed Dec 23 05:09:58 UTC 2026
+________________________ test_seller[region as a code] _________________________
+E   BG-4/BG-5/BT-39: one_to_one, expected different_form
 _____________________ test_seller[only a number, agency 9] _____________________
-E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.AMBIGUOUS: 'ambiguous'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>}
+E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.AMBIGUOUS: 'ambiguous'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.MISSING: 'missing'>}
 ____________________ test_seller[only a number, agency 92] _____________________
-E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.AMBIGUOUS: 'ambiguous'>}
+E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.AMBIGUOUS: 'ambiguous'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>}
 ___________________ test_which_party_is_the_seller[II alone] ___________________
 E   BG-4/BT-27: missing, expected ambiguous
 E   BG-4/BT-27: 11 C080/3036#1 'Musterwerk Büroausstattung GmbH' not in []
 E   BG-4/BT-27: segments of []
-E   check seller_name_address: not_extractable, expected needs_person (The seller's name is missing (not found; looked for C080/3036 of NAD+SE or SU). The seller's street is missing (not found; looked for C059/3042 (street) of NAD+SE or SU). The seller's city is missing (not found; looked for 3164 (
-E   check seller_tax_id: not_extractable, expected needs_person (The seller's VAT ID or tax number is missing.)
+E   check seller_name_address: not_extractable, expected needs_person (The seller's name was not found (not found; looked for C080/3036 of NAD+SE or SU). The seller's street was not found (not found; looked for C059/3042 (street) of NAD+SE or SU). The seller's city was not found (not found; looked f
+E   check seller_tax_id: not_extractable, expected needs_person (The seller's VAT ID or tax number was not found.)
 E   verdict not_extractable, expected needs_person; checks [('seller_name_address', 'not_extractable'), ('seller_tax_id', 'not_extractable')]
+FAILED tests/acceptance/test_m1_d01b_seller.py::test_seller[region as a code]
 FAILED tests/acceptance/test_m1_d01b_seller.py::test_seller[only a number, agency 9]
 FAILED tests/acceptance/test_m1_d01b_seller.py::test_seller[only a number, agency 92]
 FAILED tests/acceptance/test_m1_d01b_seller.py::test_which_party_is_the_seller[II alone]
-3 failed, 24 passed in 3.70s
+4 failed, 24 passed in 2.26s

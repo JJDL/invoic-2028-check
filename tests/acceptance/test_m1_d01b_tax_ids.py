@@ -68,6 +68,12 @@ def seller(id, data, expect, result, **kw):
     # LEGAL.md: the company register number (now segment 13) does not count
     seller("only the register", own(),
            {VAT: absent(MISS), REG: at("HRB 00000 Musterstädt", ONE, (13, REF))}, NE),
+    # ruling 78: CAX (codes.xml:1439) is not read and is reported
+    seller("only CAX", own("CAX:DE000012342"), {VAT: absent(MISS)}, NE, warned=(13,)),
+    # LEGAL.md: a number the text calls the customer's does not count
+    seller("the customer's in a text",
+           edit((SELLER_VA, ""), after(NOTE, ftx("USt-IdNr. des Kunden: DE000056787"))),
+           {VAT: absent(MISS)}, NE),
     seller("empty", own("VA"), {VAT: absent(MISS)}, NE),
     # ruling 53; the note is segment 7, the new one 8
     seller("VAT ID in a text", edit((SELLER_VA, ""), after(NOTE, ftx("USt-IdNr. DE000012342"))),
@@ -117,7 +123,14 @@ def register(path, line, number):
     ]
 
 
-@params(register(REG, None, 14) + register("BG-7/BT-47", BUYER_VA, 20))
+@params([
+    *register(REG, None, 14), *register("BG-7/BT-47", BUYER_VA, 20),
+    # ruling 79: XA wins in either order, a different GN is a warning
+    Case("XA, GN", edit((SELLER_XA, "RFF+XA:HRB 1'\nRFF+GN:G 2'\n")), {REG: at("HRB 1", ONE, (14, REF))},
+         verdict=OK, warned=(15,)),
+    Case("GN, XA", edit((SELLER_XA, "RFF+GN:G 2'\nRFF+XA:HRB 1'\n")), {REG: at("HRB 1", ONE, (15, REF))},
+         verdict=OK, warned=(14,)),
+])
 def test_register_numbers(case):
     run(case)
 
@@ -183,6 +196,10 @@ LC = "NAD+LC+++Fiskalvertretung Muster AG+Weg 1:Haus 2:Zimmer 3+Steuerstadt+:::N
     Case("none", edit(), {p: absent() for p in (
         G + "BT-62", G + "BT-63", *(A + t for t in "BT-64 BT-65 BT-164 BT-66 BT-67 BT-68 BT-69".split()))},
         verdict=OK),
+    # ruling 79: NAD+AE is another party in D.01B
+    Case("AE", rep(LC.replace("+LC+", "+AE+"), "RFF+VA:ATU00001234"),
+         {G + "BT-62": absent(), G + "BT-63": absent(), VAT: at("DE000012342", ONE, (13, REF))}, verdict=OK,
+         warned=(20, 21)),
     Case("two VAT IDs", rep(LC, "RFF+VA:ATU00001234", "RFF+VA:ATU00001235"),
          {G + "BT-63": at(None, CONF, (21, REF, "ATU00001234"), (22, REF, "ATU00001235"))}, verdict=OK),
     Case("line breaks", rep("NAD+LC+++Muster\nAG+Weg\n1+Steuerstadt++00999+AT", "RFF+VA:ATU\n1"),

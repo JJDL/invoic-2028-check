@@ -73,10 +73,13 @@ def supply(id, data, expect, result, **kw):
     *(supply(f"35 beside {code}", header("35:20280112:102", f"{code}:20280111:102"),
              {DAY: at("2028-01-12", DIFF, (5, DATE, "20280112"))}, OK, warned=(6,))
       for code in ("1", "11", "17", "50")),
-    # ruling 62: date of a delivery note (RFF+DQ, codes.xml:1471), not that of the order (segment 8)
-    supply("only on the delivery note",
-           edit((D35, ""), (AAK, "RFF+DQ:LS-1'\n" + dtm("171:20280111:102"))),
-           {DAY: at(None, AMB, (10, DATE, "20280111"))}, NP),
+    # rulings 62 and 77: date of a delivery note (RFF+DQ, codes.xml:1471) or despatch advice (AAK, line 863),
+    # not that of the order (segment 8)
+    *(supply(f"only under RFF {code}",
+             edit((D35, ""), (AAK, f"RFF+{code}:LS-1'\n" + dtm("171:20280111:102"))),
+             {DAY: at(None, AMB, (10, DATE, "20280111"))}, NP) for code in ("DQ", "AAK")),
+    supply("35 beside the despatch advice", edit(after(AAK, dtm("171:20280111:102"))),
+           {DAY: at("2028-01-12", DIFF, (5, DATE, "20280112"))}, OK, warned=(11,)),
     # no ruling lets a promised date stand for the supply
     supply("only a promised date", header("69:20280111:102"), {DAY: absent(MISS)}, NE, warned=(5,)),
     # ruling 53; without the date the first note is segment 6
@@ -119,6 +122,13 @@ TO = at("2028-01-31", DIFF, (6, DATE, "20280131"))
            {START: absent(MISS), END: at("2028-01-31", DIFF, (5, DATE, "20280131"))}, NE),
     supply("a month", header("167:202801:610", "168:20280131:102"),
            {START: at(None, AMB, (5, DATE, "202801")), END: TO}, NP),
+    supply("one day", header("167:20280131:102", "168:20280131:102"),
+           {START: at("2028-01-31", DIFF, (5, DATE, "20280131")), END: TO}, OK),
+    # ruling 77. Each term may cite both dates, so the places are not compared
+    supply("ends before it starts", header("167:20280131:102", "168:20280101:102"),
+           {START: absent(CONF), END: absent(CONF)}, NE),
+    supply("263 ends before it starts", header("263:2028013120280101:718"),
+           {t: at(None, CONF, (5, DATE, "2028013120280101")) for t in (START, END)}, NE),
     supply("beside the date", header("35:20280112:102", "167:20280101:102", "168:20280131:102"),
            {DAY: at("2028-01-12", DIFF, (5, DATE, "20280112")),
             START: at("2028-01-01", DIFF, (6, DATE, "20280101")),
@@ -164,6 +174,10 @@ def pair(a: str, b: str, n: int) -> tuple[str, str]:
     supply("two dates on line 1", lines(("35:20280111:102", "35:20280112:102"), *[("35:20280112:102",)] * 2),
            {line(1, "BT-134"): at(None, CONF, (32, DATE, "20280111"), (33, DATE, "20280112")),
             line(2, "BT-135"): at("2028-01-12", DIFF, (41, DATE, "20280112"))}, NE),
+    # ruling 77
+    supply("line 1 ends before it starts",
+           lines(("167:20280112:102", "168:20280111:102"), *[("35:20280112:102",)] * 2),
+           {line(1, "BT-134"): absent(CONF), line(1, "BT-135"): absent(CONF)}, NE),
     supply("a month on line 1", lines(("35:202801:610",), *[("35:20280112:102",)] * 2),
            {line(1, "BT-134"): at(None, AMB, (32, DATE, "202801"))}, NP),
     Case("none, but a date in the header", edit(), {line(1, "BT-134"): absent(), line(1, "BT-135"): absent()},
@@ -213,7 +227,9 @@ def test_prepayment_invoice(case):
 def test_tax_point_code(code):
     data = edit(after(D137, dtm(code)))
     result = run(Case(code, data, {CODE: at(code, DIFF, (5, "C507/2005#1")),
-                                   DAY: at("2028-01-12", DIFF, (6, DATE, "20280112"))}, warned=(5,)))
+                                   DAY: at("2028-01-12", DIFF, (6, DATE, "20280112"))},
+                      {"cash_accounting": (code == "432", NP if code == "432" else OK)},
+                      NP if code == "432" else OK, warned=(5,)))  # ruling 78 for 432
     assert read_ubl(result.ubl)[CODE][0] == code
 
 
@@ -229,7 +245,7 @@ def test_tax_point_code_unclear(case):
     run(case)
 
 
-# --- § 14(4) no. 6a UStG, LEGAL.md cash_accounting: from 1 January 2028, if the file says so
+# --- § 14(4) no. 6a UStG, LEGAL.md cash_accounting: from 1 January 2028, if the file says so (rulings 49, 78)
 RECEIPTS = ftx("Versteuerung nach vereinnahmten Entgelten")
 
 
@@ -237,6 +253,15 @@ RECEIPTS = ftx("Versteuerung nach vereinnahmten Entgelten")
     Case("2028", edit(after(NOTE, RECEIPTS)), checks={"cash_accounting": (True, OK)}, verdict=OK),
     Case("2027", edit(after(NOTE, RECEIPTS), (D137, dtm("137:20271231:102")), (D35, dtm("35:20271220:102"))),
          checks={"cash_accounting": (False, OK)}, verdict=OK),
+    *(Case(f"unclear: {text}", edit(after(NOTE, ftx(text))), checks={"cash_accounting": (True, NP)},
+           verdict=NP)
+      for text in ("Keine Versteuerung nach vereinnahmten Entgelten",
+                   "Versteuerung nach vereinnahmten Entgelten erst ab 2029")),
+    Case("432 with the note", edit(after(D137, dtm("432")), after(NOTE, RECEIPTS)),
+         {CODE: at("432", DIFF, (5, "C507/2005#1"))}, {"cash_accounting": (True, OK)}, OK),
+    *(Case(f"432 on {day}", edit((D137, dtm(f"137:{day}:102", "432")), (D35, dtm("35:20271220:102"))),
+           {CODE: at("432", DIFF, (5, "C507/2005#1"))}, {"cash_accounting": (applies, result)}, result)
+      for day, applies, result in (("20271231", False, OK), ("20280101", True, NP))),
     Case("not said", edit(), checks={"cash_accounting": (False, OK)}, verdict=OK),
 ])
 def test_taxation_on_receipts(case):

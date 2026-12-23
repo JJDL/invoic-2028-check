@@ -70,9 +70,7 @@ class Case:
 
 
 def at(target, status, *places) -> tuple:
-    """target: text, None, or a compiled pattern where no ruling fixes the separator of joined parts.
-
-    place: (segment, element) when the raw text is the target, else (segment, element, raw); raw None: not
+    """place: (segment, element) when the raw text is the target, else (segment, element, raw); raw None: not
     comparable (undecodable byte).
     """
     return target, status, [p if len(p) == 3 else (*p, target) for p in places]
@@ -82,8 +80,8 @@ def absent(status=NA) -> tuple:
     return at(None, status)
 
 
-def joined(*parts: str) -> re.Pattern:
-    return re.compile(r"[ ,;/\n-]*".join(map(re.escape, parts)))
+def joined(*parts: str) -> str:
+    return " ".join(parts)  # ruling 79: one blank
 
 
 def params(cases: list[Case]):
@@ -103,8 +101,7 @@ def run(case: Case):
         if f is None:
             wrong.append(f"{path}: no finding")
             continue
-        fits = target.fullmatch(f.target or "") if isinstance(target, re.Pattern) else f.target == target
-        if not fits:
+        if f.target != target:
             wrong.append(f"{path}: target {f.target!r}, expected {target!r}")
         if f.status not in (status if isinstance(status, set) else {status}):
             wrong.append(f"{path}: {f.status}, expected {status}")
@@ -228,6 +225,8 @@ def party_cases(p: Party) -> list[Case]:
         # ruling 4: C819 is 3229, 1131, 3055, 3228 as in D.14B; ruling 67: the region is read
         case("region", p.nad(region=":::Erfundenland"),
              dict(region=at("Erfundenland", ONE, (n, "C819/3228#1"))), OK),
+        # ruling 79
+        case("region as a code", p.nad(region="BY"), dict(region=at("BY", DIFF, (n, "C819/3229#1"))), OK),
         # ruling 30: optional terms that are not in the file
         case("no optional part", p.line, dict(trade=absent(), street2=absent(), street3=absent(),
                                               region=absent()), OK, attrs={icd: {"scheme": "0088"}}),

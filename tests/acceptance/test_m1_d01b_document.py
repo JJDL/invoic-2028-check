@@ -55,6 +55,7 @@ def bgm(new: str) -> bytes:
     Case("second number", bgm("BGM+380+RE-1+9'\nBGM+380+RE-2+9'"),
          {"BT-1": at(None, CONF, (3, NUMBER, "RE-1"), (4, NUMBER, "RE-2")),
           "BT-3": at("380", ONE, (3, TYPE), (4, TYPE))}, {"invoice_number": NE}, NE),
+    # ruling 80: the identical twin directly behind it casts no doubt on the dates that follow
     Case("same number twice", bgm("BGM+380+RE-1+9'\nBGM+380+RE-1+9'"),
          {"BT-1": at("RE-1", ONE, (3, NUMBER), (4, NUMBER))}, {"invoice_number": OK}, OK),
     # ruling 33
@@ -71,7 +72,7 @@ def test_invoice_number(case):
 
 # --- BT-2, codes.xml:2011; formats codes.xml:2763-2839. 17 January 2028 is day 017; ruling 34 for the
 # century.
-# Format 103 (codes.xml:2770) is left out: "first week of January" is unclear for 2028 (1 January: Saturday).
+# Ruling 75: every format that names one day; a time or time zone is left out with a note.
 @pytest.mark.parametrize("raw, code, day", [
     ("170128", "2", "2028-01-17"), ("030428", "2", "2028-04-03"),
     ("011728", "3", "2028-01-17"), ("030428", "3", "2028-03-04"),
@@ -92,11 +93,12 @@ def test_every_format_that_names_a_day(raw, code, day):
 @pytest.mark.parametrize("raw, code", [
     ("0117", "106"), ("017", "107"), ("202801", "610"), ("2028", "602"), ("202803", "616"), ("0915", "401"),
     ("2028010120280131", "718"),  # a period
+    ("28031", "103"),  # ruling 75: no source defines the week count
     ("20280117", ""),  # no format code: nothing says how to read it
     ("20280230", "102"), ("20281701", "102"), ("280117", "102"), ("Januar", "102"),  # no such day
 ])
 def test_a_value_that_names_no_day_is_ambiguous(raw, code):
-    """MAPPING.md, BT-2: other formats are ambiguous."""
+    """Ruling 75; MAPPING.md, BT-2: other formats are ambiguous."""
     data = edit((D137, f"DTM+137:{raw}{':' + code if code else ''}'\n"))
     run(Case("x", data, {"BT-2": at(None, AMB, (4, DATE, raw))}, {"issue_date": NP}, NP))
 
@@ -109,6 +111,12 @@ def test_a_value_that_names_no_day_is_ambiguous(raw, code):
     Case("same day in two formats", edit(after(D137, "DTM+137:280117:101'\n")),
          {"BT-2": at("2028-01-17", DIFF, (4, DATE, "20280117"), (5, DATE, "280117"))}, {"issue_date": OK},
          OK),
+    # ruling 77: DTM 3 (codes.xml:1887) with a date is only a possible issue date; it is no BT-8 either
+    Case("only DTM 3", edit((D137, "DTM+3:20280117:102'\n")),
+         {"BT-2": at(None, AMB, (4, DATE, "20280117")), "BT-8": absent()}, {"issue_date": NP}, NP),
+    Case("DTM 3 beside it", edit(after(D137, "DTM+3:20280116:102'\n")),
+         {"BT-2": at("2028-01-17", DIFF, (4, DATE, "20280117")), "BT-8": absent()}, {"issue_date": OK}, OK,
+         warned=(5,)),
     # invoic.xml:20: this DTM belongs to the despatch advice, not to the invoice
     Case("date under a reference", edit((D137, ""), after(AAK, D137)), {"BT-2": absent(MISS)},
          {"issue_date": NE}, NE, warned=(10,)),
@@ -133,11 +141,11 @@ def test_type_codes(code, self_billing):
     # ruling 58: not in list 1001 (codes.xml:3-851), but still to be seen in the report
     Case("letters", bgm("BGM+RG+RE-1+9'"), {"BT-3": at(None, AMB, (3, TYPE, "RG")),
                                            "BT-1": at("RE-1", ONE, (3, NUMBER))}),
-    # not in LEGAL.md, but mandatory in EN 16931 (BR-04): whether that is "missing" (ruling 30) is not decided
+    # ruling 74
     Case("missing", bgm("BGM++RE-1+9'"),
-         {"BT-3": at(None, {MISS, NA}), "BT-1": at("RE-1", ONE, (3, NUMBER))}),
+         {"BT-3": absent(MISS), "BT-1": at("RE-1", ONE, (3, NUMBER))}),
     # 1000 (segments.xml:160) is a name in plain text, no code
-    Case("only a name", bgm("BGM+:::Rechnung+RE-1+9'"), {"BT-3": at(None, {MISS, FREE, NA})}),
+    Case("only a name", bgm("BGM+:::Rechnung+RE-1+9'"), {"BT-3": at(None, {MISS, FREE})}),
     Case("invoice and credit note", bgm("BGM+380+RE-1+9'\nBGM+381+RE-1+9'"),
          {"BT-3": at(None, CONF, (3, TYPE, "380"), (4, TYPE, "381")),
           "BT-1": at("RE-1", ONE, (3, NUMBER), (4, NUMBER))}),
@@ -146,17 +154,22 @@ def test_unclear_type(case):
     run(case)
 
 
-# --- BT-5, codes.xml:8436. LEGAL.md has no row for the currency, so nothing is said about the verdict here.
+# --- BT-5, codes.xml:8436. Ruling 74: without a clear currency the net and tax amounts need a person,
+# two different invoice currencies are not extractable.
+def amounts(result) -> dict:
+    return dict(checks={"net_per_rate": result, "rate_and_tax": result}, verdict=result, ubl=False)
+
+
 @params([
     Case("other currency", edit((CUX, "CUX+2:CHF:4'\n")), {"BT-5": at("CHF", ONE, (21, CURRENCY))},
          verdict=OK),
-    Case("no group", edit((CUX, "")), {"BT-5": absent(MISS)}, ubl=False),  # invoic.xml:54, optional
-    Case("no code", edit((CUX, "CUX+2'\n")), {"BT-5": absent(MISS)}, ubl=False),
+    Case("no group", edit((CUX, "")), {"BT-5": absent(MISS)}, **amounts(NP)),  # invoic.xml:54, optional
+    Case("no code", edit((CUX, "CUX+2'\n")), {"BT-5": absent(MISS)}, **amounts(NP)),
     # codes.xml:8437, 8440: a target or information currency is not the currency of the amounts
     Case("only a target currency", edit((CUX, "CUX+3:USD:4'\n")), {"BT-5": absent(MISS)}, warned=(21,),
-         ubl=False),
+         **amounts(NP)),
     Case("only an information currency", edit((CUX, "CUX+6:USD:4'\n")), {"BT-5": absent(MISS)}, warned=(21,),
-         ubl=False),
+         **amounts(NP)),
     Case("with a target currency", edit((CUX, "CUX+2:EUR:4+3:USD:4'\n")),
          {"BT-5": at("EUR", ONE, (21, CURRENCY))},
          verdict=OK, warned=(21,)),
@@ -164,12 +177,12 @@ def test_unclear_type(case):
     Case("with an information currency", edit(after(CUX, "CUX+6:USD:4'\n")),
          {"BT-5": at("EUR", ONE, (21, CURRENCY)), "BT-6": absent()}, verdict=OK, warned=(22,)),
     Case("two currencies", edit(after(CUX, "CUX+2:USD:4'\n")),
-         {"BT-5": at(None, CONF, (21, CURRENCY, "EUR"), (22, CURRENCY, "USD"))}, ubl=False),
+         {"BT-5": at(None, CONF, (21, CURRENCY, "EUR"), (22, CURRENCY, "USD"))}, **amounts(NE)),
     Case("same currency twice", edit(after(CUX, CUX)),
          {"BT-5": at("EUR", ONE, (21, CURRENCY), (22, CURRENCY))},
          verdict=OK),
     Case("line break", edit((CUX, "CUX+2:E\nR:4'\n")), {"BT-5": at(None, AMB, (21, CURRENCY, "E\nR"))},
-         ubl=False),
+         **amounts(NP)),
 ])
 def test_currency(case):
     run(case)

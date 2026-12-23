@@ -223,6 +223,16 @@ def test_no_line_and_no_breakdown():
     assert checks["net_per_rate"].result is NE and "several tax rates" in checks["net_per_rate"].reason
 
 
+def test_a_rate_of_the_lines_that_the_breakdown_lacks():
+    checks, _ = run(invoice(drop=["BG-23[2]"]))
+    for key in ("net_per_rate", "rate_and_tax"):
+        assert checks[key].result is NE and "7 % rate is missing" in checks[key].reason
+    free = {"BG-25[2]/BT-131": "0.00",
+            "BG-22/BT-106": "200.00", "BG-22/BT-109": "200.00", "BG-22/BT-110": "38.00",
+            "BG-22/BT-112": "238.00"}
+    assert run(invoice(free, drop=["BG-23[2]"]))[1] is OK
+
+
 def test_findings_without_content_do_not_open_a_group():
     inv = invoice(base=ONE_RATE)
     inv.findings += [Finding("BT-116", "BG-23[1]/BT-116", Status.MISSING, note="x"),

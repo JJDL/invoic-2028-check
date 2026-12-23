@@ -47,7 +47,7 @@ def _rows(r: InvoiceResult):
 def _place(source: Source | None) -> dict[str, str]:
     if source is None:
         return {}
-    return {"segment": str(source.segment), "element": f"{source.tag} {source.element}", "raw": source.raw}
+    return {"segment": str(source.segment), "element": source.element, "raw": source.raw}
 
 
 def _safe(text: str) -> str:

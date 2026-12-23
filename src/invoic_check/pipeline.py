@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .edifact.tree import Message, parse
 from .legal import TITLES, legal_checks
+from .mapping.engine import map_message
 from .model import Finding, LegalCheck, MappedInvoice, RuleHit, Status, Verdict
 from .rules import RulesError, check_ubl
 from .terms import TERMS, path_pattern
@@ -40,9 +41,10 @@ def _check(message: Message) -> InvoiceResult:
     problems = [str(p) for p in message.problems]
     if message.type != "INVOIC":
         return _unchecked(message, f"This message is of type {message.type or '(none)'}, not INVOIC.")
+    if any(p.code == "unknown_directory" for p in message.problems):
+        return _unchecked(message, f"The tool does not know directory {message.directory or '(none)'}.")
     invoice = None
     try:
-        from .mapping.engine import map_message
         invoice = map_message(message)
         invoice.warnings = list(dict.fromkeys([*problems, *map(str, invoice.warnings)]))
         checks = legal_checks(invoice)

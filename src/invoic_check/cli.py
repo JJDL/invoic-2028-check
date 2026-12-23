@@ -46,14 +46,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _report_names(files: list[Path]) -> list[str]:
-    """The full input name; a repeated one gets a number, so that no report overwrites another."""
+    """The input name without its ending; a repeated one gets a number, so nothing is overwritten."""
     taken = set()
     names = []
     for file in files:
-        name, n = file.name, 1
-        while name.lower() in taken or n > 1 and name.lower() in {f.name.lower() for f in files}:
+        name, n = file.stem, 1
+        while name.lower() in taken or n > 1 and name.lower() in {f.stem.lower() for f in files}:
             n += 1
-            name = f"{file.name}-{n}"
+            name = f"{file.stem}-{n}"
         taken.add(name.lower())
         names.append(name)
     return names

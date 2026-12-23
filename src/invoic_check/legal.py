@@ -165,13 +165,21 @@ class View:
     @cached_property
     def rates(self) -> list[Rate]:
         """The VAT breakdown. Without one, the rates of the lines: a single rate is carried by the totals,
-        with several the paths point to the breakdown that is not there."""
-        if groups := self.each("BG-23"):
+        with several the paths point to the breakdown that is not there. The same goes for a rate that the
+        lines have and the breakdown lacks."""
+        def of_group(n: int, rate: Decimal | None, category: str | None, *paths: str) -> Rate:
+            g = f"BG-23[{n}]"
+            return Rate(category, rate, *paths, f"{g}/BT-116", f"{g}/BT-117", (f"{g}/BT-120", f"{g}/BT-121"))
+
+        if numbers := sorted(self.groups["BG-23"]):
             out = []
-            for g in groups:
-                rate, category = self._rate(f"{g}/BT-119", f"{g}/BT-118")
-                out.append(Rate(category, rate, f"{g}/BT-119", f"{g}/BT-118", f"{g}/BT-116", f"{g}/BT-117",
-                                (f"{g}/BT-120", f"{g}/BT-121")))
+            for n in numbers:
+                paths = f"BG-23[{n}]/BT-119", f"BG-23[{n}]/BT-118"
+                out.append(of_group(n, *self._rate(*paths), *paths))
+            for _, path, rate, category, *paths in self.rated_amounts:
+                known = {r.rate for r in out}
+                if rate is not None and None not in known and rate not in known and self.amount(path) != 0:
+                    out.append(of_group(numbers[-1] + len(out) - len(numbers) + 1, rate, category, *paths))
             return out
         seen = {}
         for _, path, rate, category, rate_path, category_path in self.rated_amounts:

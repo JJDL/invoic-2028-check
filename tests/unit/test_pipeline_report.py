@@ -2,9 +2,7 @@ import csv
 import io
 import json
 import re
-import sys
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 from tests.unit.invoices import invoice
@@ -24,9 +22,7 @@ EVIL = "=cmd|' /C calc'!A0"
 def stub(monkeypatch):
     """Stands in for the mapper, the UBL writer and the official rules."""
     def install(inv=None, mapper=None, writer=None, rules=None):
-        engine = ModuleType("engine")
-        engine.map_message = mapper or (lambda message: inv or invoice())
-        monkeypatch.setitem(sys.modules, "invoic_check.mapping.engine", engine)
+        monkeypatch.setattr(pipeline, "map_message", mapper or (lambda message: inv or invoice()))
         monkeypatch.setattr(pipeline, "to_ubl", writer or (lambda i: b"<Invoice/>"))
         monkeypatch.setattr(pipeline, "check_ubl", rules or (lambda xml: []))
     install()
@@ -91,6 +87,11 @@ def test_other_messages_and_broken_ones_are_not_checked_but_hide_nothing(stub):
     assert html_report(results).count("Verdict: not checked") == 2
     assert len([row for row in rows(results) if "not checked" in row["note"]]) == 2
     assert all(i["rules_error"] for i in json.loads(json_report(results))["invoices"][1:])
+
+
+def test_an_unknown_directory_is_not_checked(stub):
+    r = one(UNB + INVOIC.replace(b"01B", b"99Z") + UNZ)
+    assert r.verdict is None and "D99Z" in r.error
 
 
 def test_a_fault_in_the_checks_is_not_blamed_on_the_directory(stub, monkeypatch):
@@ -164,7 +165,7 @@ def test_cli(stub, tmp_path, capsys):
     good = [str(p) for p in good]
     assert cli.main([*good, *out]) == 0
     assert {p.name for p in (tmp_path / "out").iterdir()} == {
-        f"a.edi{n}.{e}" for n in ("", "-2") for e in ("json", "html", "csv")}
+        f"a{n}.{e}" for n in ("", "-2") for e in ("json", "html", "csv")}
     stdout = capsys.readouterr().out
     assert len(stdout.splitlines()) == 2 and "\x1b" not in stdout and ": extractable" in stdout
     assert cli.main([str(tmp_path / "bad.edi"), str(tmp_path / "none"), *good, *out]) == 2
@@ -175,5 +176,5 @@ def test_cli(stub, tmp_path, capsys):
 
 
 def test_report_names_never_collide():
-    names = cli._report_names([Path(p) for p in ("p/a", "q/A", "a-2", "r/a")])
+    names = cli._report_names([Path(p) for p in ("p/a.edi", "q/A.txt", "a-2.edi", "r/a")])
     assert len({n.lower() for n in names}) == 4

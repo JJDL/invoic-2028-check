@@ -271,7 +271,9 @@ def test_form_of_the_findings():
     assert len(paths) == len(set(paths))
     for f in inv.findings:
         assert f.path.rsplit("/")[-1].split("[")[0] == f.term, f
-        assert (f.target is not None) == (f.status in {Status.ONE_TO_ONE, Status.DIFFERENT_FORM}), f
+        read = {Status.ONE_TO_ONE, Status.DIFFERENT_FORM}
+        with_target = {Status.NOT_APPLICABLE} if f.added_by_tool else read
+        assert (f.target is not None) == (f.status in with_target), f
         assert f.status not in OPEN, f"nothing in the good file is open: {f}"
         assert f.status is Status.ONE_TO_ONE or f.note.strip(), f
     added = {f.path: f.target for f in inv.findings if f.added_by_tool}

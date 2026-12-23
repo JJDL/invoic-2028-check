@@ -59,12 +59,10 @@ class Amounts:
 
     def _total(self, groups: list[Group], name: str) -> tuple[list[Candidate], str]:
         """Candidates and where they were looked for. Older directories lack a code that says net or gross, so
-        a general one counts too (ruling 9); whether the totals add up is for legal.py to say (ruling 32)."""
+        a general one counts too (ruling 9); whether the totals add up is for legal.py to say (ruling 32).
+        The number is unchanged, so it is one_to_one (rulings 5 and 39)."""
         exact, general = self.r.codes[name], self.r.codes[f"{name}_general"]
-        kind = "without VAT" if name == "net_total" else "with VAT"
-        found = inexact(self.read(groups, *general),
-                        f"general amount code, taken as the invoice total {kind}")
-        return self.read(groups, *exact) + found, f"MOA+{'/'.join(exact + general)} after UNS"
+        return self.read(groups, *exact, *general), f"MOA+{'/'.join(exact + general)} after UNS"
 
     def _accounting(self, groups: list[Group], second: list[tuple[Segment, int]]) -> None:
         """BT-6 and BT-111 only make sense together; one without the other is left over and reported."""

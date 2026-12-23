@@ -24,6 +24,5 @@ def test_the_worst_wins(results, expected):
     assert decide([LegalCheck("k", "l", True, r, (), "r") for r in results]) is expected
 
 
-def test_no_checks_is_an_error():
-    with pytest.raises(ValueError):
-        decide([])
+def test_no_checks_needs_a_person():
+    assert decide([]) is Verdict.NEEDS_PERSON  # ruling 41

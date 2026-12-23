@@ -9,7 +9,7 @@ from .model import LegalCheck, Verdict
 def decide(checks: Sequence[LegalCheck]) -> Verdict:
     """The worst result wins: not_extractable, then needs_person, then extractable."""
     if not checks:
-        raise ValueError("no legal checks: a verdict without evidence is not possible")
+        return Verdict.NEEDS_PERSON  # nothing was checked, so nothing was shown
     results = {check.result for check in checks}
     if Verdict.NOT_EXTRACTABLE in results:
         return Verdict.NOT_EXTRACTABLE

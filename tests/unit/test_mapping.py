@@ -37,7 +37,8 @@ def test_a_common_d01b_invoice():
                 "BG-23[1]/BT-119": "19", "BG-25[1]/BG-31/BT-153": "Schraube", "BG-25[1]/BT-130": "PCE"}
     assert {p: inv.value(p) for p in expected} == expected
     assert inv.at("BG-4/BT-29[1]").attrs == {"scheme": "0088"}
-    assert status(inv, "BG-22/BT-112") == status(inv, "BG-4/BT-27") == Status.DIFFERENT_FORM
+    assert status(inv, "BG-4/BT-27") == Status.DIFFERENT_FORM
+    assert status(inv, "BG-22/BT-112") == Status.ONE_TO_ONE  # ruling 39
     assert not [f for f in inv.findings if f.status == Status.MISSING] and inv.warnings == []
 
 

@@ -1,0 +1,17 @@
+$ pytest -n 4 tests/acceptance/test_m1_d01b_seller.py   (tests written before the unit is built; code of 3f3cd2c)
+Wed Dec 23 05:07:05 UTC 2026
+_____________________ test_seller[only a number, agency 9] _____________________
+E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.AMBIGUOUS: 'ambiguous'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>}
+____________________ test_seller[only a number, agency 92] _____________________
+E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.AMBIGUOUS: 'ambiguous'>}
+___________________ test_which_party_is_the_seller[II alone] ___________________
+E   BG-4/BT-27: missing, expected ambiguous
+E   BG-4/BT-27: 11 C080/3036#1 'Musterwerk Büroausstattung GmbH' not in []
+E   BG-4/BT-27: segments of []
+E   check seller_name_address: not_extractable, expected needs_person (The seller's name is missing (not found; looked for C080/3036 of NAD+SE or SU). The seller's street is missing (not found; looked for C059/3042 (street) of NAD+SE or SU). The seller's city is missing (not found; looked for 3164 (
+E   check seller_tax_id: not_extractable, expected needs_person (The seller's VAT ID or tax number is missing.)
+E   verdict not_extractable, expected needs_person; checks [('seller_name_address', 'not_extractable'), ('seller_tax_id', 'not_extractable')]
+FAILED tests/acceptance/test_m1_d01b_seller.py::test_seller[only a number, agency 9]
+FAILED tests/acceptance/test_m1_d01b_seller.py::test_seller[only a number, agency 92]
+FAILED tests/acceptance/test_m1_d01b_seller.py::test_which_party_is_the_seller[II alone]
+3 failed, 24 passed in 3.70s

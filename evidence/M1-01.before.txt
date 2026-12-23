@@ -1,0 +1,110 @@
+$ pytest -n 4 tests/acceptance/test_m1_d01b_document.py   (tests written before the unit is built; code of 3f3cd2c)
+Wed Dec 23 05:07:01 UTC 2026
+___________ test_every_format_that_names_a_day[28017-105-2028-01-17] ___________
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('28017' has the date format '105', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+___________ test_every_format_that_names_a_day[28366-105-2028-12-31] ___________
+E   BT-2: target None, expected '2028-12-31'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('28366' has the date format '105', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+________ test_every_format_that_names_a_day[2801170915-201-2028-01-17] _________
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('2801170915' has the date format '201', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+_______ test_every_format_that_names_a_day[280117091530-202-2028-01-17] ________
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('280117091530' has the date format '202', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+____ test_every_format_that_names_a_day[202801170915?+0100-205-2028-01-17] _____
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('202801170915+0100' has the date format '205', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+_______ test_every_format_that_names_a_day[2801170915CET-301-2028-01-17] _______
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('2801170915CET' has the date format '301', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+__________ test_every_format_that_names_a_day[03042028-4-2028-04-03] ___________
+E   BT-2: target None, expected '2028-04-03'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('03042028' has the date format '4', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+___________ test_every_format_that_names_a_day[011728-3-2028-01-17] ____________
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('011728' has the date format '3', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+____________________ test_invoice_number[same number twice] ____________________
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person'), ('supply_date', 'needs_person')]
+________ test_every_format_that_names_a_day[030420280915-5-2028-04-03] _________
+E   BT-2: target None, expected '2028-04-03'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('030420280915' has the date format '5', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+______ test_every_format_that_names_a_day[280117091530CET-302-2028-01-17] ______
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('280117091530CET' has the date format '302', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+___________ test_every_format_that_names_a_day[030428-3-2028-03-04] ____________
+E   BT-2: target None, expected '2028-03-04'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('030428' has the date format '3', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+_____________________ test_invoice_number[only in a text] ______________________
+E   BT-1: missing, expected free_text_only
+E   BT-1: 8 C108/4440#1 'Rechnungsnummer: RE-2028-00417' not in []
+E   BT-1: segments of []
+E   check invoice_number: not_extractable, expected needs_person (The invoice number is missing (not found; looked for BGM 1004).)
+E   verdict not_extractable, expected needs_person; checks [('invoice_number', 'not_extractable')]
+______ test_every_format_that_names_a_day[202801170915CET-303-2028-01-17] ______
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('202801170915CET' has the date format '303', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+_____ test_every_format_that_names_a_day[20280117091530CET-304-2028-01-17] _____
+E   BT-2: target None, expected '2028-01-17'
+E   BT-2: ambiguous, expected different_form
+E   check issue_date: needs_person, expected extractable (The issue date is not clear ('20280117091530CET' has the date format '304', which is not supported).)
+E   verdict needs_person, expected extractable; checks [('issue_date', 'needs_person')]
+_______________________ test_issue_date[only in a text] ________________________
+E   BT-2: missing, expected free_text_only
+E   BT-2: 7 C108/4440#1 'Rechnungsdatum: 17.01.2028' not in []
+E   BT-2: segments of []
+E   check issue_date: not_extractable, expected needs_person (The issue date is missing (not found; looked for DTM+137).)
+E   verdict not_extractable, expected needs_person; checks [('issue_date', 'not_extractable')]
+___________________________ test_currency[no group] ____________________________
+E   BT-5: not_applicable, expected missing
+____________________ test_currency[only a target currency] _____________________
+E   BT-5: not_applicable, expected missing
+____________________________ test_currency[no code] ____________________________
+E   BT-5: not_applicable, expected missing
+_________________ test_currency[only an information currency] __________________
+E   BT-5: not_applicable, expected missing
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[28017-105-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[28366-105-2028-12-31]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[2801170915-201-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[280117091530-202-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[202801170915?+0100-205-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[2801170915CET-301-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[03042028-4-2028-04-03]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[011728-3-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_invoice_number[same number twice]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[030420280915-5-2028-04-03]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[280117091530CET-302-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[030428-3-2028-03-04]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_invoice_number[only in a text]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[202801170915CET-303-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_every_format_that_names_a_day[20280117091530CET-304-2028-01-17]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_issue_date[only in a text]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[no group] - A...
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[only a target currency]
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[no code] - As...
+FAILED tests/acceptance/test_m1_d01b_document.py::test_currency[only an information currency]
+20 failed, 57 passed in 4.41s

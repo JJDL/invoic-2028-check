@@ -1,0 +1,39 @@
+$ pytest -n 4 tests/acceptance/test_m1_d01b_tax_ids.py   (tests written before the unit is built; code of 3f3cd2c)
+Wed Dec 23 05:07:12 UTC 2026
+__________________ test_seller_tax_numbers[VAT ID in a text] ___________________
+E   BG-4/BT-31: missing, expected free_text_only
+E   BG-4/BT-31: 8 C108/4440#1 'USt-IdNr. DE000012342' not in []
+E   BG-4/BT-31: segments of []
+E   check seller_tax_id: not_extractable, expected needs_person (The seller's VAT ID or tax number is missing. The company register number does not replace it.)
+E   verdict not_extractable, expected needs_person; checks [('seller_tax_id', 'not_extractable')]
+________________ test_seller_tax_numbers[tax number in a text] _________________
+E   BG-4/BT-32: missing, expected free_text_only
+E   BG-4/BT-32: 8 C108/4440#1 'Steuernummer 12/345/67890' not in []
+E   BG-4/BT-32: segments of []
+E   check seller_tax_id: not_extractable, expected needs_person (The seller's VAT ID or tax number is missing. The company register number does not replace it.)
+E   verdict not_extractable, expected needs_person; checks [('seller_tax_id', 'not_extractable')]
+________________ test_a_number_of_unknown_kind_needs_a_person[] ________________
+E   assert False
+E    +  where False = any(<generator object test_a_number_of_unknown_kind_needs_a_person.<locals>.<genexpr> at 0x7febf5e3f790>)
+_____________________ test_register_numbers[BG-4/BT-30 GN] _____________________
+E   BG-4/BT-30: one_to_one, expected different_form
+E   no warning names segment 14
+______________ test_a_number_of_unknown_kind_needs_a_person[ZZZ] _______________
+E   assert False
+E    +  where False = any(<generator object test_a_number_of_unknown_kind_needs_a_person.<locals>.<genexpr> at 0x7f2d7463f790>)
+_____________________ test_register_numbers[BG-7/BT-47 GN] _____________________
+E   BG-7/BT-47: one_to_one, expected different_form
+E   no warning names segment 20
+____________ test_buyer_vat_id_in_an_intra_eu_supply[ID in a text] _____________
+E   BG-7/BT-48: missing, expected free_text_only
+E   BG-7/BT-48: 9 C108/4440#1 'USt-IdNr. des Kunden: FR00000056787' not in []
+E   BG-7/BT-48: segments of []
+E   verdict not_extractable, expected needs_person; checks [('intra_eu_supply', 'not_extractable')]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_seller_tax_numbers[VAT ID in a text]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_seller_tax_numbers[tax number in a text]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_a_number_of_unknown_kind_needs_a_person[]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_register_numbers[BG-4/BT-30 GN]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_a_number_of_unknown_kind_needs_a_person[ZZZ]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_register_numbers[BG-7/BT-47 GN]
+FAILED tests/acceptance/test_m1_d01b_tax_ids.py::test_buyer_vat_id_in_an_intra_eu_supply[ID in a text]
+7 failed, 33 passed in 3.57s

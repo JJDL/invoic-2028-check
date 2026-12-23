@@ -1,0 +1,60 @@
+$ pytest -n 4 tests/acceptance/test_m1_d01b_supply_date.py   (tests written before the unit is built; code of 3f3cd2c)
+Wed Dec 23 05:07:16 UTC 2026
+_________________________ test_delivery_date[only 50] __________________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 5 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply is missing.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+___________________ test_delivery_date[despatch and receipt] ___________________
+E   BG-13/BT-72: 6 C507/2380#1 '20280112' not in [(5, 'C507/2380#1', '20280111')]
+E   BG-13/BT-72: segments of [(5, 'C507/2380#1', '20280111')]
+________________ test_delivery_date[only on the delivery note] _________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 10 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply is missing.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+__________________________ test_delivery_date[only 1] __________________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 5 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply is missing.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+______________________ test_delivery_date[only in a text] ______________________
+E   BG-13/BT-72: missing, expected free_text_only
+E   BG-13/BT-72: 7 C108/4440#1 'Lieferdatum: 12.01.2028' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply is missing.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+_________________________ test_delivery_date[only 17] __________________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 5 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply is missing.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+______________________ test_line_period[no end on line 3] ______________________
+E   BG-25[3]/BG-26/BT-135: no finding
+____________________________ test_tax_point_code[3] ____________________________
+E   BT-8: one_to_one, expected different_form
+E   no warning names segment 5
+___________________________ test_tax_point_code[35] ____________________________
+E   BT-8: one_to_one, expected different_form
+E   no warning names segment 5
+___________________________ test_tax_point_code[432] ___________________________
+E   BT-8: one_to_one, expected different_form
+E   no warning names segment 5
+_____________ test_tax_point_code_unclear[35 without a date only] ______________
+E   BT-8: one_to_one, expected different_form
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only 50]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[despatch and receipt]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only on the delivery note]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only 1]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only in a text]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only 17]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_line_period[no end on line 3]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code[3]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code[35]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code[432]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code_unclear[35 without a date only]
+11 failed, 42 passed in 3.20s

@@ -1,0 +1,9 @@
+$ pytest -n 4 tests/acceptance/test_m1_d01b_buyer.py   (tests written before the unit is built; code of 3f3cd2c)
+Wed Dec 23 05:07:09 UTC 2026
+_____________________ test_buyer[only a number, agency 9] ______________________
+E   BG-7/BG-8/BT-55: not_applicable, expected {<Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.MISSING: 'missing'>, <Status.AMBIGUOUS: 'ambiguous'>}
+_____________________ test_buyer[only a number, agency 92] _____________________
+E   BG-7/BG-8/BT-55: not_applicable, expected {<Status.MISSING: 'missing'>, <Status.AMBIGUOUS: 'ambiguous'>, <Status.FREE_TEXT_ONLY: 'free_text_only'>}
+FAILED tests/acceptance/test_m1_d01b_buyer.py::test_buyer[only a number, agency 9]
+FAILED tests/acceptance/test_m1_d01b_buyer.py::test_buyer[only a number, agency 92]
+2 failed, 24 passed in 3.04s

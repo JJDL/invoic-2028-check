@@ -349,9 +349,9 @@ def _check_envelope(ic: Interchange) -> None:
     def problem(code: str, text: str, seg: RawSegment) -> None:
         ic.problems.append(Problem(code, text, seg.index, seg.offset))
 
-    def compare(seg: RawSegment, count: int, unit: str, head: RawSegment | None, ref: int) -> None:
+    def compare(seg: RawSegment, count: int, unit: str, head: RawSegment | None, ref: int, also=None) -> None:
         said = part(seg, 0)
-        if not (said.isascii() and said.isdigit()) or int(said[:18]) != count:
+        if not (said.isascii() and said.isdigit()) or int(said[:18]) not in (count, also):
             problem("count", f"{seg.tag} says {said or 'nothing'} but there are {count} {unit}", seg)
         if head and part(seg, 1) != part(head, ref):
             problem("reference", f"{seg.tag} reference {part(seg, 1)!r} differs from {head.tag} "
@@ -359,14 +359,14 @@ def _check_envelope(ic: Interchange) -> None:
 
     start: int | None = None
     group: RawSegment | None = None
-    groups = units = in_group = 0
+    groups = units = in_group = messages = 0
     for i, seg in enumerate(segments):
         if start is not None and (seg.tag == "UNH" or seg.tag in ENVELOPE):
             ic.messages.append((start, i))
             problem("no_unt", "the message has no UNT segment", segments[i - 1])
             start = None
         if seg.tag == "UNH":
-            start, units, in_group = i, units + 1, in_group + 1
+            start, units, in_group, messages = i, units + 1, in_group + 1, messages + 1
         elif seg.tag == "UNO":
             units, in_group = units + 1, in_group + 1
         elif seg.tag == "UNP" and (i == 0 or segments[i - 1].tag != "UNO"):
@@ -384,7 +384,10 @@ def _check_envelope(ic: Interchange) -> None:
             group = None
         elif seg.tag == "UNZ":
             unb = segments[0] if segments[0].tag == "UNB" else None
-            compare(seg, groups or units, "groups" if groups else "messages and packages", unb, 4)
+            if groups:
+                compare(seg, groups, "groups", unb, 4)
+            else:   # ruling 71: the official samples leave the packages out of the count
+                compare(seg, units, "messages and packages", unb, 4, also=messages)
         elif start is None and seg.tag not in ENVELOPE:
             problem("outside_message", f"segment {seg.tag!r} stands outside any message", seg)
     last = segments[-1]

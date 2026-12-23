@@ -21,6 +21,7 @@ from tests.acceptance.test_m0_d01b import (
 )
 
 from invoic_check.model import Status
+from invoic_check.paths import vendor_dir
 
 NOTE = "FTX+AAI+++Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.'\n"
 BUYER_ID = "RFF+VA:DE000056787'\n"
@@ -213,6 +214,19 @@ def test_a_damaged_envelope_never_passes(old, new):
     text = good().decode("latin-1")
     assert text.count(old) == 1
     assert check(text.replace(old, new).encode("latin-1")).verdict is NP
+
+
+@pytest.mark.parametrize("stated, verdict", [(1, OK), (2, OK), (3, NP), (0, NP)])
+def test_unz_may_count_an_attachment_or_not(stated, verdict):
+    """Ruling 71: one message and one object. The official samples 2 and 5 count only the message."""
+    data = good().replace(b"UNZ+1+", b"UNO+P1+1:D1+13:text/plain+3'abcUNP+3+P1'\nUNZ+%d+" % stated)
+    assert check(data).verdict is verdict
+
+
+@pytest.mark.parametrize("n", [2, 5])
+def test_official_samples_with_an_object_are_complete(n):
+    path = vendor_dir() / f"en16931/edifact/examples/EDIFACT_EXAMPLE{n}.TXT"
+    assert "file_complete" not in checks_by_key(check(path))
 
 
 # --- rulings 54 to 56

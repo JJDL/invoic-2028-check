@@ -62,7 +62,7 @@ def test_tree_agrees_with_official_xml(n):
     for line in breaks:
         txt, xml = line.removeprefix("FTX C108[1]/4440#1: TXT ").split(" XML ")
         assert txt.replace("\\n", "") == xml
-    allowed = {"reference"} | ({"count"} if n in (2, 5) else set()) | ({"undecodable"} if n == 8 else set())
+    allowed = {"reference"} | ({"undecodable"} if n == 8 else set())
     allowed |= {"line_break"} if n in LINE_BREAKS else set()
     assert set(codes(msg)) == allowed
     assert [(o.reference, o.length) for o in msg.objects] == ([("P1", 104)] if n in (2, 5) else [])

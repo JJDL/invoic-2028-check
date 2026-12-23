@@ -14,6 +14,25 @@ from decimal import ROUND_HALF_UP, Decimal
 from functools import cached_property
 
 from .model import PASSING, Finding, LegalCheck, MappedInvoice, Status, Verdict
+from .wording import (
+    CASH,
+    EXEMPT,
+    EXPORT,
+    INTRA_EU,
+    LAST_BUYER,
+    LIMIT,
+    MARGIN,
+    REDUCTION,
+    REVERSE,
+    SELF_BILLING,
+    TRIANGLE,
+    Reading,
+    names_supply_date,
+    names_tax_number,
+    normal,
+    read,
+    read_code,
+)
 
 TOLERANCE = Decimal("0.02")          # ruling 12: up to here a difference is rounding
 OFFICIAL_TAX_LIMIT = Decimal("1")    # BR-CO-17 and BR-S-09 accept a tax difference below 1.00
@@ -44,28 +63,15 @@ _NUMBER = re.compile(r"-?\d+(\.\d+)?")
 _AMOUNTS = frozenset("BT-92 BT-96 BT-99 BT-103 BT-107 BT-108 BT-109 BT-110 BT-116 BT-117 BT-119 BT-129 "
                      "BT-131 BT-136 BT-152".split())
 _DATES = frozenset("BT-2 BT-7 BT-72 BT-73 BT-74 BT-134 BT-135".split())
-_TEXTS = frozenset("BT-20 BT-22 BT-120 BT-121 BT-127".split())
+_NOTES = frozenset("BT-20 BT-22 BT-127".split())
+TEXTS = _NOTES | {"BT-120", "BT-153", "BT-154"}     # where a person may have written a detail in words
 _NOT_TAXED = frozenset("E AE K G O Z".split())
-_REVERSE = frozenset({"AE", "B"})
+_OWN = {"AE": REVERSE, "B": REVERSE, "K": INTRA_EU, "G": EXPORT}     # categories with a reason of their own
+_REASONS = frozenset({REVERSE, INTRA_EU, EXPORT, EXEMPT, MARGIN, TRIANGLE})     # why a supply carries no tax
 _SELF_BILLED = frozenset({"389", "261"})
 _PREPAYMENT = "386"
-
-
-def _law(number: str) -> str:
-    """The paragraph sign does not exist in the EDIFACT character set UNOA, so "13b UStG" counts too."""
-    return rf"(§+|\bpar(agra(ph|f))?\.?) ?{number}\b|\b{number}\b.{{0,30}}ustg"
-
-
-_REVERSE_TEXT = rf"steuerschuldner|reverse.?charge|{_law('13 ?b')}|vatex-eu-ae|autoliquidation"
-_INTRA_EU_TEXT = r"innergemeinschaftliche[nr]? lieferung|intra.?community (supply|delivery)|vatex-eu-ic"
-_MARGIN_TEXT = rf"differenzbesteuer|margin scheme|sonderregelung|{_law('25( ?a)?(?! ?b)')}|vatex-eu-[dfij]\b"
-_TRIANGLE_TEXT = rf"dreiecksgesch|triangular|{_law('25 ?b')}"
-_EXEMPT_TEXT = (r"steuerfrei|steuerbefrei|befreit|exempt|kleinunternehmer|ausfuhr|nicht (umsatz)?steuerbar|"
-                rf"\b(4|19)\b.{{0,30}}ustg|{_INTRA_EU_TEXT}|{_MARGIN_TEXT}|{_TRIANGLE_TEXT}")
-_REDUCTION_TEXT = (r"skonto|rabatt|bonus|\bboni\b|nachlass|minderung|r(ü|ue)ckverg(ü|ue)tung|(?<!ohne )abzug|"
-                   r"discount|rebate|allowance")
-_SELF_BILLING_TEXT = r"\bgutschrift(en|s?verfahren)?\b|self.?bill"
-_CASH_TEXT = r"vereinnahmte[nr]? entgelt|ist-?versteuerung|cash accounting"
+_EU = frozenset("AT BE BG CY CZ DE DK EE EL ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK XI"
+                .split())     # XI: Northern Ireland, for goods
 
 
 @dataclass(frozen=True)
@@ -73,6 +79,18 @@ class Need:
     status: Status
     text: str                 # full sentence for a bookkeeper; "" when all is well
     paths: tuple[str, ...]
+
+
+def _person(text: str, *paths: str) -> Need:
+    return Need(Status.AMBIGUOUS, text, paths)
+
+
+@dataclass(frozen=True)
+class Mention:
+    """A text or code that may give the reason why no tax is charged."""
+    path: str
+    group: str                # the line or the part of the breakdown it stands in; "" in the header
+    said: Reading
 
 
 @dataclass(frozen=True)
@@ -124,17 +142,31 @@ class View:
         """each("BG-25") -> ["BG-25[1]", "BG-25[2]"]"""
         return [f"{group}[{n}]" for n in sorted(self.groups.get(group, ()))]
 
-    def texts(self, pattern: str, terms: Iterable[str] = _TEXTS) -> list[Finding]:
-        """Text findings whose content matches, whether or not the text could be placed."""
-        return [f for f in self.by_path.values() if f.term in terms and any(
-            re.search(pattern, text, re.IGNORECASE) for text in _wordings(f))]
+    def texts(self, matches: Callable[[str], object], terms: Iterable[str] = TEXTS) -> list[str]:
+        """Paths of the texts that match, whether or not the text could be placed."""
+        return [path for path, f in self.by_path.items()
+                if f.term in terms and any(map(matches, _wordings(f)))]
+
+    @cached_property
+    def mentions(self) -> list[Mention]:
+        out = []
+        for path, f in self.by_path.items():
+            group = path.split("/")[0] if path.startswith(("BG-23", "BG-25")) else ""
+            if f.term == "BT-121" and self.value(path):
+                out.append(Mention(path, group, read_code(f.target)))
+            elif f.term in _NOTES or f.term in ("BT-120", "BT-121") and _status(f) is not Status.MISSING:
+                said = [read(text) for text in _wordings(f)]
+                if not self.value(path):    # a text that could not be placed is never clear
+                    said = [Reading(frozenset(), frozenset().union(*(s.clear | s.loose for s in said)), True)]
+                out.append(Mention(path, group, said[0]))
+        return out
 
     # --- one Need from one or several paths
     def need(self, label: str, path: str) -> Need:
         status, found = self.state(path), self.by_path.get(path)
         if status in PASSING:
             return Need(status, "", (path,))
-        says = {Status.MISSING: "is missing", Status.CONFLICTING: "is given with contradictory values",
+        says = {Status.MISSING: "was not found", Status.CONFLICTING: "is given with contradictory values",
                 Status.AMBIGUOUS: "is not clear", Status.FREE_TEXT_ONLY: "stands only in free text"}[status]
         note = f" ({found.note.rstrip('.')})" if found and found.note else ""
         return Need(status, f"{label} {says}{note}.", (path,))
@@ -199,8 +231,16 @@ class View:
         return r.rate != 0 or bool(self.amount(r.tax_path))
 
     @cached_property
-    def reverse_texts(self) -> list[Finding]:
-        return self.texts(_REVERSE_TEXT)
+    def untaxed(self) -> list[Rate]:
+        return [r for r in self.rates if r.rate == 0]
+
+    @cached_property
+    def categories(self) -> set[str | None]:
+        return {r.category for r in self.rates} | {category for *_, category, _, _ in self.rated_amounts}
+
+    def lines_of(self, r: Rate) -> set[str]:
+        return {path.split("/")[0] for _, path, rate, category, *_ in self.rated_amounts
+                if path.startswith("BG-25") and rate == r.rate and category in (None, r.category)}
 
 
 _RANK = {Status.ONE_TO_ONE: 0, Status.DIFFERENT_FORM: 0, Status.NOT_APPLICABLE: 0, Status.FREE_TEXT_ONLY: 1,
@@ -235,7 +275,7 @@ def _choose(label: str, options: list[Need]) -> Need:
     if options[-1].status is Status.CONFLICTING:
         return options[-1]
     if options[0].status is Status.MISSING:
-        return Need(Status.MISSING, f"{label} is missing.", tuple(p for n in options for p in n.paths))
+        return Need(Status.MISSING, f"{label} was not found.", tuple(p for n in options for p in n.paths))
     return options[0]
 
 
@@ -245,8 +285,12 @@ def _all(needs: list[Need]) -> Need:
     return Need(worst.status, worst.text, tuple(p for n in needs for p in n.paths))
 
 
-def _text_needs(v: View, label: str, found: list[Finding]) -> list[Need]:
-    return [v.need(label, f.path) for f in found]
+def _or_text(need: Need, v: View, matches: Callable[[str], object]) -> Need:
+    """Ruling 53: a detail that is not in its place, but that a text seems to name, needs a person."""
+    if need.status is not Status.MISSING or not (found := v.texts(matches)):
+        return need
+    return Need(Status.FREE_TEXT_ONLY, f"{need.text} A free text seems to name it; a person must read it.",
+                (*need.paths, *found))
 
 
 # --- the rows
@@ -259,19 +303,12 @@ def _party(v: View, who: str, group: str, name: str, number: str, address: str, 
     needs += [v.need(f"The {who}'s city", city), v.need(f"The {who}'s post code", code)]
     numbers = [f.path for f in v.by_path.values() if f.term == number and v.value(f.path)]
     if numbers and all(n.status is Status.MISSING for n in needs):
-        return [
-            Need(
-                Status.AMBIGUOUS,
-                f"The {who} is given only by a number (such as a GLN). Name and address are "
-                "not in the file; a person must check whether the number identifies them.",
-                (*numbers, *(p for n in needs for p in n.paths)),
-            )
-        ]
+        return [_person(f"The {who} is given only by a number (such as a GLN). Name and address were not "
+                        "found; a person must check whether the number identifies them.",
+                        *numbers, *(p for n in needs for p in n.paths))]
     land = v.need(f"The {who}'s country", country)
     if land.status is Status.MISSING:
-        land = Need(
-            Status.AMBIGUOUS, f"The {who}'s country is not stated; a person must confirm it.", land.paths
-        )
+        land = _person(f"The {who}'s country was not found; a person must confirm it.", *land.paths)
     return [*needs, land]
 
 
@@ -285,6 +322,7 @@ def _buyer(v: View) -> list[Need]:
 
 def _seller_tax_id(v: View) -> list[Need]:
     need = v.one_of("The seller's VAT ID or tax number", ("BG-4/BT-31", "BG-4/BT-32"))
+    need = _or_text(need, v, lambda text: names_tax_number(text.replace(v.value("BG-7/BT-48") or "\0", " ")))
     if need.status is Status.MISSING and v.value("BG-4/BT-30"):
         need = Need(need.status, f"{need.text} The company register number does not replace it.", need.paths)
     return [need]
@@ -293,24 +331,19 @@ def _seller_tax_id(v: View) -> list[Need]:
 def _quantity(v: View) -> list[Need]:
     lines = v.each("BG-25")
     if not lines:
-        return [Need(Status.MISSING, "The invoice has no line with a quantity and a description.",
+        return [Need(Status.MISSING, "No invoice line with a quantity and a description was found.",
                      ("BG-25[1]/BT-129", "BG-25[1]/BT-130", "BG-25[1]/BG-31/BT-153"))]
     needs = []
     for g in lines:
         where = f"Line {g[6:-1]}: the"
         quantity, unit = v.need(f"{where} quantity", f"{g}/BT-129"), v.need(f"{where} unit", f"{g}/BT-130")
         if unit.status is Status.MISSING:
-            unit = Need(
-                Status.AMBIGUOUS,
-                f"{where} quantity has no unit, so it is not clear what is counted.",
-                unit.paths,
-            )
+            unit = _person(f"{where} quantity has no unit, so it is not clear what is counted.", *unit.paths)
         item = v.need(f"{where} description", f"{g}/BG-31/BT-153")
         numbers = [p for p in (f"{g}/BG-31/BT-155", f"{g}/BG-31/BT-156", f"{g}/BG-31/BT-157") if v.value(p)]
         name = v.value(item.paths[0])
         if numbers and (item.status is Status.MISSING or name in [v.value(p) for p in numbers]):
-            item = Need(Status.AMBIGUOUS, f"{where} item is described only by an article number.",
-                        (*item.paths, *numbers))
+            item = _person(f"{where} item is described only by an article number.", *item.paths, *numbers)
         needs += [quantity, unit, item]
     return needs
 
@@ -331,7 +364,7 @@ def _supply_date(v: View) -> list[Need] | str:
     need = _choose(label, options)
     if need.status is Status.MISSING and any(n.status is not Status.MISSING for line in lines for n in line):
         need = Need(need.status, f"{need.text} Only some lines have a complete period.", need.paths)
-    return [need]
+    return [_or_text(need, v, names_supply_date)]
 
 
 def _receipt_date(v: View) -> list[Need] | str:
@@ -339,16 +372,17 @@ def _receipt_date(v: View) -> list[Need] | str:
         return "Only for prepayment invoices (type 386)."
     if v.state("BT-7") is Status.MISSING:
         return (
-            "The file states no date of receipt for the prepayment. The law asks for it only if the date is "
+            "No date of receipt was found for the prepayment. The law asks for it only if the date is "
             "already known; the file cannot show that."
         )
     return [v.need("The date on which the prepayment was received", "BT-7")]
 
 
 def _cash_accounting(v: View) -> list[Need] | str:
-    found, issued = v.texts(_CASH_TEXT), v.value("BT-2")
-    if found and issued and issued >= CASH_ACCOUNTING_FROM:
-        return _text_needs(v, "The cash accounting note", found)
+    issued = v.value("BT-2")
+    if issued is None or issued >= CASH_ACCOUNTING_FROM:
+        if need := _worded(v, CASH, "a cash accounting note"):
+            return [need]
     return (
         "Needed from 1 January 2028 if the supplier pays VAT on receipts (cash accounting). The file cannot "
         "show whether that is so; ask the supplier."
@@ -445,23 +479,24 @@ def _sum(amounts: Iterable[Decimal | None]) -> Decimal | None:
 
 
 def _reductions(v: View) -> list[Need] | str:
-    needs = []
-    line_groups = [a for g in v.each("BG-25") for a in v.each(f"{g}/BG-27")]
-    for g, amount, reason, code in ([(g, "BT-92", "BT-97", "BT-98") for g in v.each("BG-20")]
-                                    + [(g, "BT-136", "BT-139", "BT-140") for g in line_groups]):
-        where = f"Reduction {g}: the"
-        needs += [v.need(f"{where} amount", f"{g}/{amount}"),
-                  v.one_of(f"{where} reason", (f"{g}/{reason}", f"{g}/{code}"))]
-    needs += _text_needs(v, "The payment terms with a discount", v.texts(_REDUCTION_TEXT + "|%", {"BT-20"}))
-    needs += _text_needs(v, "The note on a reduction", v.texts(_REDUCTION_TEXT, {"BT-22"}))
-    return needs or "The file contains no allowance, no discount terms and no note on a reduction."
+    """Ruling 54: the amount counts, the reason is no VAT detail."""
+    lines = [a for g in v.each("BG-25") for a in v.each(f"{g}/BG-27")]
+    needs = [v.need(f"The amount of allowance {g[6:-1]}", f"{g}/BT-92") for g in v.each("BG-20")]
+    needs += [v.need(f"The amount of an allowance in line {g[6:g.index(']')]}", f"{g}/BT-136") for g in lines]
+    reasons = [f"{g}/BT-97" for g in v.each("BG-20")] + [f"{a}/BT-139" for a in lines]
+    needs += [v.need("The reason", path) for path in reasons if v.value(path)]      # shown, never decisive
+    found = v.texts(lambda text: REDUCTION.search(normal(text)), {"BT-20", "BT-22"})
+    needs += [v.need("The text on a discount or another reduction", path) for path in found]
+    if v.state("BT-20") not in (*PASSING, Status.MISSING) and "BT-20" not in found:     # ruling 50
+        needs.append(_person("The payment terms are not clear, so they may hide a discount.", "BT-20"))
+    return needs or "Looked for allowances and for words such as Skonto, Rabatt or discount; not found."
 
 
 def _rate_and_tax(v: View) -> list[Need] | str:
     taxed = [r for r in v.rates if v.taxed(r)]
     total = v.amount("BG-22/BT-110")
     if not taxed and not total:
-        return "The file shows no supply with a tax rate above 0 %."
+        return "Looked for a tax rate above 0 % and for a tax amount; not found."
     needs = [v.need("The total tax amount", "BG-22/BT-110")]
     for r in taxed:
         if r.rate is None or v.state(r.rate_path) is not Status.MISSING:    # else the category implies 0 %
@@ -479,7 +514,7 @@ def _rate_and_tax(v: View) -> list[Need] | str:
         if None not in known and abs(sum(known) - total) > TOLERANCE:
             needs.append(
                 Need(
-                    Status.AMBIGUOUS,
+                    Status.CONFLICTING,
                     f"The tax amounts per rate add up to {sum(known)}, but the total tax is {total}.",
                     (*(r.tax_path for r in v.rates), "BG-22/BT-110"),
                 )
@@ -497,36 +532,80 @@ def _tax_sum(r: Rate, net: Decimal | None, tax: Decimal | None, paths: tuple[str
         return []
     text = f"{net} at {r.rate.normalize():f} % gives {expected} tax, but the file states {tax}"
     if difference < OFFICIAL_TAX_LIMIT:
-        return [
-            Need(
-                Status.AMBIGUOUS,
-                f"{text}. The difference may be rounding per line; a person must check.",
-                paths,
-            )
-        ]
+        return [_person(f"{text}. The difference may be rounding per line; a person must check.", *paths)]
     return [Need(Status.CONFLICTING, f"{text}.", paths)]
 
 
+def _reason(v: View, r: Rate) -> Need:
+    """The note that says why this part of the invoice carries no tax (ruling 49).
+
+    A reason that has a category of its own in this file belongs to that category only. A note in the header
+    cannot settle two parts, and a note in a line settles only its line.
+    """
+    own = _OWN.get(r.category)
+    taken = {_OWN[c] for c in v.categories if c in _OWN} - {own}
+    peers = [x for x in v.untaxed if x is not r and x.category not in _OWN] if own is None else []
+    lines, noted = v.lines_of(r), {}
+    good, weak, loose = [], [], []
+    for m in v.mentions:
+        in_breakdown = m.group.startswith("BG-23")
+        if m.path not in r.note_paths if in_breakdown else m.group and m.group not in lines:
+            continue
+        if v.state(m.path) is Status.CONFLICTING and in_breakdown:
+            return v.need("The note explaining why no tax is charged", m.path)
+        clear, hints = m.said.clear - taken, m.said.loose - taken
+        # a coded reason needs no special words, but nothing in it may cast doubt
+        coded = m.path.endswith("BT-120") and not m.said.clear and not m.said.doubt and own in (None, EXPORT)
+        if coded or (own in clear if own else clear & _REASONS):
+            other = {v.value(p) for x in peers for p in x.note_paths}
+            if peers and (not m.group or v.value(m.path) in other):
+                weak.append(m.path)
+            elif m.group and not in_breakdown:
+                noted[m.group] = m.path
+            else:
+                good.append(m.path)
+        elif hints & ({own, EXEMPT, LIMIT} if own in (INTRA_EU, EXPORT) else {own, LIMIT} if own
+                      else _REASONS | {LIMIT}):
+            loose.append(m.path)
+        elif clear & _REASONS or in_breakdown and not m.said.clear & taken:
+            weak.append(m.path)
+    if noted:
+        (good if noted.keys() == lines else weak).extend(noted.values())
+    if good and not loose:
+        return Need(Status.DIFFERENT_FORM, "", tuple(good))
+    if found := [*good, *weak, *loose]:
+        return _person(f"A text may explain why no tax is charged for {r.name}, but it is not a clear "
+                       "statement for exactly this part of the invoice. A person must read "
+                       "it.", *r.note_paths, *found)
+    return Need(Status.MISSING, f"No note was found that explains why no tax is charged for {r.name}.",
+                r.note_paths)
+
+
+def _worded(v: View, topic: str, what: str, untaxed: bool = False) -> Need | None:
+    """A topic that only the texts bring up: None if none does, passed if all that do are clear."""
+    found = [m for m in v.mentions if topic in m.said.clear | m.said.loose]
+    if not found:
+        return None
+    paths = [m.path for m in found]
+    if any(topic in m.said.loose for m in found):
+        return _person(f"A text may be {what}, but it is not clear. A person must read it.", *paths)
+    free = {g for r in v.untaxed for g in (*v.lines_of(r), r.note_paths[0].split("/")[0])}
+    if untaxed and not (v.untaxed and all(not m.group or m.group in free for m in found)):
+        return _person(f"A text reads like {what}, but the invoice charges tax. A person must check.", *paths)
+    return Need(Status.DIFFERENT_FORM, "", tuple(paths))
+
+
 def _exemption(v: View) -> list[Need] | str:
-    # before D.14B reverse charge has no category of its own, so a text about it settles a plain 0 % rate
-    exempt = [r for r in v.rates if r.rate == 0 and r.category not in _REVERSE
-              and (r.category in {"K", "G"} or not v.reverse_texts)]
-    if not exempt:
-        return "The file shows no exempt supply and no 0 % rate outside reverse charge."
-    notes = _text_needs(v, "The exemption note", v.texts(_EXEMPT_TEXT, {"BT-22", "BT-127"}))
     needs = []
-    for r in exempt:
-        need = _choose("The note explaining why no tax is charged", [v.need("The exemption note", p)
-                                                                      for p in r.note_paths] + notes)
-        if need.status is Status.MISSING and r.category == "Z":
-            need = Need(
-                Status.AMBIGUOUS,
-                "The file uses the 0 % rate (category Z) without a note. That is right for a "
-                "supply taxed at 0 % (§ 12 Abs. 3 UStG), but an exempt supply needs a note.",
-                need.paths,
-            )
+    for r in v.untaxed:
+        if _OWN.get(r.category) is REVERSE:
+            continue
+        need = _reason(v, r)
+        if need.status is Status.MISSING and r.category == "Z":     # ruling 42
+            need = _person("The file uses the 0 % rate (category Z), and no note was found. That is right "
+                           "for a supply taxed at 0 %, but an exempt supply needs a note.", *need.paths)
         needs.append(need)
-    return needs
+    return needs or "Looked for exempt supplies and a 0 % rate outside reverse charge; not found."
 
 
 def _self_billing(v: View) -> list[Need] | str:
@@ -535,61 +614,70 @@ def _self_billing(v: View) -> list[Need] | str:
         else {v.value("BT-3")}
     if codes & _SELF_BILLED:
         return [v.need("The invoice type (self-billed invoice)", "BT-3")]
-    words = v.texts(_SELF_BILLING_TEXT)
-    if words:
-        return [
-            Need(
-                Status.AMBIGUOUS,
-                "The text mentions a self-billed invoice (Gutschrift), but the invoice type "
-                "does not say so. A person must check who issued the invoice.",
-                ("BT-3", *(f.path for f in words)),
-            )
-        ]
-    return "The invoice type is not self-billing (389 or 261) and no text says Gutschrift."
+    if words := v.texts(lambda text: SELF_BILLING.search(normal(text))):
+        return [_person("A text uses a word for self-billing (such as Gutschrift), but the invoice type does "
+                        "not say so. A person must check who issued the invoice.", "BT-3", *words)]
+    return "Looked for invoice type 389 or 261 and for words such as Gutschrift or self-billing; not found."
 
 
 def _reverse_charge(v: View) -> list[Need] | str:
-    coded = [r for r in v.rates if r.category in _REVERSE]
-    by_line = any(category in _REVERSE for _, _, _, category, *_ in v.rated_amounts)
-    if not (coded or by_line or v.reverse_texts):
-        return "No reverse charge category and no text about reverse charge in the file."
-    label = "The reverse charge note (Steuerschuldnerschaft des Leistungsempfängers)"
-    notes = [f.path for f in v.reverse_texts]
-    other = [p for r in coded for p in r.note_paths if v.state(p) is not Status.MISSING and p not in notes]
-    if not notes and any(v.value(p) for p in other):
-        return [
-            Need(
-                Status.AMBIGUOUS,
-                "The reason for charging no tax does not clearly say that the customer owes the tax.",
-                tuple(other),
-            )
-        ]
-    return [v.one_of(label, notes + other or ["BG-23[1]/BT-120", "BG-23[1]/BT-121"])]
+    if coded := [r for r in v.rates if _OWN.get(r.category) is REVERSE]:
+        return [_reason(v, r) for r in coded]
+    need = _worded(v, REVERSE, "a reverse charge note", untaxed=True)
+    if v.categories & {"AE", "B"}:
+        text = "The lines use a reverse charge category, but the VAT breakdown does not"
+        return [_person(f"{text}.", *need.paths) if need else
+                Need(Status.MISSING, f"{text}, and no note was found that says the customer owes the tax.",
+                     ("BG-23[1]/BT-120", "BG-23[1]/BT-121"))]
+    return [need] if need else ("Looked for the reverse charge categories (AE, B) and for words such as "
+                                "Steuerschuldnerschaft or reverse charge; not found.")
 
 
-def _with_vat_ids(v: View, note: Need) -> list[Need]:
-    return [note, v.need("The seller's VAT ID", "BG-4/BT-31"), v.need("The buyer's VAT ID", "BG-7/BT-48")]
+def _vat_ids(v: View, certain: bool) -> list[Need]:
+    """Both VAT IDs. If it is not certain that the law asks for them here, a gap needs a person."""
+    needs = [_or_text(v.need("The seller's VAT ID", "BG-4/BT-31"), v, names_tax_number),
+             _or_text(v.need("The buyer's VAT ID", "BG-7/BT-48"), v,
+                      lambda text: names_tax_number(text, buyer=True))]
+    return [n if certain or n.status is not Status.MISSING else _person(n.text, *n.paths) for n in needs]
+
+
+def _crosses_border(v: View) -> bool:
+    """Ruling 52: goods or services without tax go to another EU state than the seller's."""
+    seller = v.value("BG-4/BG-5/BT-40")
+    others = {v.value("BG-7/BG-8/BT-55"), v.value("BG-13/BG-15/BT-80")} - {None, seller}
+    return bool(v.untaxed and others & _EU)
 
 
 def _intra_eu(v: View) -> list[Need] | str:
-    coded, found = [r for r in v.rates if r.category == "K"], v.texts(_INTRA_EU_TEXT)
-    if not (coded or found or any(category == "K" for _, _, _, category, *_ in v.rated_amounts)):
-        return "No category or text for an intra-Community supply in the file."
-    paths = [f.path for f in found] + [p for r in coded for p in r.note_paths]
-    return _with_vat_ids(v, v.one_of("The note on the exempt intra-Community supply",
-                                     dict.fromkeys(paths or ["BG-23[1]/BT-120", "BG-23[1]/BT-121"])))
+    if coded := [r for r in v.rates if r.category == "K"]:
+        return [*(_reason(v, r) for r in coded), *_vat_ids(v, True)]
+    if "K" in v.categories:
+        return [_person("The lines use the category for intra-Community supplies (K), but the VAT breakdown "
+                        "does not.", "BG-23[1]/BT-118"), *_vat_ids(v, True)]
+    if need := _worded(v, INTRA_EU, "a note on an intra-Community supply", untaxed=True):
+        return [need, *_vat_ids(v, need.status in PASSING)]
+    if _crosses_border(v) and v.state("BG-7/BT-48") not in PASSING:
+        return [_person("No tax is charged and the supply goes to another EU state, but the buyer's VAT ID "
+                        "was not found. "
+                        "An intra-Community supply needs it; a person must check.", "BG-7/BT-48")]
+    return ("Looked for category K, for words such as innergemeinschaftliche Lieferung, and for an untaxed "
+            "supply to another EU state without the buyer's VAT ID; not found.")
 
 
 def _margin(v: View) -> list[Need] | str:
-    return _text_needs(v, "The margin scheme or travel services note", v.texts(_MARGIN_TEXT)) \
-        or "No text about the margin scheme or travel services in the file."
+    need = _worded(v, MARGIN, "a note on the margin scheme or on travel services")
+    return [need] if need else ("Looked for words such as Differenzbesteuerung or Sonderregelung für "
+                                "Reisebüros; not found.")
 
 
 def _triangular(v: View) -> list[Need] | str:
-    found = v.texts(_TRIANGLE_TEXT)
-    if not found:
-        return "No text about an intra-Community triangular transaction in the file."
-    return _with_vat_ids(v, v.one_of("The triangular transaction note", [f.path for f in found]))
+    need = _worded(v, TRIANGLE, "a note on an intra-Community triangular transaction", untaxed=True)
+    if not need:
+        return "Looked for words such as Dreiecksgeschäft or triangular; not found."
+    if need.status in PASSING and not _worded(v, LAST_BUYER, ""):
+        need = _person("The text names a triangular transaction, but no clear statement was found that the "
+                       "last buyer owes the tax.", *need.paths)
+    return [need, *_vat_ids(v, need.status in PASSING)]
 
 
 @dataclass(frozen=True)
@@ -632,13 +720,19 @@ ROWS = (
     Row("margin_travel", "§ 14a Abs. 6 UStG", "Margin scheme or travel services note", _margin),
     Row("triangular", "§ 14a Abs. 7 UStG", "Triangular transaction note", _triangular),
 )
-TITLES = {row.key: row.title for row in ROWS}
+TITLES = {row.key: row.title for row in ROWS} | {
+    "invoice_written": "EN 16931 invoice can be written", "file_complete": "File is complete"}
 
 
 def legal_checks(inv: MappedInvoice) -> list[LegalCheck]:
     """One check per row of docs/LEGAL.md, in its order."""
     view = View(inv)
     return [_check(row, row.check(view)) for row in ROWS]
+
+
+def extra_check(key: str, reason: str) -> LegalCheck:
+    """Ruling 51: a doubt about the whole file. It is listed only if there is one."""
+    return LegalCheck(key, "BMF letter of 15 October 2024, para. 33", True, Verdict.NEEDS_PERSON, (), reason)
 
 
 def _check(row: Row, needs: list[Need] | str) -> LegalCheck:

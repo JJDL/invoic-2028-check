@@ -205,7 +205,7 @@ def test_tax_categories_of_older_directories():
     assert inv.value("BG-23[1]/BT-118") == "S" and "lower rate" in inv.at("BG-23[1]/BT-118").note
     inv = build(header="FTX+AGM+++Steuerschuldnerschaft'", totals=TOTALS.replace(":::19+S", ":::0+AE"))
     assert status(inv, "BG-23[1]/BT-118") == Status.DIFFERENT_FORM
-    assert "AE is not in the code list" in inv.warnings[0]
+    assert "AE not listed" in inv.warnings[0]
     assert inv.value("BG-23[1]/BT-120") == "Steuerschuldnerschaft"
     assert status(build(totals=TOTALS.replace("+S'", "+A'")), "BG-23[1]/BT-118") == Status.AMBIGUOUS
 

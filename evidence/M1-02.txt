@@ -1,0 +1,15 @@
+$ pytest -n 4 --tb=short tests/acceptance/test_m1_d01b_seller.py   (mapping part built; src on top of 4849d82)
+Wed Dec 23 05:19:55 UTC 2026
+Red cases left need legal.py or pipeline.py.
+_____________________ test_seller[only a number, agency 9] _____________________
+E   AssertionError: 
+E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.MISSING: 'missing'>, <Status.AMBIGUOUS: 'ambiguous'>}
+____________________ test_seller[only a number, agency 92] _____________________
+E   AssertionError: 
+E   BG-4/BG-5/BT-40: not_applicable, expected {<Status.FREE_TEXT_ONLY: 'free_text_only'>, <Status.MISSING: 'missing'>, <Status.AMBIGUOUS: 'ambiguous'>}
+FAILED tests/acceptance/test_m1_d01b_seller.py::test_seller[only a number, agency 9]
+FAILED tests/acceptance/test_m1_d01b_seller.py::test_seller[only a number, agency 92]
+2 failed, 26 passed in 1.41s
+
+$ pytest -n 4 tests/unit/test_mapping_header.py tests/unit/test_values.py   (with src of 4849d82: 30 of the 50 new cases failed)
+83 passed in 1.13s

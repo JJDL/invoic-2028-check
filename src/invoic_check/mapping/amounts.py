@@ -88,7 +88,7 @@ class Amounts:
             elif c.target and c.target not in TAX_CATEGORIES:
                 c = Candidate(None, c.sources, f"tax category {c.target!r} has no equivalent in EN 16931")
             elif c.target and not r.directory.code("5305", c.target) and r.msg.directory != "D14B":
-                note = f"tax category {c.target} is not in the code list of {r.msg.directory}"
+                note = f"tax category: {r.unlisted('5305', c.target)[0]}"
                 r.warn(f"segment {segs[0].index}: {note}; it was understood as in EN 16931")
                 c = inexact([c], note)[0]
             found.append(c)

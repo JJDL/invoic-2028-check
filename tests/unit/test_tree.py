@@ -202,7 +202,8 @@ def test_problems_go_to_their_own_message():
 
 def test_several_interchanges_with_mandatory_segments_have_no_problems():
     def one(ref, una="", sep="+", end="'"):
-        body = f"UNB+UNOC:3+A+B+280101:1200+I{ref}'UNH+{ref}+INVOIC:D:01B:UN'{HEAD}{TAIL}UNT+6+{ref}'UNZ+1+I{ref}'"
+        body = f"UNB+UNOC:3+A+B+280101:1200+I{ref}'UNH+{ref}+INVOIC:D:01B:UN'"
+        body += f"{HEAD}{TAIL}UNT+6+{ref}'UNZ+1+I{ref}'"
         return una + body.replace("+", sep).replace("'", end)
     for gap in ("", "\r\n"):
         data = (one("1") + gap + one("2", una="UNA:|.? ~", sep="|", end="~")).encode()

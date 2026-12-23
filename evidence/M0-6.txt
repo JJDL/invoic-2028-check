@@ -55,3 +55,7 @@ FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code_unclear
 45 failed, 1587 passed, 1 xfailed in 28.31s
 $ ruff check src tests
 All checks passed!
+
+$ git merge d4d009e (mapping of M1-01 to M1-05), then python -m pytest -n 4 tests
+Wed Dec 23 05:22:10 UTC 2026
+1682 passed, 1 xfailed in 46.64s

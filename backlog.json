@@ -13,9 +13,9 @@
   "requirement": "Lexer, directory and tree parse all 11 D.14B samples; grouping equals the official ISO 20625 XML of samples 1-9",
   "source": "vendor/en16931/edifact/examples/*.xml",
   "test": "pytest tests/acceptance/test_m0_parser.py",
-  "status": "in_progress",
+  "status": "done",
   "evidence": "evidence/M0-2.txt",
-  "review": "first round rejected: hidden invoices, non-linear time, unflagged segments"
+  "review": "approved by Fable reviewer at 42685da in the fourth round; 160,000 damaged whole files without crash or unreported loss"
  },
  {
   "id": "M0-3",
@@ -23,7 +23,8 @@
   "source": "vendor/en16931/ubl/examples/ubl-tc434-example{1,4}.xml",
   "test": "pytest tests/acceptance/test_m0_twins.py",
   "status": "in_progress",
-  "evidence": "evidence/M0-3.txt"
+  "evidence": "evidence/M0-3.txt",
+  "review": "first round rejected (attachments, line breaks); second round running at 8611f1c"
  },
  {
   "id": "M0-4",
@@ -31,7 +32,8 @@
   "source": "brief M0",
   "test": "pytest tests/acceptance/test_m0_d01b.py",
   "status": "in_progress",
-  "evidence": "evidence/M0-4.txt"
+  "evidence": "evidence/M0-4.txt",
+  "review": "first round rejected: three ways to a false extractable; being fixed"
  },
  {
   "id": "M1-00",
@@ -40,6 +42,14 @@
   "test": "python -I scripts/m1_terms_coverage.py leaves docs/TERMS_COVERAGE.csv unchanged",
   "status": "in_progress",
   "evidence": "evidence/M1-00.txt"
+ },
+ {
+  "id": "M1-26",
+  "requirement": "Damage in the first bytes of a file (text before UNB, a broken UNB tag, a stray byte before UNH) does not refuse the file: reading starts at the first UNA, UNB or UNH and the skipped bytes are reported",
+  "source": "fourth review of M0-2",
+  "test": "pytest tests/acceptance/test_m0_parser.py",
+  "status": "open",
+  "evidence": "evidence/M1-26.txt"
  },
  {
   "id": "M1-01",

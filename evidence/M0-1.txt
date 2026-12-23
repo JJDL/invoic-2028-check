@@ -1,11 +1,4 @@
 $ pytest tests/acceptance/test_m0_rules.py tests/unit
-........................................................................ [ 76%]
-......................                                                   [100%]
-=============================== warnings summary ===============================
-tests/unit/test_rules.py::test_worker_processes[fork]
-tests/unit/test_rules.py::test_worker_processes[fork]
-  /usr/local/lib/python3.13/multiprocessing/popen_fork.py:73: DeprecationWarning: This process (pid=4346) is multi-threaded, use of fork() may lead to deadlocks in the child.
-    self.pid = os.fork()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-94 passed, 2 warnings in 6.79s
+99 passed, 2 warnings in 8.48s

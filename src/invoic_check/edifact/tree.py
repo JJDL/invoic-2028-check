@@ -122,20 +122,27 @@ class Message:
 
 
 def parse(data: bytes) -> list[Message]:
-    """All messages of a file. Problems outside any message are repeated in each of them."""
-    ic = lex(data)
+    """All messages of all interchanges in a file.
+
+    Problems outside any message are repeated in each message of their interchange.
+    """
+    return [message for ic in lex(data) for message in _messages(ic)]
+
+
+def _messages(ic: Interchange) -> list[Message]:
+    first = ic.segments[0].index
     owned: dict[int, list[Problem]] = {}
     shared: list[Problem] = []
     owner = {i: start for start, end in ic.messages for i in range(start, end)}
     for problem in ic.problems:
-        start = owner.get(problem.segment - 1)
+        start = owner.get(problem.segment - first)
         (shared if start is None else owned.setdefault(start, [])).append(problem)
     starts = [start for start, _ in ic.messages[1:]] + [len(ic.segments)]
     out = []
     for (start, end), following in zip(ic.messages, starts, strict=True):
         message = _build(ic, ic.segments[start:end])
         message.problems = sorted(shared + owned.get(start, []) + message.problems, key=lambda p: p.segment)
-        message.objects = [o for o in ic.objects if end < o.segment <= following]
+        message.objects = [o for o in ic.objects if end <= o.segment - first < following]
         out.append(message)
     return out
 

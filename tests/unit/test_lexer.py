@@ -5,9 +5,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from invoic_check.edifact.lexer import DEFAULT_UNA, EdifactError, escape, lex
+from invoic_check.edifact.lexer import DEFAULT_UNA, EdifactError, escape
+from invoic_check.edifact.lexer import lex as lex_all
 
 UNB = "UNB+UNOW:4+S+R+240101:1200+I1'"
+
+
+def lex(data: bytes):
+    ic, = lex_all(data)
+    return ic
 
 
 def wrap(body: str, una: str = "", unb: str = UNB) -> str:
@@ -145,6 +151,50 @@ def test_long_segments_are_linear():
     assert len(ic.segments[2].elements[3][0]) == 7 * 400_000
 
 
+def codes_of_each(data: str) -> list[list[str]]:
+    return [codes(ic) for ic in lex_all(data.encode())]
+
+
+def test_second_interchange_has_its_own_charset_and_numbers():
+    one = wrap("FTX+AAI+++ü'", unb=UNB.replace("UNOW", "UNOC")).encode("latin-1")
+    two = wrap("FTX+AAI+++ü'").encode()
+    first, second = lex_all(one + b"\r\n\xef\xbb\xbf" + two)
+    assert first.segments[2].elements == second.segments[2].elements
+    assert [s.index for s in second.segments] == [6, 7, 8, 9, 10]
+    assert codes(first) == [] and codes(second) == ["byte_order_mark"] and second.problems[0].segment == 6
+
+
+def test_missing_unz_does_not_hide_the_next_interchange():
+    cut = wrap("").replace("UNZ+1+I1'", "")
+    assert codes_of_each(cut + "UNA:+.? '" + wrap("")) == [["no_unz"], []]
+    assert codes_of_each(cut + "\n" + wrap("")) == [["no_unz"], []]
+
+
+def test_junk_and_unreadable_parts_are_reported_and_the_rest_is_read():
+    good, empty = wrap(""), UNB + "UNZ+0+I1'"
+    assert codes_of_each(good + "junk " + good) == [["text_after_unz"], []]
+    assert codes_of_each(good + "UNA::::::" + good) == [["unreadable_interchange"], []]
+    assert codes_of_each(good + "UNA:+.? '" + empty + good) == [["unreadable_interchange"], []]
+    assert codes_of_each(empty + good) == [["unreadable_interchange"]]
+    assert lex_all((good + empty + good).encode())[1].segments[0].index == 7
+    assert codes_of_each(good + "UNH+9+INVOIC:D:01B:UN'UNT+2+9'") == [[], ["no_unb"]]
+
+
+@pytest.mark.parametrize("content, length, expected", [
+    ("'UNB+a'UNZ+'", 12, [[], []]), ("abcdef", 3, [["object_length"], []])])
+def test_object_with_unb_inside_starts_nothing(content, length, expected):
+    body = f"UNH+M1+INVOIC:D:14B:UN'UNT+2+M1'UNO+P1+1:D+13+{length}'{content}UNP+{length}+P1'UNZ+2+I1'"
+    data = UNB + body + wrap("")
+    assert codes_of_each(data) == expected
+    assert lex_all(data.encode())[0].objects[0].data == content.encode()
+
+
+def test_many_interchanges_are_linear():
+    begin = time.perf_counter()
+    assert len(lex_all(wrap("FTX+AAI+++text'").encode() * 20_000)) == 20_000
+    assert time.perf_counter() - begin < 15
+
+
 values = st.text(st.one_of(st.sampled_from(":+?'*. \n"), st.characters(exclude_categories=["Cs", "Cc"])))
 
 
@@ -162,10 +212,10 @@ def test_escape_then_lex_gives_it_back(elements, una):
 @given(st.binary(max_size=200))
 def test_any_bytes_give_segments_or_edifact_error(junk):
     data = UNB.encode() + b"UNH+1+INVOIC:D:01B:UN'" + junk
-    ic = lex(data)
-    assert [s.index for s in ic.segments] == list(range(1, len(ic.segments) + 1))
-    assert [s.offset for s in ic.segments] == sorted({s.offset for s in ic.segments})
+    segments = [s for ic in lex_all(data) for s in ic.segments]
+    assert [s.index for s in segments] == sorted({s.index for s in segments})
+    assert [s.offset for s in segments] == sorted({s.offset for s in segments})
     try:
-        lex(junk)
+        lex_all(junk)
     except EdifactError:
         pass

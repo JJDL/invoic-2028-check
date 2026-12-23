@@ -1,6 +1,7 @@
 """Reading with a memory: every element a rule uses is noted, and whatever is left over becomes a warning."""
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
@@ -9,9 +10,10 @@ from ..edifact.directory import load_directory
 from ..edifact.tree import Group, Message, Segment
 from ..model import Finding, MappedInvoice, Source, Status
 from . import values
-from .roles import CODES, GROUPS, QUIET
+from .roles import CODES, FREE_TEXT, GROUPS, QUIET
 
 SERVICE = frozenset({"UNH", "UNS", "UNT"})
+_LINE_BREAK = re.compile("[\n\r\x0b\x0c\x85\u2028\u2029]")
 
 
 @dataclass(frozen=True)
@@ -57,21 +59,24 @@ class Reader:
 
     # reading values
     def one(self, seg: Segment, *paths: str, n: int = 1, convert: values.Convert = values.text,
-            **attrs: str) -> Candidate | None:
-        """The nth value of the first of these paths that is filled (elements moved between directories)."""
+            free: bool | None = None, **attrs: str) -> Candidate | None:
+        """The nth value of the first of these paths that is filled (elements moved between directories).
+
+        Every value of the mapping passes here. free: whether it is free text; None means by element number.
+        """
         path = next((p for p in paths if (seg.get(p, n) or "").strip()), None)
         if path is None:
             return None
         self.use(seg)
         self.used.add((seg.index, path, n))
         source = seg.source(path, n)
-        broken = self._broken(source)
+        broken = self._broken(seg, source, path.rsplit("/", 1)[-1] in FREE_TEXT if free is None else free)
         target, note = (None, broken) if broken else convert(source.raw)
         return Candidate(target, (source,), note, attrs)
 
     def each(self, segs: Iterable[Segment], *paths: str, n: int = 1, convert: values.Convert = values.text,
-             **attrs: str) -> list[Candidate]:
-        return [c for s in segs if (c := self.one(s, *paths, n=n, convert=convert, **attrs))]
+             free: bool | None = None, **attrs: str) -> list[Candidate]:
+        return [c for s in segs if (c := self.one(s, *paths, n=n, convert=convert, free=free, **attrs))]
 
     def joined(self, segs: Iterable[Segment], path: str, only: Iterable[int] = range(1, 10),
                note: str = "") -> list[Candidate]:
@@ -86,6 +91,18 @@ class Reader:
         target = None if bad else " ".join(c.target for c in parts)
         return [Candidate(target, tuple(s for c in parts for s in c.sources), "; ".join(bad or notes),
                           exact=not notes)]
+
+    def numbers(self, segs: Iterable[Segment], path: str, **attrs: str) -> list[Candidate]:
+        """The number that the qualifier of these segments announces. If it is empty, that is ambiguous."""
+        found = []
+        for seg in segs:
+            one = self.one(seg, path, convert=self.number, **attrs)
+            if one is None:
+                self.use(seg, path)
+                one = Candidate(None, (seg.source(path),), f"segment {seg.index} ({seg.tag}) names a number "
+                                                           "but does not give it")
+            found.append(one)
+        return found
 
     def number(self, raw: str) -> values.Converted:
         return values.number(raw, self.msg.decimal_mark)
@@ -135,10 +152,11 @@ class Reader:
         if any(c.target is None for c in found):
             status, target = Status.AMBIGUOUS, None
             notes = list(dict.fromkeys(c.note for c in found if c.target is None))
+            notes += [f"beside it, {_says(c)}, which was not preferred" for c in found
+                      if c.target is not None]
         elif len({(key(c.target), *sorted(c.attrs.items())) for c in found}) > 1:
             status, target = differ, None
-            notes = ["different contents: " + "; ".join(
-                f"segment {c.sources[0].segment} ({c.sources[0].tag}) says {c.raw!r}" for c in found), why]
+            notes = ["different contents: " + "; ".join(map(_says, found)), why]
         elif all(c.exact and c.raw == target for c in found):
             status = Status.ONE_TO_ONE
         else:
@@ -155,11 +173,18 @@ class Reader:
         self.out.warnings.append(text)
 
     # what is left over
-    def _broken(self, source: Source) -> str:
-        if "\ufffd" not in source.raw:
-            return ""
-        why = [str(p) for p in self.msg.problems if p.segment == source.segment and p.code == "undecodable"]
-        return "; ".join([f"{source.raw!r} contains a character that cannot be read", *why])
+    def _broken(self, seg: Segment, source: Source, free: bool) -> str:
+        """Why the raw text has no certain meaning, whatever it says; "" if nothing is wrong."""
+        why = []
+        if problem := getattr(seg, "problem", None):  # set by the parser for a misplaced segment (ruling 33)
+            why.append(f"segment {seg.index} ({seg.tag}) stands in the wrong place, so what {source.raw!r} "
+                       f"refers to is not certain: {problem}")
+        if not free and _LINE_BREAK.search(source.raw):  # ruling 38
+            why.append(f"{source.raw!r} in segment {seg.index} ({seg.tag}) contains a line break")
+        if "\ufffd" in source.raw:
+            why.append(f"{source.raw!r} contains a character that cannot be read")
+            why += [str(p) for p in self.msg.problems if p.segment == seg.index and p.code == "undecodable"]
+        return "; ".join(why)
 
     def _cells(self, seg: Segment) -> list[tuple[str, int, str]]:
         """All filled elements of a segment in order: path, occurrence, value."""
@@ -189,11 +214,16 @@ class Reader:
                       f"not used: {content}")
 
 
+def _says(c: Candidate) -> str:
+    return f"segment {c.sources[0].segment} ({c.sources[0].tag}) says {c.raw!r}"
+
+
 def inexact(found: list[Candidate], note: str) -> list[Candidate]:
     """The same candidates, marked as another form with a reason."""
     return [replace(c, exact=False, note="; ".join(filter(None, (c.note, note)))) for c in found]
 
 
 def unclear(found: list[Candidate], note: str) -> list[Candidate]:
-    """The same candidates without a certain reading."""
-    return [replace(c, target=None, note=note) for c in found]
+    """The same candidates without a certain reading. A reason they already had stays in the note."""
+    return [replace(c, target=None, note="; ".join(filter(None, (c.note if c.target is None else "", note))))
+            for c in found]

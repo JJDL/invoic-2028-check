@@ -40,9 +40,8 @@ class Amounts:
             stated = seg.get("C516/6345")
             if stated == currency or not stated_only and (stated is None or currency is None):
                 attrs = {"currency": stated or currency} if stated or currency else {}
-                if one := self.r.one(seg, "C516/5004", convert=self.r.number, **attrs):
-                    self.r.use(seg, "C516/6345")
-                    out.append(one)
+                out += self.r.numbers([seg], "C516/5004", **attrs)
+                self.r.use(seg, "C516/6345")
         return out
 
     def totals(self, second: list[tuple[Segment, int]], taxed: bool) -> None:
@@ -154,7 +153,7 @@ class Amounts:
             r.put_number(f"{path}/{amount}", found, f"MOA+{'/'.join(codes)} after ALC+{kind}")
             r.put_number(f"{path}/{base}", self.read(inner, "25"))
             percents = r.find(r.groups(f"{role}_percent", group), "PCD", C501_5245=r.codes[f"{word}_percent"])
-            r.put_number(f"{path}/{percent}", r.each(percents, "C501/5482", convert=r.number))
+            r.put_number(f"{path}/{percent}", r.numbers(percents, "C501/5482"))
             if category:
                 tax = r.find(r.groups(f"{role}_tax", group), "TAX", **VAT)
                 self.category(f"{path}/{category}", tax)

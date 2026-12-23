@@ -21,17 +21,17 @@ def text(raw: str) -> Converted:
 
 
 def number(raw: str, mark: str = ".") -> Converted:
-    """A plain decimal with the digits as sent. `mark` is the decimal mark that UNA declares.
+    """A plain decimal with the digits as sent. `mark` is the decimal mark in force: from UNA, or the default.
 
-    EDIFACT allows no thousands separators, but senders use them. A separator other than the declared mark
-    that groups exactly three digits ("1,234") can be read both ways.
+    The other mark is never converted: "1,50" may be a decimal comma that UNA does not declare, or a slip.
     """
     match = _PLAIN.fullmatch(raw)
     if not match or not (match[1] or match[3]):
         return None, f"{raw!r} is not a plain number"
-    whole, separator, decimals = match.groups()
-    if separator and separator != mark and len(decimals) == 3 and 1 <= len(whole) <= 3 and whole != "0":
-        return None, f"{raw!r}: {separator!r} is either a decimal mark or a thousands separator"
+    whole, separator, _ = match.groups()
+    if separator and separator != mark:
+        return None, (f"{raw!r} contains {separator!r}, but the decimal mark in force is {mark!r} (the one "
+                      "UNA declares; '.' without a UNA), so the number is not certain")
     target = raw.replace(",", ".")
     notes = ["decimal comma written as a point"] if separator == "," else []
     if not whole:

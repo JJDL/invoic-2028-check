@@ -41,3 +41,23 @@ General: any term used is missing or conflicting: NE; ambiguous or free_text_onl
 | intra_eu_supply | § 14a(3) | BT-120/121, BT-31, BT-48 | category K, or a text saying so | |
 | margin_travel | § 14a(6) | BT-22 | text present | |
 | triangular | § 14a(7) | BT-22, BT-31, BT-48 | text present | |
+
+## Term names read in K
+The vendor files do not name these next to their number; the KoSIT/FeRD table does.
+
+- BT-28 Seller trading name
+- BT-35 Seller address line 1
+- BT-36 Seller address line 2
+- BT-162 Seller address line 3
+- BT-39 Seller country subdivision
+- BT-45 Buyer trading name
+- BT-50 Buyer address line 1
+- BT-51 Buyer address line 2
+- BT-163 Buyer address line 3
+- BT-54 Buyer country subdivision
+- BG-1 INVOICE NOTE
+- BG-7 BUYER
+- BG-13 DELIVERY INFORMATION
+- BG-22 DOCUMENT TOTALS
+- BG-29 PRICE DETAILS
+- BG-31 ITEM INFORMATION

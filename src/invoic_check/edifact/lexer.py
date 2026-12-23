@@ -17,6 +17,9 @@ ENVELOPE = frozenset({"UNB", "UNG", "UNE", "UNZ", "UNO", "UNP"})
 _BLANK = re.compile(r"[ \t\r\n]*")
 _TAG = re.compile(r"[A-Z][A-Z0-9]{2}")
 _CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+_BOM = "\xef\xbb\xbf"  # as seen in ISO 8859-1
+_NEW = re.compile(f"(?:{_BOM})?[ \t\r\n]*(?:UNA|UNB[^A-Za-z0-9 \r\n])")        # inside an interchange
+_START = re.compile(f"(?:{_BOM})?[ \t\r\n]*(?:UNA|UN[BGH][^A-Za-z0-9 \r\n])")  # between interchanges
 _BAD_BYTE = re.compile("[\udc80-\udcff]")
 
 
@@ -81,15 +84,60 @@ class Interchange:
         return self.una[2]
 
 
-def lex(data: bytes) -> Interchange:
-    """Split a file into segments. Raises EdifactError only if no message can be found in it."""
+def lex(data: bytes) -> list[Interchange]:
+    """All interchanges of a file, each with its own separators and charset.
+
+    Segment numbers and offsets count through the whole file. Raises EdifactError only if there is no message.
+    """
     text = data.decode("latin-1")
+    has_control = bool(re.search("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", text))
+    found: list[Interchange] = []
+    loose: list[Problem] = []  # about content that is not a readable interchange
+    failure: EdifactError | None = None
+    count, pos = 0, _BLANK.match(text).end()
+    if not _START.match(text, pos):
+        raise EdifactError("not an EDIFACT file: it does not start with UNA, UNB, UNG or UNH", pos)
+    while pos < len(text):
+        search_from = pos
+        if _START.match(text, pos):
+            try:
+                ic, end = _interchange(data, text, pos, count, has_control)
+                if ic.messages:
+                    found.append(ic)
+                if ic.messages or ic.segments[-1].tag == "UNZ":
+                    count, search_from = ic.segments[-1].index, _BLANK.match(text, end).end()
+                else:
+                    search_from = ic.segments[0].offset + 3
+                if not ic.messages:
+                    raise EdifactError("the interchange contains no message (no UNH segment)", pos)
+                pos = search_from
+                continue
+            except EdifactError as error:
+                failure = failure or error
+                loose.append(Problem("unreadable_interchange", error.message, max(count, 1), pos))
+                search_from = max(search_from, pos + 3)
+        else:
+            loose.append(Problem("text_after_unz", "content that is not an interchange: "
+                                 f"{text[pos:pos + 30]!r}", max(count, 1), pos))
+        following = _START.search(text, search_from)
+        pos = following.start() if following else len(text)
+    if not found:
+        raise failure or EdifactError("the file contains no message", 0)
+    for problem in loose:
+        before = [ic for ic in found if ic.segments[0].index <= problem.segment]
+        (before[-1] if before else found[0]).problems.append(problem)
+    for ic in found:
+        ic.problems.sort(key=lambda p: p.segment)
+    return found
+
+
+def _interchange(data: bytes, text: str, pos: int, count: int, has_control: bool) -> tuple[Interchange, int]:
+    """Read one interchange from pos; count segments came before. Also returns where it ends."""
     early: list[Problem] = []
-    pos = 0
-    if data.startswith(b"\xef\xbb\xbf"):
-        pos = 3
-        early.append(Problem("byte_order_mark", "the file starts with a UTF-8 byte order mark", 1, 0))
     pos = _BLANK.match(text, pos).end()
+    if text.startswith(_BOM, pos):
+        early.append(Problem("byte_order_mark", "a UTF-8 byte order mark stands here", count + 1, pos))
+        pos = _BLANK.match(text, pos + 3).end()
     una = DEFAULT_UNA
     if text.startswith("UNA", pos):
         una = text[pos + 3:pos + 9]
@@ -97,21 +145,19 @@ def lex(data: bytes) -> Interchange:
         if len(una) < 6 or len(set(active)) < len(active) or any(c.isalnum() or c > "\x7f" for c in active):
             raise EdifactError(f"UNA defines unusable separators {una!r}", pos)
         pos = _BLANK.match(text, pos + 9).end()
-    if text[pos:pos + 3] not in ("UNB", "UNG", "UNH"):
-        raise EdifactError("not an EDIFACT file: it does not start with UNA, UNB, UNG or UNH", pos)
-    lexer = _Lexer(data, text, una, early)
+        if text[pos:pos + 3] not in ("UNB", "UNG", "UNH"):
+            raise EdifactError("UNA is not followed by UNB, UNG or UNH", pos)
+    lexer = _Lexer(data, text, una, early, count, has_control)
     lexer.charset(pos)
-    lexer.run(pos)
+    end = lexer.run(pos)
     ic = Interchange(una, lexer.codec, lexer.segments, lexer.problems, objects=lexer.objects)
     _check_envelope(ic)
-    if not ic.messages:
-        raise EdifactError("the file contains no message (no UNH segment)", pos)
-    ic.problems.sort(key=lambda p: p.segment)
-    return ic
+    return ic, end
 
 
 class _Lexer:
-    def __init__(self, data: bytes, text: str, una: str, problems: list[Problem]):
+    def __init__(self, data: bytes, text: str, una: str, problems: list[Problem], count: int,
+                 has_control: bool):
         self.data, self.text, self.problems = data, text, problems
         self.component, self.element, _, release, self.repetition, self.terminator = una
         self.codec, self.syntax4 = "ascii", False
@@ -121,10 +167,10 @@ class _Lexer:
         escape = re.escape(release) + "(.)" if release != " " else "(?!)"
         self.escape = re.compile(escape, re.S)
         self.cut = re.compile(f"{escape}|[{separators}]", re.S)
-        self.has_control = bool(re.search("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", text))
+        self.count, self.has_control, self.end = count, has_control, len(text)
 
     def problem(self, code: str, text: str, offset: int, segment: int | None = None) -> None:
-        self.problems.append(Problem(code, text, segment or len(self.segments) + 1, offset))
+        self.problems.append(Problem(code, text, segment or self.count + 1, offset))
 
     def charset(self, pos: int) -> None:
         if not self.text.startswith("UNB", pos):
@@ -139,9 +185,12 @@ class _Lexer:
         else:
             self.problem("charset", f"syntax identifier {name!r} is not supported; read as ASCII", pos)
 
-    def run(self, pos: int) -> None:
-        while pos is not None:
-            pos = self.scan(pos)
+    def run(self, pos: int) -> int:
+        """Read up to UNZ, the start of another interchange or the end of the file; return where that is."""
+        next_part: int | None = pos
+        while next_part is not None:
+            next_part = self.scan(next_part)
+        return self.end
 
     def scan(self, pos: int) -> int | None:
         """Read segments from pos. Returns where to go on after a binary object, or None at the end."""
@@ -165,10 +214,8 @@ class _Lexer:
                 elements = [[]]
                 if segment is None:
                     continue
-                if segment.tag == "UNZ":
-                    if start < len(text):
-                        self.problem("text_after_unz", "content after UNZ was not read; it begins with "
-                                     f"{text[start:start + 30]!r}", start, segment.index)
+                if segment.tag == "UNZ" or segment.tag != "UNO" and _NEW.match(text, start):
+                    self.end = start
                     return None
                 if segment.tag == "UNO":
                     after = self.binary_object(segment, m.end())
@@ -221,7 +268,8 @@ class _Lexer:
             self.problem("bad_tag", f"{tag[:30]!r} is not a segment tag; often the segment before it holds "
                          "a separator that was not released", start)
         raw = self.decode(start, end, report=False)
-        segment = RawSegment(len(self.segments) + 1, start, tag, elements[1:], raw)
+        self.count += 1
+        segment = RawSegment(self.count, start, tag, elements[1:], raw)
         self.segments.append(segment)
         return segment
 
@@ -233,7 +281,8 @@ class _Lexer:
         if length.isascii() and length.isdigit() and len(length) <= 18:
             end = min(pos + int(length), len(self.text))
         if end < 0 or not self.text.startswith(trailer, _BLANK.match(self.text, end).end()):
-            end = self.text.find(trailer, pos)
+            after = _NEW.search(self.text, pos)  # never search into the next interchange
+            end = self.text.find(trailer, pos, after.start() if after else len(self.text))
             self.problem("object_length", f"no UNP segment after the {length or '?'} bytes UNO announces",
                          uno.offset, uno.index)
             if end < 0:

@@ -200,6 +200,20 @@ def test_problems_go_to_their_own_message():
     assert [p.segment for p in second.problems] == [13, 14]
 
 
+def test_several_interchanges_with_mandatory_segments_have_no_problems():
+    def one(ref, una="", sep="+", end="'"):
+        body = f"UNB+UNOC:3+A+B+280101:1200+I{ref}'UNH+{ref}+INVOIC:D:01B:UN'"
+        body += f"{HEAD}{TAIL}UNT+6+{ref}'UNZ+1+I{ref}'"
+        return una + body.replace("+", sep).replace("'", end)
+    for gap in ("", "\r\n"):
+        data = (one("1") + gap + one("2", una="UNA:|.? ~", sep="|", end="~")).encode()
+        messages = parse(data)
+        found = [m.root.segs("BGM")[0] for m in messages]
+        assert [m.ref for m in messages] == ["1", "2"] and [s.index for s in found] == [3, 11]
+        assert all(data[s.offset:s.offset + 3] == b"BGM" for s in found)
+        assert [p for m in messages for p in m.problems] == []
+
+
 # --- element access ----------------------------------------------------------------------------------------
 
 def test_occurrences_and_directory_differences():

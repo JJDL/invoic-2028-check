@@ -1,4 +1,5 @@
 import multiprocessing
+import re
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import pytest
@@ -85,15 +86,49 @@ def test_doctype_is_refused(tmp_path):
         assert "SECRET" not in str(err.value)
 
 
-def test_bad_number_is_reported_or_raised_but_never_passes(ubl):
-    start, end = b'<cbc:PayableAmount currencyID="', b"</cbc:PayableAmount>"
-    head, rest = ubl.split(start, 1)
-    currency = rest.split(b'"', 1)[0]
-    changed = head + start + currency + b'">abc' + end + rest.split(end, 1)[1]
-    try:
-        assert fatal(check_ubl(changed))
-    except RulesError:
-        pass
+def with_payable(ubl: bytes, amount: bytes) -> bytes:
+    changed, count = re.subn(rb"(<cbc:PayableAmount[^>]*>)[^<]*", rb"\g<1>" + amount, ubl)
+    assert count == 1
+    return changed
+
+
+def test_non_numeric_amount_is_an_error(ubl):
+    with pytest.raises(RulesError, match="abc"):
+        check_ubl(with_payable(ubl, b"abc"))
+
+
+def test_warning_hit(ubl):
+    changed = ubl.replace(b"<cbc:IssueDate>", b"<cbc:UUID>x</cbc:UUID><cbc:IssueDate>", 1)
+    hits = check_ubl(changed)
+    assert [(h.rule, h.severity) for h in hits] == [("UBL-CR-005", "warning")]
+
+
+def test_large_attachment_is_read_and_rules_still_apply(ubl):
+    attachment = (
+        b"<cac:AdditionalDocumentReference><cbc:ID>A1</cbc:ID><cac:Attachment>"
+        b'<cbc:EmbeddedDocumentBinaryObject mimeCode="application/pdf" filename="a.pdf">'
+        + b"QUJD" * (15_000_000 // 4)
+        + b"</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference>"
+    )
+    supplier = b"<cac:AccountingSupplierParty>"
+    large = ubl.replace(supplier, attachment + supplier, 1)
+    assert len(large) > 15_000_000
+    assert fatal(check_ubl(large)) == []
+    assert [h.rule for h in fatal(check_ubl(with_payable(large, b"9.99")))] == ["BR-CO-16"]
+
+
+def test_size_cap(ubl, monkeypatch):
+    monkeypatch.setattr(rules, "MAX_XML_BYTES", len(ubl))
+    check_ubl(ubl)
+    with pytest.raises(RulesError, match="too large"):
+        check_ubl(ubl + b" ")
+
+
+def test_entity_bomb_in_an_attribute_is_refused():
+    levels = "".join(f'<!ENTITY e{i} "{f"&e{i - 1};" * 10}">' for i in range(1, 12))
+    dtd = f'<!DOCTYPE Invoice [<!ENTITY e0 "lol">{levels}]>'
+    with pytest.raises(RulesError):
+        check_ubl(f'{dtd}<Invoice xmlns="{UBL_NS}" a="&e11;"/>'.encode())
 
 
 def test_non_latin_text_and_encoding(ubl):

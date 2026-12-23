@@ -6,32 +6,37 @@ import re
 
 from ..model import Source
 from ..pipeline import InvoiceResult
-from .common import in_order, invoice_name, required_paths, term_name
+from .common import DISCLAIMER, in_order, invoice_name, required_paths, term_name
 
-COLUMNS = ("invoice", "term", "name", "path", "segment", "element", "raw", "target", "status", "note",
-           "required_by_law", "added_by_tool")
-_PLAIN_NEGATIVE = re.compile(r"-\d+([.,]\d+)?")
+COLUMNS = ("invoice", "verdict", "term", "name", "path", "segment", "element", "raw", "target", "status",
+           "note", "required_by_law", "added_by_tool", "notice")
+# "=", "+", "-" or "@" at the start of a cell or after a separator, also after blanks; not a plain "-5"
+_FORMULA = re.compile(r"(^|[;,\t\r\n])(\s*)(?=[=+@-])(?!-\d+([.,]\d+)?\s*($|[;,]))")
 
 
 def csv_matrix(results: list[InvoiceResult]) -> str:
-    """One row per finding and source. A message that was not checked gets one row with the reason."""
+    """One row per finding and source. A message that was not checked gets one row with the reason.
+
+    With ";" and a byte order mark, German Excel opens it by double-click (ruling 57)."""
     out = io.StringIO()
-    writer = csv.DictWriter(out, COLUMNS, restval="", lineterminator="\r\n")
+    out.write("\ufeff")
+    writer = csv.DictWriter(out, COLUMNS, delimiter=";", restval="", lineterminator="\r\n")
     writer.writeheader()
     for r in results:
         for row in _rows(r):
+            row |= {"invoice": invoice_name(r), "notice": DISCLAIMER,
+                    "verdict": r.verdict.value if r.verdict else "not_checked"}
             writer.writerow({key: _safe(value) for key, value in row.items()})
     return out.getvalue()
 
 
 def _rows(r: InvoiceResult):
-    name, required = invoice_name(r), required_paths(r)
+    required = required_paths(r)
     if r.verdict is None:
-        yield {"invoice": name, "note": f"not checked: {r.error}"}
+        yield {"note": f"not checked: {r.error}"}
     for f in in_order(r.invoice.findings):
         for source in f.sources or [None]:
             yield {
-                "invoice": name,
                 "term": f.term,
                 "name": term_name(f.term),
                 "path": f.path,
@@ -52,8 +57,5 @@ def _place(source: Source | None) -> dict[str, str]:
 
 def _safe(text: str) -> str:
     """A spreadsheet runs a cell that starts like a formula; an apostrophe makes it text."""
-    return (
-        f"'{text}"
-        if text.startswith(("=", "+", "-", "@", "\t", "\r")) and not _PLAIN_NEGATIVE.fullmatch(text)
-        else text
-    )
+    text = _FORMULA.sub(r"\1'\2", text)
+    return f"'{text}" if text.startswith(("\t", "\r")) else text

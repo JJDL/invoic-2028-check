@@ -54,7 +54,7 @@ li { margin: .35rem 0; }
 {% for i in invoices %}
 {% set r = i.r %}
 <article data-verdict="{{ r.verdict.value if r.verdict else "not_checked" }}">
-<h2>Invoice {{ i.name }}</h2>
+<h2>{{ i.heading }}</h2>
 <section class="verdict {{ r.verdict.value if r.verdict else "needs_person" }}">
 <strong>Verdict: {{ i.verdict }}</strong>
 <p>{{ i.reason }}</p>
@@ -70,8 +70,8 @@ li { margin: .35rem 0; }
 <tr>
 <td>{{ titles[c.key] or c.key }}<small>{{ c.law }}</small></td>
 <td data-label="Result" class="state {{ c.result.value if c.applies else "not_applicable" }}">{{ results[c.result] if c.applies else "not applicable" }}</td>
-<td>{{ c.reason }}</td>
-<td data-label="Relies on">{{ c.findings[:6] | join(", ") or "nothing" }}{% if c.findings | length > 6 %} and {{ c.findings | length - 6 }} more{% endif %}</td>
+<td>{{ c.reason | in_words }}</td>
+<td data-label="Relies on">{{ c.findings[:6] | map("place") | join("; ") or "nothing" }}{% if c.findings | length > 6 %} and {{ c.findings | length - 6 }} more{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody>
@@ -81,7 +81,7 @@ li { margin: .35rem 0; }
 {% if i.open %}
 <ul>
 {% for c in i.open %}
-<li><span class="state {{ c.result.value }}">{{ titles[c.key] or c.key }}, {{ results[c.result] }}.</span> {{ c.reason }}</li>
+<li><span class="state {{ c.result.value }}">{{ titles[c.key] or c.key }}, {{ results[c.result] }}.</span> {{ c.reason | in_words }}</li>
 {% endfor %}
 </ul>
 {% else %}
@@ -91,7 +91,7 @@ li { margin: .35rem 0; }
 <p>Also missing or unclear, but not needed for the VAT details of this invoice:</p>
 <ul>
 {% for f in i.unclear %}
-<li>{{ f.path }} {{ term_name(f.term) }}: <span class="state {{ f.status.value }}">{{ f.status.value | replace("_", " ") }}</span>. {{ f.note }}</li>
+<li>{{ f.path | place }}: <span class="state {{ f.status.value }}">{{ f.status.value | replace("_", " ") }}</span>. {{ f.note | in_words }}</li>
 {% endfor %}
 </ul>
 {% endif %}
@@ -102,7 +102,7 @@ li { margin: .35rem 0; }
 <tbody>
 {% for f in i.findings %}
 <tr>
-<td>{{ term_name(f.term) }}<small>{{ f.path }}{% if f.path in i.required %}, required by VAT law{% endif %}</small></td>
+<td>{{ f.path | place }}{% if f.path in i.required %}<small>required by VAT law</small>{% endif %}</td>
 <td data-label="Status" class="state {{ f.status.value }}">{{ "added by tool" if f.added_by_tool else f.status.value | replace("_", " ") }}</td>
 <td data-label="In the file">
 {% for s in f.sources %}
@@ -112,7 +112,7 @@ nothing
 {% endfor %}
 </td>
 <td data-label="EN 16931 value"><span class="raw">{{ f.target if f.target is not none else "none" }}</span>{% for key, value in f.attrs.items() %}<small>{{ key }}: {{ value }}</small>{% endfor %}</td>
-<td>{{ f.note }}</td>
+<td>{{ f.note | in_words }}</td>
 </tr>
 {% endfor %}
 </tbody>
@@ -121,7 +121,7 @@ nothing
 <h3>Official EN 16931 rules</h3>
 <p>{{ rules_note }}</p>
 {% if r.rules_error %}
-<p class="state ambiguous">The rules could not run, so nothing is known about them: {{ r.rules_error }}</p>
+<p class="state ambiguous">The rules could not run, so nothing is known about them: {{ r.rules_error | in_words }}</p>
 {% elif r.ubl is none %}
 <p class="state ambiguous">The rules were not run.</p>
 {% elif r.rule_hits %}

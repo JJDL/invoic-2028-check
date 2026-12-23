@@ -18,6 +18,7 @@ def _invoice(r: InvoiceResult) -> dict:
     required = required_paths(r)
     return {
         "message_ref": r.invoice.message_ref,
+        "message_type": r.kind,
         "directory": r.invoice.directory,
         "invoice_number": r.invoice.value("BT-1"),
         "verdict": r.verdict,

@@ -143,6 +143,41 @@ def test_object_that_contains_its_own_trailer():
     assert ic.objects[0].data == content.encode() and ic.problems == []
 
 
+@pytest.mark.parametrize("trailer, code", [
+    ("UNP+11+P1'", None), ("UNP+011+P1'", None), ("UNP+12+P1'", "object_length"),
+    ("UNP+11+P2'", "object_length"), ("UNP++P1'", "object_length")])
+def test_trailer_must_confirm_length_and_reference(trailer, code):
+    data = UNB + "UNH+M1+INVOIC:D:14B:UN'UNT+2+M1'UNO+P1+1:D+13+11'some object" + trailer + "UNZ+2+I1'"
+    ic = lex(data.encode())
+    assert codes(ic) == ([code] if code else []) and ic.objects[0].data == b"some object"
+
+
+def test_trailer_without_header_is_reported():
+    assert codes(lex(wrap("").replace("UNZ+1", "UNP+1+1'UNZ+1").encode())) == ["stray_unp"]
+
+
+@pytest.mark.parametrize("head, unit, tail", [
+    ("", "UNO+1+R+AA+999999999'", ""),                          # wrong length, no UNP
+    ("", "UNO+1+R+AA+3'xUNP+1+1'", ""),                         # wrong length, UNP nearby
+    ("", "UNO+1+R+AA+3'", " " * 300_000),                       # long run of blanks behind
+    ("UNZ+1+I1'", " ", ""),
+    ("UNZ+1+I1'x", "\r\n ", "x"),
+    ("UNZ+1+I1'", "UNG+1'", ""),                                # beginnings without a message
+    ("UNZ+1+I1'", "UNB+1+", ""),
+    ("UNZ+1+I1'", "UNB+1'", ""),
+    ("UNZ+1+I1'", "UNA::::::", ""),
+    ("UNZ+1+I1'", "UNA:+.? 'UNB+1+", ""),
+    ("", "FTX+a\nb'", "")])
+def test_hostile_files_stay_linear(head, unit, tail):
+    def seconds(n):
+        data = (UNB + "UNH+M1+INVOIC:D:01B:UN'UNT+2+M1'" + head + unit * n + tail).encode()
+        begin = time.perf_counter()
+        lex_all(data)
+        return time.perf_counter() - begin
+    small, large = seconds(4_000), min(seconds(32_000) for _ in range(2))  # the better of two: less noise
+    assert large < max(small, 0.03) * 32, (small, large)  # 8 times the size; quadratic would be 64 times
+
+
 def test_long_segments_are_linear():
     data = wrap("FTX+AAI+++" + "ab?+c?'dé" * 400_000 + "'").encode()
     begin = time.perf_counter()
@@ -206,7 +241,8 @@ def test_escape_then_lex_gives_it_back(elements, una):
     segment = "FTX" + "".join(e + c.join(escape(v, una) for v in parts) for parts in elements) + t
     ic = lex(f"UNA{una}{unb}UNH{e}1{t}{segment}UNT{e}3{e}1{t}UNZ{e}1{e}I1{t}".encode())
     assert ic.segments[2].elements == elements
-    assert ic.problems == []
+    assert set(codes(ic)) <= {"line_break"}
+    assert bool(ic.problems) == ("\n" in str([v for parts in elements for v in parts]).replace("\\n", "\n"))
 
 
 @given(st.binary(max_size=200))

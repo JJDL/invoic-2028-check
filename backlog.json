@@ -49,9 +49,9 @@
   "requirement": "Follow-ups of the second verdict review: rulings 81 to 86",
   "source": "DECISIONS.md rulings 81-86",
   "test": "pytest tests/acceptance/test_verdict_followups.py",
-  "status": "in_review",
+  "status": "in_progress",
   "evidence": "evidence/M0-6.txt",
-  "review": ""
+  "review": "Fable reviewer: REJECTED at 906add0 (self-billing notes pass); rulings 102 to 105"
  },
  {
   "id": "M1-00",

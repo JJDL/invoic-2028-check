@@ -41,7 +41,9 @@ def one(data=UNB + INVOIC + UNZ):
 
 
 def rows(results):
-    return list(csv.DictReader(io.StringIO(csv_matrix(results), newline="")))
+    text = csv_matrix(results)
+    assert text.startswith("\ufeff")
+    return list(csv.DictReader(io.StringIO(text[1:], newline=""), delimiter=";"))
 
 
 def test_missing_optional_and_added_terms(stub):
@@ -66,10 +68,12 @@ def test_missing_optional_and_added_terms(stub):
 @pytest.mark.parametrize("broken,text", [
     ({"rules": fail(RulesError("refused"))}, "refused"), ({"rules": fail(RuntimeError("boom"))}, "boom"),
     ({"writer": fail(ValueError("no place"))}, "no place")])
-def test_ubl_or_rules_failure_keeps_the_verdict_and_is_shown(stub, broken, text):
+def test_ubl_or_rules_failure_is_shown_and_only_a_missing_ubl_changes_the_verdict(stub, broken, text):
     stub(**broken)
     r = one()
-    assert r.verdict is Verdict.EXTRACTABLE and text in r.rules_error
+    assert text in r.rules_error
+    assert r.verdict is (Verdict.NEEDS_PERSON if "writer" in broken else Verdict.EXTRACTABLE)
+    assert [c.key for c in r.checks[19:]] == (["invoice_written"] if "writer" in broken else [])
     html = html_report([r])
     assert "could not run" in html and text in html and "none failed" not in html
     assert text in json.loads(json_report([r]))["invoices"][0]["rules_error"]
@@ -107,6 +111,7 @@ def test_csv_has_a_row_per_source_and_no_formulas(stub):
     table = rows([one()])
     assert tuple(table[0]) == (
         "invoice",
+        "verdict",
         "term",
         "name",
         "path",
@@ -118,6 +123,7 @@ def test_csv_has_a_row_per_source_and_no_formulas(stub):
         "note",
         "required_by_law",
         "added_by_tool",
+        "notice",
     )
     by_term = {row["term"]: row for row in table}
     assert [row["term"] for row in table].count("BT-1") == 2
@@ -152,6 +158,28 @@ def test_html_escapes_is_self_contained_and_ordered(stub):
     assert [html.index(m) for m in marks] == sorted(html.index(m) for m in marks)
     for text in ("not tax advice", "do not decide the verdict", "added by tool"):
         assert text in " ".join(html.split())
+
+
+@pytest.mark.parametrize("data", [
+    UNB + INVOIC, UNB + INVOIC.replace(b"UNT+3+1'", b"") + UNZ,
+    UNB + INVOIC.replace(b"UNT+3", b"UNT+4") + UNZ,
+    UNB + INVOIC + b"UNZ+2+1'"])
+def test_a_damaged_envelope_needs_a_person(stub, data):
+    r = one(data)
+    assert r.verdict is Verdict.NEEDS_PERSON and [c.key for c in r.checks[19:]] == ["file_complete"]
+
+
+def test_a_detail_named_in_a_text_is_free_text_only_and_shows_the_text(stub):
+    stub(invoice({"BG-13/BT-72": None, "BG-1[1]/BT-22": "Lieferdatum 12.01.2028"}))
+    found = one().invoice.at("BG-13/BT-72")
+    assert found.status is Status.FREE_TEXT_ONLY and found.target is None and found.sources
+
+
+def test_html_names_terms_and_heads_other_messages(stub):
+    stub(invoice({"BG-4/BT-27": None}))
+    html = html_report(pipeline.check_file(UNB + INVOIC + ORDERS + b"UNZ+2+1'"))
+    assert "ORDERS message, not an invoice" in html and "BG-4/BT-27" not in html
+    assert "Seller name (BT-27)" in html
 
 
 def test_cli(stub, tmp_path, capsys):

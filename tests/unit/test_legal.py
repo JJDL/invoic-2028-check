@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from tests.unit.invoices import BASE, ONE_RATE, invoice
 
@@ -52,6 +54,8 @@ def zero(category, **notes):
     }
 
 
+TRIANGLE = ("Innergemeinschaftliches Dreiecksgeschäft, "
+            "Steuerschuldnerschaft des letzten Abnehmers (§ 25b UStG)")
 RC = "Steuerschuldnerschaft des Leistungsempfaengers"
 NO_BUYER = {"BG-7/BT-44": None, "BG-7/BG-8/BT-50": None, "BG-7/BG-8/BT-52": None, "BG-7/BG-8/BT-53": None}
 CASH = {NOTE: "Versteuerung nach vereinnahmten Entgelten"}
@@ -151,7 +155,7 @@ CASES = [
     ("tax 0.03 off", {"BG-23[1]/BT-117": "38.03", "BG-22/BT-110": "45.03"}, "rate_and_tax", NP),
     ("tax 0.99 off", {"BG-23[1]/BT-117": "38.99", "BG-22/BT-110": "45.99"}, "rate_and_tax", NP),
     ("tax 1.00 off", {"BG-23[1]/BT-117": "39.00", "BG-22/BT-110": "46.00"}, "rate_and_tax", NE),
-    ("tax total differs", {"BG-22/BT-110": "45.03"}, "rate_and_tax", NP),
+    ("tax total differs", {"BG-22/BT-110": "45.03"}, "rate_and_tax", NE),     # ruling 56
     (
         "allowance",
         {
@@ -164,7 +168,8 @@ CASES = [
         OK,
     ),
     ("allowance without amount", {"BG-20[1]/BT-97": "Rabatt"}, "agreed_reductions", NE),
-    ("line allowance without reason", {"BG-25[1]/BG-27[1]/BT-136": "1.00"}, "agreed_reductions", NE),
+    ("line allowance without reason", {"BG-25[1]/BG-27[1]/BT-136": "1.00"}, "agreed_reductions", OK),
+    ("terms unclear", {"BT-20": (AMB, "PAT 22")}, "agreed_reductions", NP),
     ("discount", {"BT-20": "2 % 10 Tage"}, "agreed_reductions", OK),
     ("discount in free text", {NOTE: (FREE, "3% Skonto")}, "agreed_reductions", NP),
     ("plain terms", {"BT-20": "30 Tage netto, ohne Abzug"}, "agreed_reductions", None),
@@ -187,7 +192,7 @@ ONE_RATE_CASES = [
     ("exempt is not taxed", zero("E", text="Vermietung"), "rate_and_tax", None),
     ("exempt with tax", {**zero("E", text="x"), "BG-23[1]/BT-117": "19.00", "BG-22/BT-110": "19.00"},
      "rate_and_tax", NE),
-    ("exempt, tax only in total", {**zero("E", text="x"), "BG-22/BT-110": "19.00"}, "rate_and_tax", NP),
+    ("exempt, tax only in total", {**zero("E", text="x"), "BG-22/BT-110": "19.00"}, "rate_and_tax", NE),
     ("category E without rate", {**zero("E", text="x"), "BG-23[1]/BT-119": None}, "rate_and_tax", None),
     ("zero rate Z", zero("Z"), "exemption_note", NP),
     ("reverse charge without note", zero("AE"), "reverse_charge", NE),
@@ -197,15 +202,18 @@ ONE_RATE_CASES = [
     ("reverse charge, free text", zero("AE", note=(FREE, RC)), "reverse_charge", NP),
     ("reverse charge, other reason", zero("AE", text="siehe Anlage"), "reverse_charge", NP),
     ("reverse charge is no exemption", zero("AE", text=RC), "exemption_note", None),
-    ("reverse charge by text", zero("E", note="13b UStG"), "exemption_note", None),
+    ("reverse charge by text", zero("E", note=RC), "exemption_note", OK),
+    ("reverse charge by a loose text", zero("E", note="13b UStG"), "exemption_note", NP),
+    ("reverse charge denied", zero("AE", note=f"Keine {RC}"), "reverse_charge", NP),
     ("street 13b", {NOTE: "Lager Halle 13b"}, "reverse_charge", None),
     ("intra-EU", zero("K", code="VATEX-EU-IC", buyer="ATU12345678"), "intra_eu_supply", OK),
     ("intra-EU without buyer ID", zero("K", code="VATEX-EU-IC"), "intra_eu_supply", NE),
     ("intra-EU without note", zero("K", buyer="ATU12345678"), "intra_eu_supply", NE),
     ("margin", {NOTE: "Gebrauchtgegenstände/Sonderregelung, § 25a UStG"}, "margin_travel", OK),
-    ("triangular", {NOTE: "Dreiecksgeschäft § 25b UStG", "BG-7/BT-48": "ATU12345678"}, "triangular", OK),
+    ("triangular", zero("E", note=TRIANGLE, buyer="ATU12345678"), "triangular", OK),
+    ("triangular on a taxed supply", {NOTE: TRIANGLE, "BG-7/BT-48": "ATU12345678"}, "triangular", NP),
     ("triangular is no margin scheme", {NOTE: "§ 25 b UStG"}, "margin_travel", None),
-    ("triangular without buyer ID", {NOTE: "§ 25b UStG"}, "triangular", NE),
+    ("triangular without buyer ID", zero("E", note=TRIANGLE), "triangular", NE),
 ]
 
 
@@ -226,7 +234,7 @@ def test_no_line_and_no_breakdown():
 def test_a_rate_of_the_lines_that_the_breakdown_lacks():
     checks, _ = run(invoice(drop=["BG-23[2]"]))
     for key in ("net_per_rate", "rate_and_tax"):
-        assert checks[key].result is NE and "7 % rate is missing" in checks[key].reason
+        assert checks[key].result is NE and "7 % rate was not found" in checks[key].reason
     free = {"BG-25[2]/BT-131": "0.00",
             "BG-22/BT-106": "200.00", "BG-22/BT-109": "200.00", "BG-22/BT-110": "38.00",
             "BG-22/BT-112": "238.00"}
@@ -253,3 +261,49 @@ def test_half_a_cent_rounds_away_from_zero(net, tax, expected):
     """5 % of 0.50 is 0.025, so 0.03, which is 0.02 away from 0.05; 5 % of 0.49 is 0.02."""
     amounts = {"BG-25[1]/BG-30/BT-152": "5", "BG-22/BT-109": net, "BG-22/BT-110": tax}
     assert run(invoice(amounts, ONE_RATE))[0]["rate_and_tax"].result is expected
+
+
+UNTAXED = {"BG-23[1]/BT-118": "E", "BG-23[1]/BT-119": "0", "BG-23[1]/BT-117": "0.00",
+           "BG-23[2]/BT-118": "E", "BG-23[2]/BT-119": "0", "BG-23[2]/BT-117": "0.00",
+           "BG-25[1]/BG-30/BT-151": "E", "BG-25[1]/BG-30/BT-152": "0",
+           "BG-25[2]/BG-30/BT-151": "E", "BG-25[2]/BG-30/BT-152": "0",
+           "BG-22/BT-110": "0.00", "BG-22/BT-112": "300.00"}
+EXEMPT = "Steuerfrei nach § 4 Nr. 12 UStG"
+
+
+@pytest.mark.parametrize("changes,expected", [
+    ({"BG-23[2]/BT-118": "O", "BG-25[2]/BG-30/BT-151": "O", NOTE: EXEMPT}, NP),     # one note, two parts
+    ({"BG-23[2]/BT-118": "O", "BG-25[2]/BG-30/BT-151": "O",
+      "BG-23[1]/BT-120": EXEMPT, "BG-23[2]/BT-120": "Nicht steuerbar"}, NP),   # a doubt
+    ({"BG-23[2]/BT-118": "O", "BG-25[2]/BG-30/BT-151": "O",
+      "BG-23[1]/BT-121": "VATEX-EU-132", "BG-23[2]/BT-121": "VATEX-EU-O"}, OK),
+    ({"BG-23[1]/BT-118": "AE", "BG-25[1]/BG-30/BT-151": "AE", NOTE: RC}, NE),       # ruling 49
+    ({"BG-23[1]/BT-118": "AE", "BG-25[1]/BG-30/BT-151": "AE", NOTE: EXEMPT}, OK),
+])
+def test_a_note_covers_only_its_part_of_the_invoice(changes, expected):
+    assert run(invoice({**UNTAXED, **changes}))[0]["exemption_note"].result is expected
+
+
+@pytest.mark.parametrize("country,buyer,expected", [("AT", None, NP), ("AT", "ATU12345678", None),
+                                                    ("CH", None, None), ("DE", None, None)])
+def test_exempt_supply_to_another_eu_state(country, buyer, expected):
+    inv = invoice({**zero("E", note=EXEMPT, buyer=buyer), "BG-7/BG-8/BT-55": country}, ONE_RATE)
+    checks, verdict = run(inv)
+    check = checks["intra_eu_supply"]
+    assert (check.result if check.applies else None) is expected and (verdict is OK) is (expected is None)
+
+
+@pytest.mark.parametrize("path,key,text,expected", [
+    ("BG-13/BT-72", "supply_date", "Leistungszeitraum: Januar 2027", NP),
+    ("BG-13/BT-72", "supply_date", "Das Lieferdatum folgt", NE),
+    ("BG-4/BT-31", "seller_tax_id", "Unsere Steuernummer: 12/345/67890", NP),
+    ("BG-4/BT-31", "seller_tax_id", "Ihre USt-IdNr.: DE987654321", NE),
+])
+def test_a_detail_named_only_in_a_text(path, key, text, expected):
+    assert run(invoice({path: None, NOTE: text}))[0][key].result is expected
+
+
+def test_reasons_say_what_was_looked_for():
+    for inv in (invoice(), invoice(drop=["BG-25", "BG-23"]), invoice(zero("AE"), ONE_RATE)):
+        for check in run(inv)[0].values():
+            assert not re.search("^No text about|contains no|no text says|does not exist", check.reason)

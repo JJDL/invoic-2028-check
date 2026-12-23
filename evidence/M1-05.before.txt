@@ -1,0 +1,99 @@
+$ pytest -n 4 tests/acceptance/test_m1_d01b_supply_date.py   (before the unit is built; src of merge bbf7ebc)
+Wed Dec 23 05:10:09 UTC 2026
+__________________________ test_delivery_date[only 1] __________________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 5 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply was not found.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+____________________ test_delivery_date[only under RFF AAK] ____________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 10 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply was not found.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+____________________ test_delivery_date[only under RFF DQ] _____________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 10 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply was not found.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+_________________________ test_delivery_date[only 17] __________________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 5 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply was not found.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+_________________________ test_delivery_date[only 50] __________________________
+E   BG-13/BT-72: missing, expected ambiguous
+E   BG-13/BT-72: 5 C507/2380#1 '20280111' not in []
+E   BG-13/BT-72: segments of []
+E   check supply_date: not_extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (The date or period of supply was not found.)
+E   verdict not_extractable, expected needs_person; checks [('supply_date', 'not_extractable')]
+___________________ test_delivery_date[despatch and receipt] ___________________
+E   BG-13/BT-72: 6 C507/2380#1 '20280112' not in [(5, 'C507/2380#1', '20280111')]
+E   BG-13/BT-72: segments of [(5, 'C507/2380#1', '20280111')]
+_________________ test_invoicing_period[ends before it starts] _________________
+E   BG-13/BG-14/BT-73: target '2028-01-31', expected None
+E   BG-13/BG-14/BT-73: different_form, expected conflicting
+E   BG-13/BG-14/BT-74: target '2028-01-01', expected None
+E   BG-13/BG-14/BT-74: different_form, expected conflicting
+E   check supply_date: extractable, expected (True, <Verdict.NOT_EXTRACTABLE: 'not_extractable'>) (Everything needed can be extracted.)
+E   verdict extractable, expected not_extractable; checks []
+______________________ test_line_period[no end on line 3] ______________________
+E   BG-25[3]/BG-26/BT-135: no finding
+_______________ test_invoicing_period[263 ends before it starts] _______________
+E   BG-13/BG-14/BT-73: target '2028-01-31', expected None
+E   BG-13/BG-14/BT-73: different_form, expected conflicting
+E   BG-13/BG-14/BT-74: target '2028-01-01', expected None
+E   BG-13/BG-14/BT-74: different_form, expected conflicting
+E   check supply_date: extractable, expected (True, <Verdict.NOT_EXTRACTABLE: 'not_extractable'>) (Everything needed can be extracted.)
+E   verdict extractable, expected not_extractable; checks []
+________________ test_line_period[line 1 ends before it starts] ________________
+E   BG-25[1]/BG-26/BT-134: target '2028-01-12', expected None
+E   BG-25[1]/BG-26/BT-134: different_form, expected conflicting
+E   BG-25[1]/BG-26/BT-135: target '2028-01-11', expected None
+E   BG-25[1]/BG-26/BT-135: different_form, expected conflicting
+E   check supply_date: extractable, expected (True, <Verdict.NOT_EXTRACTABLE: 'not_extractable'>) (Everything needed can be extracted.)
+E   verdict extractable, expected not_extractable; checks []
+___________________________ test_tax_point_code[432] ___________________________
+E   BT-8: one_to_one, expected different_form
+E   check cash_accounting: applies False
+E   check cash_accounting: extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (Needed from 1 January 2028 if the supplier pays VAT on receipts (cash accounting). The file cannot show whether that is so; ask the supplier.)
+E   verdict extractable, expected needs_person; checks []
+E   no warning names segment 5
+____________________________ test_tax_point_code[3] ____________________________
+E   BT-8: one_to_one, expected different_form
+E   no warning names segment 5
+___________________________ test_tax_point_code[35] ____________________________
+E   BT-8: one_to_one, expected different_form
+E   no warning names segment 5
+_____________ test_tax_point_code_unclear[35 without a date only] ______________
+E   BT-8: one_to_one, expected different_form
+_________________ test_taxation_on_receipts[432 with the note] _________________
+E   BT-8: one_to_one, expected different_form
+__________________ test_taxation_on_receipts[432 on 20280101] __________________
+E   BT-8: one_to_one, expected different_form
+E   check cash_accounting: applies False
+E   check cash_accounting: extractable, expected (True, <Verdict.NEEDS_PERSON: 'needs_person'>) (Needed from 1 January 2028 if the supplier pays VAT on receipts (cash accounting). The file cannot show whether that is so; ask the supplier.)
+E   verdict extractable, expected needs_person; checks []
+__________________ test_taxation_on_receipts[432 on 20271231] __________________
+E   BT-8: one_to_one, expected different_form
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only 1]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only under RFF AAK]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only under RFF DQ]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only 17]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[only 50]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_delivery_date[despatch and receipt]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_invoicing_period[ends before it starts]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_line_period[no end on line 3]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_invoicing_period[263 ends before it starts]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_line_period[line 1 ends before it starts]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code[432]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code[3]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code[35]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_tax_point_code_unclear[35 without a date only]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_taxation_on_receipts[432 with the note]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_taxation_on_receipts[432 on 20280101]
+FAILED tests/acceptance/test_m1_d01b_supply_date.py::test_taxation_on_receipts[432 on 20271231]
+17 failed, 47 passed in 4.36s
